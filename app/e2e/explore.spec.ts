@@ -218,7 +218,9 @@ test('with reduced motion the bubbles jump straight to the new size', async ({ p
   const seen = await recordSizesAfterQuarterChange(page)
   const end = seen[seen.length - 1]
   expect(end).not.toBeCloseTo(start, 1) // it did change
-  // the only sizes ever seen are the old one (before the worker caught up) and the final one: nothing in between
-  const other = new Set(seen.filter((v) => Math.abs(v - start) > 0.01 && Math.abs(v - end) > 0.01).map((v) => v.toFixed(2)))
-  expect(other.size, 'in-between sizes seen (there should be none)').toBe(0)
+  // Wait on state, not time: ignore every sample until the sizes first leave the old value (the worker may take any time to catch up);
+  // from that moment on, every sample must already be the final size, with nothing in between.
+  const firstChanged = seen.findIndex((v) => Math.abs(v - start) > 0.01)
+  expect(firstChanged, 'the sizes changed within the recording').toBeGreaterThanOrEqual(0)
+  expect(seen.slice(firstChanged).filter((v) => Math.abs(v - end) > 0.01), 'samples that are neither the old nor the final size').toEqual([])
 })

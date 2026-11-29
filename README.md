@@ -1,6 +1,6 @@
 # Peak Finder (DATA 511)
 
-Where should I hike, when (which quarter), and how much will it cost? A static web app over free, public, past data for about 50 lower-48 national park hikes.
+Where should I hike, when (which quarter), and how much will it cost? A static web app over free, public, past data for 23 lower-48 national park hikes.
 
 - **Live site:** https://utg1209.github.io/Peak-Finder_DATA511/ (after Pages is enabled; see `docs/CREDENTIALS.md`)
 - **Source of truth:** [`CLAUDE.md`](CLAUDE.md). Plan: `docs/implementation-plan.pdf`. Paper prototypes: `docs/paper-prototype/`. Visual target: `docs/reference/oct29-prototype.html`.
