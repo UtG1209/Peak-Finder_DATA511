@@ -10,15 +10,15 @@ Grep `app/src` and `app/e2e` for fixed hike counts, ids and text ("40 hikes", "3
 
 ## Step 2: Explore screen at 23 hikes
 Test each in the browser with `npm run dev`, on desktop and phone width.
-- [ ] Guided start: blurred map, three steps (home city, quarter, limits), "Show hikes" sets `go=1`, unblurs, shows markers, legend, hike card, "What next?" tip. Decision from follow-ups item 1 (pins hidden behind the card): ask the user, then implement the chosen option (keep, move the card aside, or unblur).
-- [ ] Rail: Home city dropdown (10 cities + Skip), quarter chips Q1 to Q4 (default next quarter), temperature range, crowds, smoky days, wet days, max travel (greyed with "Pick a home city to use this" without city), difficulty chips, "Has 3D walk" switch, histograms, Reset filters.
-- [ ] Markers: size = match %, colour = difficulty, hollow grey dot when filtered out, ring for walks, home city marker, nudging of close trailheads (fewer hikes: check that nothing overlaps wrongly), zoom controls, "Zoom to results", "Whole US".
-- [ ] Ranked list: sorted by match, animated re-sort when the quarter changes, hover linking both ways, click zooms and opens the photo tile (`pick=<id>`), "Open this hike" is the only way to the hike page, Back returns to the same view.
-- [ ] Spin the wheel: wheel takes the top 12 matching hikes. With 23 hikes and tight limits fewer than 12 may match: it must still work with 1 to 11 and handle 0 (use the empty state).
-- [ ] Empty state: never blank; nearest misses and the one-click fix.
-- [ ] 3D view (desktop only, `view=3d`): cones for 23 hikes, hover and click use the same tile and `pick`, dashboard below shows quarter match and month crowds and smoke, "3D view needs WebGL" fallback.
-- [ ] Share link copies `go=1`; metric toggle; theme toggle; URL round-trips every filter.
-- [ ] Phone: bottom sheet for the ranked list, filters sheet, 3D hidden.
+- [x] Guided start: blurred map, three steps (home city, quarter, limits), "Show hikes" sets `go=1`, unblurs, shows markers, legend, hike card, "What next?" tip. Decision from follow-ups item 1 (pins hidden behind the card): ask the user, then implement the chosen option (keep, move the card aside, or unblur).
+- [x] Rail: Home city dropdown (10 cities + Skip), quarter chips Q1 to Q4 (default next quarter), temperature range, crowds, smoky days, wet days, max travel (greyed with "Pick a home city to use this" without city), difficulty chips, "Has 3D walk" switch, histograms, Reset filters.
+- [x] Markers: size = match %, colour = difficulty, hollow grey dot when filtered out, ring for walks, home city marker, nudging of close trailheads (fewer hikes: check that nothing overlaps wrongly), zoom controls, "Zoom to results", "Whole US".
+- [x] Ranked list: sorted by match, animated re-sort when the quarter changes, hover linking both ways, click zooms and opens the photo tile (`pick=<id>`), "Open this hike" is the only way to the hike page, Back returns to the same view.
+- [x] Spin the wheel: wheel takes the top 12 matching hikes. With 23 hikes and tight limits fewer than 12 may match: it must still work with 1 to 11 and handle 0 (use the empty state).
+- [x] Empty state: never blank; nearest misses and the one-click fix.
+- [x] 3D view (desktop only, `view=3d`): cones for 23 hikes, hover and click use the same tile and `pick`, dashboard below shows quarter match and month crowds and smoke, "3D view needs WebGL" fallback.
+- [x] Share link copies `go=1`; metric toggle; theme toggle; URL round-trips every filter.
+- [x] Phone: bottom sheet for the ranked list, filters sheet, 3D hidden.
 
 ## Step 3: Hike page at 23 hikes
 For every one of the 23 ids, open `/#/hike/<id>` (see router in `App.tsx`) at each quarter and check, via a small Playwright loop in a new `app/e2e/all-hikes.spec.ts` that visits all 23 and fails on console errors:
@@ -34,10 +34,10 @@ For every one of the 23 ids, open `/#/hike/<id>` (see router in `App.tsx`) at ea
 ## Step 4: About, banner, states, accessibility, performance
 - [ ] About: sources with links and as-of dates, worked match example, costs, times, honest limits, the hike count says 23, the "Work in progress" notice stays until step 5.
 - [ ] Banner (`FakeBanner`) text is true: it lists what is still sample.
-- [ ] `npm run e2e`: axe on every screen, keyboard-only, reduced motion, phone layout. Fix the flaky "bubbles jump straight to the new size" test (wait on the state, not on time).
+- [x] `npm run e2e`: axe on every screen, keyboard-only, reduced motion, phone layout. Fix the flaky "bubbles jump straight to the new size" test (wait on the state, not on time).
 - [ ] The saved-scroll replay bug (cloud transition replays once if a hike is reopened without a walk): clear the entry on mount.
-- [ ] Budgets: `node scripts/check-budget.mjs` (first load, three.js chunk under 250 KB gzip, nothing from `walks/` on the first screen).
-- [ ] Contrast in both themes (`lib/contrast.test.ts`), no raw hex, no glyph icons (`npm run design:check`).
+- [x] Budgets: `node scripts/check-budget.mjs` (first load, three.js chunk under 250 KB gzip, nothing from `walks/` on the first screen).
+- [x] Contrast in both themes (`lib/contrast.test.ts`), no raw hex, no glyph icons (`npm run design:check`).
 
 ## Step 5: release sweep (after Plans 1 to 3 are merged)
 1. `git pull`, `npm run setup`, `npm run validate:data`, `pytest pipeline`, `npm run check`, `npm run e2e`.
