@@ -145,7 +145,7 @@ export default function About() {
         </p>
         <p className="fine">
           Map elevations are noisy, so we smooth them over about {SMOOTH_WINDOW_M} m and cap the slope at ±{MAX_SLOPE} before applying the function. Otherwise one bad step would add days.
-          <b> Global time correction: none yet.</b> We have not yet compared the totals with NPS time estimates for five hikes. If they turn out far off we will apply one correction for all hikes and say so here.
+          <b> Global time correction: none.</b> We compared the totals with NPS time estimates for five hikes. Angels Landing came out about 14% above NPS (4.6 h against about 4 h), while Navajo Loop with Queen's Garden, Skyline, Cadillac North Ridge and Longs Peak came out 27% to 43% below the middle of the NPS range. NPS figures are for an average visitor and include photos and rests, so treat our times as a fit person's steady pace and add slack. One factor would not fix this, because the errors go in both directions.
           Sunrise and sunset use the middle month of the quarter. These are typical times for an ordinary walking pace, not a forecast, and your pace will differ.
         </p>
       </section>

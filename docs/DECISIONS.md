@@ -87,7 +87,10 @@ Each is one small change if the team disagrees. Tick the box when confirmed.
       The native time slider keeps minute-by-minute control. (`stepTime` in `models/checkpoints.ts`.)
 - [ ] **Stop photos on the hike page come from the 3D walk's files** (`walks/<id>/photos/...`, the paths in `profiles/<id>.json`) and are loaded only when that stop is reached. Their credits are on the walk page; the page says so.
 - [ ] **About worked example is computed live** from the data with the real match model (Angels Landing, Q3, 60 to 85 F; falls back to the first hike), so it cannot drift from the app.
-- [ ] **Hike times are not yet validated against NPS time estimates** (the lane brief asks for 5 hikes). No global correction is applied, and About says so. Still to do once real profiles are in.
+- [x] **Hike times validated against NPS estimates (5 hikes, 2026-11-28, `app/src/models/npsTimes.test.ts`).** Model total (walking plus 10 min stops) against NPS: Angels Landing 4.6 h vs about 4 h (1.14x);
+      Navajo Loop + Queen's Garden 1.8 h vs 2 to 3 h (0.73x); Skyline 2.5 h vs 4.5 h (0.57x); Cadillac North Ridge 2.0 h vs 2.5 to 4 h (0.61x); Longs Peak 8.3 h vs 10 to 15 h (0.66x).
+      **No global correction applied**: errors go both ways, and a factor of about 1.4 that fixes the four fast ones would make Angels Landing about 6 h. About says so. **Decision for the team:** keep as is, or slow the base speed
+      and accept Angels Landing running long. The test guards the 0.5 to 1.25 band.
 - [ ] **Similar hikes** (a "Should" item, after G3) and **user testing** (needs real people) are not part of this change.
 
 ## Crowds pipeline (lane 1, `pipeline/nps_visits.py`)
