@@ -5,6 +5,7 @@
 import { area, line, scaleLinear, ticks } from 'd3'
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { checkpointLabel, type TrailPoint } from '../../lib/trail'
+import { elevationDomain, uniqueElevationTicks } from '../../lib/elevationAxis'
 import { distFromM, distUnit, elevFromM, elevUnit, type Units } from '../../lib/units'
 import { formatClock, type Position, type TimelineEvent } from '../../models/checkpoints'
 
@@ -61,7 +62,7 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
 
   const { x, y, xTicks, yTicks, path, fill } = useMemo(() => {
     const elevs = curve.map((p) => elevFromM(p.elevM, units))
-    const yScale = scaleLinear().domain([Math.min(...elevs), Math.max(...elevs)]).nice(4).range([base, M.top + 8])
+    const yScale = scaleLinear().domain(elevationDomain(Math.min(...elevs), Math.max(...elevs), units)).nice(4).range([base, M.top + 8])
     const xScale = scaleLinear().domain([0, totalM]).range([M.left, W - M.right])
     const dispMax = distFromM(totalM, units)
     const special = [0, totalM, ...(hasReturn ? [turn.walkedM] : [])].map((m) => xScale(m))
@@ -70,7 +71,7 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
       .filter((t) => special.every((sx) => Math.abs(xScale(t.m) - sx) > 28))
     const px = (p: TrailPoint): [number, number] => [xScale(p.walkedM), yScale(elevFromM(p.elevM, units))]
     return {
-      x: xScale, y: yScale, xTicks: xt, yTicks: yScale.ticks(4),
+      x: xScale, y: yScale, xTicks: xt, yTicks: uniqueElevationTicks(yScale.ticks(4)),
       path: line<TrailPoint>().x((p) => px(p)[0]).y((p) => px(p)[1])(curve) ?? '',
       fill: area<TrailPoint>().x((p) => px(p)[0]).y0(base).y1((p) => px(p)[1])(curve) ?? '',
     }

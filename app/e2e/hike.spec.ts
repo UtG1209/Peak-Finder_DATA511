@@ -77,6 +77,12 @@ test('on the trail: checkpoint times going up and coming back, and a before-dark
   await expect(page.locator('.elevchart .cp-down').first()).toBeVisible()
 })
 
+test('a trail stop without its own photo says so instead of reusing the hike hero photo', async ({ page }) => {
+  await page.goto('./#/hike/anhinga-trail?from=SEA&q=1&go=1')
+  await expect(page.locator('.tr-photo')).toContainText('No photo for this stop.')
+  await expect(page.locator('.tr-photo img')).toHaveCount(0)
+})
+
 test('start time: 7 am shows the summit time and a verdict in every quarter; a late start warns in words', async ({ page }) => {
   await page.goto(URL)
   await ready(page)
@@ -215,6 +221,9 @@ test('About: sources with dates, the worked match example, honest limits, and a 
   await expect(page.locator('#limits')).toContainText(/whole park/)
   await expect(page.locator('#limits')).toContainText(/county/)
   await expect(page.locator('#times')).toContainText(/Global time correction/)
+  await expect(page.locator('#times')).toContainText('8 h 19 min for Longs Peak')
+  await expect(page.locator('#times')).toContainText('2 h 33 min for Skyline')
+  await expect(page.locator('#times')).toContainText('1 h 32 min for Ryan Mountain')
   await page.getByRole('button', { name: 'Honest limits' }).click() // the on-page navigation works under the hash router
   await expect(page).toHaveURL(/#\/about/)
   await page.getByRole('link', { name: /Back to map/ }).click()

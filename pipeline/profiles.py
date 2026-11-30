@@ -86,9 +86,11 @@ def convert_route(hike: dict[str, Any], raw: list[list[float]]) -> dict[str, Any
     if hike.get("length_type") == "round-trip" and hike.get("route_type") == "out-and-back":
         nps /= 2
     checkpoints = make_checkpoints(hike, length)
-    scale = nps / length
-    return {"hike_id": hike["id"], "step_m": 10, "points": points, "osm_length_m": round(length),
-            "nps_length_m": round(nps), "scale": round(scale, 3), "checkpoints": checkpoints}
+    osm_length = round(length)
+    nps_length = round(nps)
+    scale = nps_length / osm_length
+    return {"hike_id": hike["id"], "step_m": 10, "points": points, "osm_length_m": osm_length,
+            "nps_length_m": nps_length, "scale": scale, "checkpoints": checkpoints}
 
 
 def loop_waypoints(hike_id: str) -> list[tuple[float, float]]:
@@ -164,10 +166,12 @@ def run_kit(hike: dict[str, Any], no_download: bool = False) -> dict[str, Any]:
     return convert_route(hike, read_json(cache_profile))
 
 
-def build_all(hike_rows: list[dict[str, Any]], no_download: bool = False) -> list[dict[str, Any]]:
+def build_all(hike_rows: list[dict[str, Any]], no_download: bool = False,
+              from_kit_ids: set[str] | None = None) -> list[dict[str, Any]]:
     profiles: list[dict[str, Any]] = []
+    from_kit_ids = from_kit_ids or set()
     for hike in hike_rows:
-        p = profile_from_walk(hike)
+        p = None if hike["id"] in from_kit_ids else profile_from_walk(hike)
         if p is None:
             p = run_kit(hike, no_download)
         profiles.append(p)
@@ -178,12 +182,26 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-download", action="store_true", help="only use verified walk profiles and cached kit routes")
     parser.add_argument("--only", type=Path, help="CSV with an id column: build and write only those hikes")
+    parser.add_argument("--from-kit", type=Path,
+                        help="CSV with an id column: build these profiles from the trail-kit route even if a walk profile exists")
     args = parser.parse_args()
     hike_rows = hikes()
+    all_ids = {h["id"] for h in hike_rows}
     if args.only:
-        ids = {r["id"] for r in csv.DictReader(args.only.open())}
+        ids = _read_hike_ids(args.only)
+        unknown = ids - all_ids
+        if unknown:
+            raise ValueError(f"Unknown hike ids in {args.only}: {', '.join(sorted(unknown))}")
         hike_rows = [h for h in hike_rows if h["id"] in ids]
-    rows = build_all(hike_rows, args.no_download)
+    from_kit_ids = _read_hike_ids(args.from_kit) if args.from_kit else set()
+    unknown_from_kit = from_kit_ids - all_ids
+    if unknown_from_kit:
+        raise ValueError(f"Unknown hike ids in {args.from_kit}: {', '.join(sorted(unknown_from_kit))}")
+    selected_ids = {h["id"] for h in hike_rows}
+    outside_selection = from_kit_ids - selected_ids
+    if outside_selection:
+        raise ValueError(f"--from-kit ids must also be selected with --only: {', '.join(sorted(outside_selection))}")
+    rows = build_all(hike_rows, args.no_download, from_kit_ids)
     # Stage the complete set before publishing individual profile files.
     staging = ROOT / "data" / "processed" / "lane2" / "profiles"
     staging.mkdir(parents=True, exist_ok=True)
@@ -194,6 +212,14 @@ def main() -> None:
     for p in rows:
         write_json(out / f"{p['hike_id']}.json", p)
     print(f"Wrote {len(rows)} profiles ({sum(len(p['points']) for p in rows):,} total elevation samples)")
+
+
+def _read_hike_ids(path: Path) -> set[str]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        ids = {row["id"].strip() for row in csv.DictReader(handle) if row.get("id", "").strip()}
+    if not ids:
+        raise ValueError(f"{path} must contain at least one hike id in an 'id' column")
+    return ids
 
 
 if __name__ == "__main__":
