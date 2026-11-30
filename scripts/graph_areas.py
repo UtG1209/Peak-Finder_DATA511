@@ -107,41 +107,72 @@ def main() -> None:
         if a and b and a != b:
             cross[tuple(sorted((a, b)))] += 1
 
-    # fixed layout that reads left to right: data in, data and logic, the app; docs on top, tests and build below
-    pos = {
-        "Product rules": (200, 80), "Decisions and setup": (550, 80), "Round 2 plans": (900, 80),
-        "Hike catalogue and photos": (170, 250), "Data pipeline": (170, 400), "Pipeline checks": (170, 550),
-        "Data contract": (450, 250), "Models": (450, 400), "Shared logic": (450, 550),
-        "Explore screen": (730, 250), "Hike page": (730, 400), "About and states": (730, 550),
-        "3D walks and clips": (980, 300), "Shared UI": (980, 480),
-        "Browser tests": (330, 710), "Build, CI and checks": (730, 710),
+    # Draw the real graph as clusters: every node is a dot inside its area's halo, links are thin lines.
+    centre = {  # areas sit left to right: data in, data and logic, the app; docs on top, tests and build below
+        "Product rules": (300, 130), "Decisions and setup": (720, 130), "Round 2 plans": (1180, 140),
+        "Hike catalogue and photos": (270, 370), "Data pipeline": (270, 620), "Pipeline checks": (270, 890),
+        "Data contract": (720, 350), "Models": (720, 590), "Shared logic": (720, 890),
+        "Explore screen": (1150, 350), "Hike page": (1150, 610), "About and states": (1150, 860),
+        "3D walks and clips": (1480, 400), "Shared UI": (1480, 720),
+        "Browser tests": (500, 1090), "Build, CI and checks": (1000, 1090),
     }
-    for i, name in enumerate(n for n in names if n not in pos):  # a new area still gets a place
-        pos[name] = (120 + 160 * i, 800)
-    W, H = 1100, 830
-    xy = pos
-    radius = {k: 14 + 3.4 * math.sqrt(count[k]) for k in names}
-    maxw = max(cross.values() or [1])
-
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Peak Finder repo areas and how they connect">',
-             "<title>Peak Finder: areas of the repo and how they connect</title>",
-             '<style>text{font-family:Inter,Helvetica,Arial,sans-serif;fill:#faf9f5}.d{font-size:13px;fill:#d6d2c9}.n{font-size:16px;font-weight:700}.c{font-size:12px;fill:#a09d96}</style>',
-             f'<rect width="{W}" height="{H}" rx="14" fill="#181715"/>']
-    for (a, b), w in sorted(cross.items(), key=lambda kv: kv[1]):
-        if w < 5:
-            continue
-        (x1, y1), (x2, y2) = xy[a], xy[b]
-        parts.append(f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" stroke="#faf9f5" stroke-opacity="{0.12 + 0.5 * w / maxw:.2f}" stroke-width="{1 + 7 * w / maxw:.1f}"/>')
+    for i, name in enumerate(n for n in names if n not in centre):  # a new area still gets a place
+        centre[name] = (200 + 220 * i, 1230)
+    W, H = 1700, 1260
+    radius = {k: 7 * math.sqrt(count[k]) + 25 for k in names}
+    by_area = defaultdict(list)
+    for nid, a_ in area.items():
+        by_area[a_].append(nid)
+    full = nx.Graph()
+    full.add_nodes_from(area)
+    for e in links:
+        if e["source"] in area and e["target"] in area and e["source"] != e["target"]:
+            full.add_edge(e["source"], e["target"])
+    xy: dict[str, tuple[float, float]] = {}
     for name in names:
-        x, y = xy[name]
-        r = radius[name]
-        col = COLOURS[idx[name] % len(COLOURS)]
-        parts.append(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="{col}" fill-opacity="1" stroke="#181715" stroke-width="3"/>')
-        parts.append(f'<text class="n" x="{x:.0f}" y="{y + r + 20:.0f}" text-anchor="middle">{name}</text>')
-        parts.append(f'<text class="c" x="{x:.0f}" y="{y + r + 36:.0f}" text-anchor="middle">{count[name]} items</text>')
-    for x, label in ((170, "DATA IN"), (450, "DATA AND LOGIC"), (730, "THE APP"), (980, "EXTRAS")):
-        parts.append(f'<text class="c" x="{x}" y="170" text-anchor="middle" letter-spacing="2">{label}</text>')
-    parts.append(f'<text class="d" x="24" y="{H - 18}">Bubble size = number of code symbols and concepts. Line width = links between two areas.</text>')
+        sub = full.subgraph(by_area[name])
+        p = nx.spring_layout(sub, seed=3, k=1.2 / math.sqrt(max(len(sub), 1)), iterations=120)
+        cx, cy = centre[name]
+        # keep each dot's direction from the layout but spread distances evenly, so a cluster fills its disc
+        order = sorted(p, key=lambda n: math.hypot(*p[n]))
+        for rank, nid in enumerate(order):
+            x, y = p[nid]
+            ang = math.atan2(y, x) + 0.45 * math.sin(rank * 12.9898)  # fan out leaves that share a hub
+            r = radius[name] * 0.95 * math.sqrt((rank + 1) / len(order)) * (0.82 + 0.18 * abs(math.sin(rank * 78.233)))
+            xy[nid] = (cx + r * math.cos(ang), cy + r * math.sin(ang))
+    col = {name: COLOURS[idx[name] % len(COLOURS)] for name in names}
+    deg = dict(full.degree())
+
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Peak Finder repo: 16 areas, each a cluster of code symbols and concepts">',
+             "<title>Peak Finder: areas of the repo, each cluster is a folder or topic</title>",
+             '<defs>' + "".join(f'<radialGradient id="g{idx[n]}"><stop offset="0" stop-color="{col[n]}" stop-opacity="0.30"/><stop offset="0.7" stop-color="{col[n]}" stop-opacity="0.10"/><stop offset="1" stop-color="{col[n]}" stop-opacity="0"/></radialGradient>' for n in names) + '</defs>',
+             '<style>text{font-family:Inter,Helvetica,Arial,sans-serif}.n{font-size:21px;font-weight:700;fill:#faf9f5;paint-order:stroke;stroke:#10131a;stroke-width:6px;stroke-linejoin:round}.c{font-size:14px;fill:#c9c6bd;paint-order:stroke;stroke:#10131a;stroke-width:5px;stroke-linejoin:round}.k{font-size:13px;fill:#9aa3b0;letter-spacing:2px}</style>',
+             f'<rect width="{W}" height="{H}" rx="18" fill="#10131a"/>']
+    for name in names:  # halos
+        cx, cy = centre[name]
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{radius[name] * 1.3:.0f}" fill="url(#g{idx[name]})"/>')
+    cross_lines, inside_lines = [], defaultdict(list)
+    for u, v in full.edges:
+        (x1, y1), (x2, y2) = xy[u], xy[v]
+        seg = f'M{x1:.0f} {y1:.0f}L{x2:.0f} {y2:.0f}'
+        if area[u] == area[v]:
+            inside_lines[area[u]].append(seg)
+        else:
+            cross_lines.append(seg)
+    parts.append(f'<path d="{"".join(cross_lines)}" stroke="#aab4c4" stroke-opacity="0.10" stroke-width="0.7" fill="none"/>')
+    for name, segs in inside_lines.items():
+        parts.append(f'<path d="{"".join(segs)}" stroke="{col[name]}" stroke-opacity="0.40" stroke-width="0.8" fill="none"/>')
+    for name in names:
+        dots = "".join(f'<circle cx="{xy[n][0]:.0f}" cy="{xy[n][1]:.0f}" r="{1.9 + 0.55 * math.sqrt(deg.get(n, 0)):.1f}"/>' for n in by_area[name])
+        parts.append(f'<g fill="{col[name]}" fill-opacity="0.95">{dots}</g>')
+    for name in names:
+        cx, cy = centre[name]
+        ty = cy + radius[name] * 1.18 + 10 if radius[name] < 70 else cy + 6
+        parts.append(f'<text class="n" x="{cx}" y="{ty:.0f}" text-anchor="middle">{name}</text>')
+        parts.append(f'<text class="c" x="{cx}" y="{ty + 20:.0f}" text-anchor="middle">{count[name]} items</text>')
+    for x, label in ((270, "DATA IN"), (720, "DATA AND LOGIC"), (1150, "THE APP"), (1480, "EXTRAS")):
+        parts.append(f'<text class="k" x="{x}" y="232" text-anchor="middle">{label}</text>')
+    parts.append(f'<text class="c" x="26" y="{H - 20}">One dot = a function, component or concept. A line = a link (call, import, reference). Colour and cluster = the area of the repo.</text>')
     parts.append("</svg>")
     OUT_SVG.parent.mkdir(parents=True, exist_ok=True)
     OUT_SVG.write_text("\n".join(parts), encoding="utf-8")
