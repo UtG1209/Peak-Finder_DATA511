@@ -39,12 +39,12 @@ Each cluster is an area of the repo (a folder or a topic). One dot is a function
 | Data pipeline | Weather, crowds, air quality, travel, cost, advice, merge into the app files | `pipeline/` |
 | Pipeline checks | Tests that keep the data honest (known answers, no 2020, licences) | `pipeline/checks/` |
 | Hike catalogue and photos | Hike list, NPS facts, open-licence Commons photos | `pipeline/catalogue/` |
-| 3D walks and clips | Finished trail walks and the tools that build them | `walks/`, `pipeline/walks/`, `docs/WALKS.md` |
+| 3D walks and clips | Finished trail walks and the tools that build them | `walks/`, `pipeline/walks/` |
 | Browser tests | Playwright: smoke, accessibility (axe), keyboard, layout | `app/e2e/` |
 | Build, CI and checks | Scripts, workflows, performance budget | `scripts/`, `.github/` |
-| Plans, decisions, setup | What is left, why things are the way they are, how to run | `docs/` |
+| Documentation | Decisions, setup notes, the paper prototype | `docs/` |
 
-The full interactive graph is `graphify-out/graph.html` (download it and open it in a browser; click a dot to see what it is, search by name). The written summary is [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md). To rebuild both after big changes run `/graphify . --update` in Claude Code, then `python3 scripts/graph_areas.py`; `.graphifyignore` keeps map tiles, photos and generated data out of the graph.
+The interactive version of this graph is `graphify-out/graph.html` (download it and open it in a browser; click a dot to see what it is, search by name).
 
 ## Where the numbers come from
 
@@ -61,9 +61,9 @@ The full interactive graph is `graphify-out/graph.html` (download it and open it
 | Trail length, elevation | NPS pages and OpenStreetMap, terrain from AWS Terrain Tiles | trail |
 | Photos | Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA), always credited | hike |
 
-**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Two inputs are still team assumptions that are being replaced with sourced values: the rental car daily rate and the fuel economy. Until then About says so. The plan is in [`docs/work/plan-4-data-cleanup.md`](docs/work/plan-4-data-cleanup.md).
+**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Two inputs are still team assumptions that are being replaced with sourced values: the rental car daily rate and the fuel economy. The About page says so.
 
-**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (a few placeholder fares, three unverified park fees, the weather station for Moro Rock and General Sherman). The list is in [`docs/work/whats-left.md`](docs/work/whats-left.md).
+**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (a few placeholder fares, three unverified park fees, the weather station for Moro Rock and General Sherman)..
 
 ## Run it
 
@@ -79,32 +79,20 @@ npm run dev         # http://localhost:5173/
 
 | Command | What it does |
 |---|---|
-| `npm run check` | What CI runs: CLAUDE.md consistency, design-rule guard, lint, unit tests, production build, performance budget. Run it before every PR |
+| `npm run check` | What CI runs: documentation consistency check, design-rule guard, lint, unit tests, production build, performance budget. Run it before every PR |
 | `npm run e2e` | Real-browser tests of the production build: smoke, axe accessibility, keyboard-only, reduced motion, phone layout. Needs `npx playwright install chromium` once, in `app/` |
 | `npm run validate:data` | Check the data files against their shapes |
 | `npm run verify:final` | The 23-hike data checks (`scripts/verify-final-23.mjs`) |
 | `npm run walk:verify` | Re-check every 3D walk (structure, credits, size) |
 
-Setup details, the Python pipeline and troubleshooting: [`docs/SETUP.md`](docs/SETUP.md). Keys for the pipeline only (never for the app) live in `.env`, which is git-ignored: [`docs/CREDENTIALS.md`](docs/CREDENTIALS.md).
+The data pipeline is Python (3.9 or newer): `pip install -r pipeline/requirements.txt`, then copy `.env.example` to `.env` and add only the keys you need (OpenRouteService, EIA, GSA, optionally NPS). `.env` is git-ignored and the app never uses a key.
 
-## Work in progress and how to help
+## Contributing
 
-The finished plans are archived in `docs/work/Old Plans/`. The current round is five plans that can run in parallel, listed in [`docs/work/README.md`](docs/work/README.md), with the list of everything still open in [`docs/work/whats-left.md`](docs/work/whats-left.md) and the design direction in [`docs/work/ui-design-plan.md`](docs/work/ui-design-plan.md).
-
-1. Hike page v6 with a looping walk clip in the hero.
-2. Redesign of Explore, About and the error states.
-3. Hero clips for all 21 walks, walk fixes.
-4. Real prices, remaining data decisions, cleanup.
-5. Optimization and the release check.
-
-To contribute:
-- Read [`CLAUDE.md`](CLAUDE.md) first. It is the source of truth for the screens, the rules every screen follows, the data shapes and the models; where it disagrees with `docs/implementation-plan.pdf`, `CLAUDE.md` wins. [`AGENTS.md`](AGENTS.md) points AI coding agents to it.
 - Small pull requests into `main`, one feature each, with `npm run check` green. CI also runs the pipeline tests, the walk checks and the browser tests.
-- Never edit `app/public/data/*.json` by hand; change the pipeline. Never commit `.env` or any key.
-- If you change a data shape, a screen, a rule or a command, update `CLAUDE.md` in the same PR (CI checks that it stays true).
-- Colours, sizes and spacing are tokens in `app/src/styles/tokens.css`; icons are `app/src/components/Icon.tsx`. No raw hex colours or glyph icons in TypeScript (`npm run design:check`).
-
-More documents: [`docs/DECISIONS.md`](docs/DECISIONS.md) (decisions and why), [`docs/WALKS.md`](docs/WALKS.md) (how a 3D walk is built), [`docs/WALK_CLIPS.md`](docs/WALK_CLIPS.md) (how a hero clip is made), [`docs/ai-vs-data-check.md`](docs/ai-vs-data-check.md) (the advice-versus-data answers the pipeline must reproduce), [`docs/paper-prototype/`](docs/paper-prototype/) (the paper prototype).
+- Never edit `app/public/data/*.json` by hand; change the pipeline and rebuild. Never commit `.env` or any key.
+- Colours, sizes and spacing are design tokens in `app/src/styles/tokens.css`; icons live in `app/src/components/Icon.tsx`. No raw hex colours or glyph icons in TypeScript (`npm run design:check`).
+- Photos must be public domain, CC0, CC BY or CC BY-SA from Wikimedia Commons, with the credit shown on the page.
 
 ## Licence and credits
 
