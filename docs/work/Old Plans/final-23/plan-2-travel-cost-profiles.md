@@ -27,7 +27,7 @@ Put those 8 ids in a CSV with an `id` column (for example `data/processed/lane2/
 - Do the same for the two profiles that start at the old walk start: Fairy Falls and Grinnell (move them to the new trailheads).
 
 ## Step 4: close the known gaps for the kept 15
-From `../follow-ups.md`, only those that touch the 23: Navajo Loop, Hurricane Hill is cut, Clingmans (now in) drive distance understated; Delicate Arch and Glacier Highline permit fees UNVERIFIED at $0; Great Smoky entrance $0 UNVERIFIED (read the parking tag price on nps.gov and record it); Angels Landing and Half Dome permit extras (decide: model them, or say "permit lottery fee not included" on the cost popover and About; needs Plan 4 for the wording). Cut hikes' gaps are dropped, not fixed.
+From `../../follow-ups.md`, only those that touch the 23: Navajo Loop, Hurricane Hill is cut, Clingmans (now in) drive distance understated; Delicate Arch and Glacier Highline permit fees UNVERIFIED at $0; Great Smoky entrance $0 UNVERIFIED (read the parking tag price on nps.gov and record it); Angels Landing and Half Dome permit extras (decide: model them, or say "permit lottery fee not included" on the cost popover and About; needs Plan 4 for the wording). Cut hikes' gaps are dropped, not fixed.
 
 ## Step 5: sources and tests
 - `python3 pipeline/meta.py` merges `cost_sources`; no source says "(fake)".
@@ -47,7 +47,7 @@ From `../follow-ups.md`, only those that touch the 23: Navajo Loop, Hurricane Hi
 **Goal:** every one of the 23 has real travel, cost and profile data and the hike page cost graph and trail chart run on it.
 
 Done only when a fresh verifier agent, started in the repo root with no memory of your work, confirms every line. Give it this prompt:
-> Read CLAUDE.md and docs/work/final-23/README.md and plan-2-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 2` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
+> Read CLAUDE.md and docs/work/Old Plans/final-23/README.md and plan-2-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 2` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
 
 The author pastes the verifier's report into the PR description. The PR is not merged with a FAIL in it.
 - [ ] `node scripts/verify-final-23.mjs --plan 2` prints only PASS.

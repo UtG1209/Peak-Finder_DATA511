@@ -1,7 +1,7 @@
 # Final 23 hikes: how to pick up the work
 
 Decided 2026-11-24. Nothing built is cut. The list is `final_hikes.csv` in this folder (23 rows).
-The older lane briefs (`../lane-*.md`, `../remaining-plan.md`, `../follow-ups.md`) stay as they are; these four plans sit on top of them.
+The older lane briefs (`../lane-*.md`, `../remaining-plan.md`, `../../follow-ups.md`) stay as they are; these four plans sit on top of them.
 
 ## The 23
 | Level | Count | Hikes |
@@ -33,7 +33,7 @@ Order: **Plan 1 step 1 first** (it fixes the list; about an hour). Then 1, 2, 3 
 
 ## How to start (any plan)
 1. `git checkout main && git pull`, branch `final23/plan-<n>-<topic>`.
-2. Tell Claude: "Read CLAUDE.md, docs/work/final-23/README.md and docs/work/final-23/plan-<n>-*.md, then do the steps in order."
+2. Tell Claude: "Read CLAUDE.md, docs/work/Old Plans/final-23/README.md and docs/work/Old Plans/final-23/plan-<n>-*.md, then do the steps in order."
 3. `npm run setup`, `npm run doctor`. Keys (Plans 1 and 2 only): `docs/CREDENTIALS.md`.
 4. One PR per numbered step or per two small steps. `npm run check` green before every PR. No co-author or AI trailers in commits or PRs (hook enforces it).
 

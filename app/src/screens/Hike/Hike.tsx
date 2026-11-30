@@ -1,5 +1,5 @@
 // Hike page (When and How much): header, which quarter fits you, month by month, on the trail (elevation profile with time), what it costs.
-// Lane 4 (docs/work/lane-4-hike-page-about.md) built the fit, month strip, timed profile and About; the design pass gave them the tokens and look.
+// Lane 4 (docs/work/Old Plans/lane-4-hike-page-about.md) built the fit, month strip, timed profile and About; the design pass gave them the tokens and look.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useData } from '../../data/DataContext'

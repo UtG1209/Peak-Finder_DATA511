@@ -1,4 +1,4 @@
-// Final-goal check for the 23-hike scope (docs/work/final-23/). Usage: node scripts/verify-final-23.mjs [--plan 1|2|3|4]
+// Final-goal check for the 23-hike scope (docs/work/Old Plans/final-23/). Usage: node scripts/verify-final-23.mjs [--plan 1|2|3|4]
 // Plan 1 = hikes, months, advice, photos. Plan 2 = travel, cost, profiles. Plan 3 = walks. Plan 4 = release (all of the above plus fake=false).
 import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -11,7 +11,7 @@ const planArg = process.argv.indexOf('--plan')
 const plan = planArg > 0 ? Number(process.argv[planArg + 1]) : 4
 const want = (n) => plan === 4 || plan === n
 
-const rows = readFileSync(join(root, 'docs/work/final-23/final_hikes.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
+const rows = readFileSync(join(root, 'docs/work/Old Plans/final-23/final_hikes.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
 const ids = new Set(rows.map((r) => r[0]))
 const diffCount = { easy: 6, moderate: 7, hard: 10 }
 const results = []

@@ -65,7 +65,7 @@ python3 -m unittest discover -s pipeline/walks -v                 # unit tests o
 2. A walk exists only if it is in `walks/manifest.json` and its report checklist is ticked. Commit `BUILD_REPORT.md` with the walk.
 3. Never hand-edit `featured` or `walk_path` in app data: they come from the manifest.
 4. Photos: Public domain, CC0, CC BY, CC BY-SA from Wikimedia Commons only, always credited.
-5. The walk page must have a **Back button** to the hike page and keep the Peak Finder look: tracked in `docs/work/design-track.md` (template change, then rebuild pages from cache only).
+5. The walk page must have a **Back button** to the hike page and keep the Peak Finder look: tracked in `docs/work/Old Plans/design-track.md` (template change, then rebuild pages from cache only).
 
 ## Optimizing (quality-safe trimming)
 `pipeline/walks/optimize_walk.py` runs inside the build (step D1b) and can be run alone: `python3 pipeline/walks/optimize_walk.py walks/<id> [--source <pristine copy>] [--dry-run]` (needs `pip install -r pipeline/walks/requirements.txt`).

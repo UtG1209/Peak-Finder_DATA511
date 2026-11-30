@@ -34,7 +34,7 @@ limit, a ring for featured), hover card with reasons and typical cost, zoom cont
 ## Polish for the guided start
 User-test it: can a new person tell what to do next without help? Make the step list reflect real progress, keep the blur transition instant with reduced motion, and make sure Back from a hike page returns to an unblurred map (it does while `go=1` is in the URL).
 
-## Decisions waiting on the team (see [DECISIONS](../DECISIONS.md))
+## Decisions waiting on the team (see [DECISIONS](../../DECISIONS.md))
 - Hikes with a skipped factor (e.g. no station) can score 100% and rank first. Should they rank lower, with a "partial data" tag?
 - Accent colour: orange (prototype) or teal (CLAUDE.md section 3). It is one token, `--accent`.
 

@@ -53,11 +53,11 @@ For every one of the 23 ids, open `/#/hike/<id>` (see router in `App.tsx`) at ea
 **Goal:** the whole product works end to end on the live link: every screen, button, URL parameter, data file and walk, with no sample data left.
 
 Done only when a fresh verifier agent, started in the repo root with no memory of your work, confirms every line. Give it this prompt:
-> Read CLAUDE.md and docs/work/final-23/README.md and plan-4-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 4` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
+> Read CLAUDE.md and docs/work/Old Plans/final-23/README.md and plan-4-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 4` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
 
 The author pastes the verifier's report into the PR description. The PR is not merged with a FAIL in it.
 - [ ] `node scripts/verify-final-23.mjs` (no `--plan`) prints only PASS, including `meta.fake is false`.
 - [ ] `npm run check` and `npm run e2e` pass on a clean clone.
 - [ ] The verifier walks the integration map in `README.md` row by row and also tries: every URL parameter in CLAUDE.md section 2 (`from, q, temp, crowd, smoke, rain, travel, diff, 3d, units, go, pick, view`) typed by hand; Share link opened in a private window; browser Back from the hike page; refresh on the hike page; an unknown hike id; the network blocked for `data/` (error state with Retry); dark and light; phone width.
 - [ ] Every button, chip, switch, slider, toggle and link on Explore, Hike and About is clicked once and does something visible (the verifier lists them and ticks each).
-- [ ] The final report is saved as `docs/work/final-23/FINAL_REPORT.md` with the date, the commit and the evidence.
+- [ ] The final report is saved as `docs/work/Old Plans/final-23/FINAL_REPORT.md` with the date, the commit and the evidence.

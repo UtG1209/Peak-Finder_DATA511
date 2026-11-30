@@ -4,7 +4,7 @@ Where should I hike, when (which quarter), and how much will it cost? A static w
 
 - **Live site:** https://utg1209.github.io/Peak-Finder_DATA511/ (after Pages is enabled; see `docs/CREDENTIALS.md`)
 - **Source of truth:** [`CLAUDE.md`](CLAUDE.md). Plan: `docs/implementation-plan.pdf`. Paper prototypes: `docs/paper-prototype/`. Visual target: `docs/reference/oct29-prototype.html`.
-- **Who does what:** [`docs/work/README.md`](docs/work/README.md) (four lanes, one brief each).
+- **Plans:** [`docs/work/README.md`](docs/work/README.md) (current plans; finished ones are archived in `docs/work/Old Plans/`).
 
 ```bash
 npm run doctor && npm run setup && npm run dev   # http://localhost:5173/

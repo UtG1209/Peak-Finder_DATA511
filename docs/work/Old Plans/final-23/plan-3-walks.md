@@ -1,6 +1,6 @@
 # Plan 3: 3D walks for the final 23
 
-**Language:** Python (the walk builder) and a little React only if the button breaks. **Keys:** none. **Read first:** `README.md` here, `../../WALKS.md`, `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md`, `LESSONS_LEARNED.md`.
+**Language:** Python (the walk builder) and a little React only if the button breaks. **Keys:** none. **Read first:** `README.md` here, `../../../WALKS.md`, `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md`, `LESSONS_LEARNED.md`.
 **You own:** `walks/`, `walks/manifest.json`, `pipeline/walks/`, `pipeline/trail_kit/` configs for new trails.
 **Do not touch:** `app/src` (ask Plan 4), data files by hand (the builder writes the profile through Plan 2's code).
 **Wait for:** a hike needs real trailhead, end point and profile (Plan 1 step 2, Plan 2 step 3) before its walk is built. The kept priority hikes can start today.
@@ -31,7 +31,7 @@ Per CLAUDE.md the manifest is the single source of truth: `featured` and `walk_p
 - [ ] Explore: the marker gets the thin outer ring, "3D walk ready" legend matches, the "Has 3D walk" switch includes it, the 3D view shows a thin ring.
 - [ ] Hike page: "Walk it in 3D" button appears; click plays the cloud transition (forward), loads `walks/<id>/index.html?season=<q-season>` with Q1 winter, Q2 spring, Q3 summer, Q4 autumn; the season toggle still works.
 - [ ] The walk's bottom strip shows the hike page's checkpoint times (`?times=`, handled in the template; do not touch finished walks).
-- [ ] The walk's Back button (and the browser Back) plays the clouds in reverse and returns to the same scroll position (`lib/walkReturn.ts`). A new walk made from the template already has the button; legacy ones are covered by the existing patch, see `docs/work/design-track.md`.
+- [ ] The walk's Back button (and the browser Back) plays the clouds in reverse and returns to the same scroll position (`lib/walkReturn.ts`). A new walk made from the template already has the button; legacy ones are covered by the existing patch, see `docs/work/Old Plans/design-track.md`.
 - [ ] With reduced motion the transition is a fade.
 - [ ] First screen loads nothing from `walks/` (CI enforces; run `npm run check`).
 - [ ] A hike without a walk shows no button and no promise.
@@ -43,7 +43,7 @@ Every walk in the manifest passes `--verify-all`; each new walk is at most 30 MB
 **Goal:** every walk in the manifest is verified and wired into the app, at least Tier A is built, and the site stays under the size limit.
 
 Done only when a fresh verifier agent, started in the repo root with no memory of your work, confirms every line. Give it this prompt:
-> Read CLAUDE.md and docs/work/final-23/README.md and plan-3-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 3` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
+> Read CLAUDE.md and docs/work/Old Plans/final-23/README.md and plan-3-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 3` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
 
 The author pastes the verifier's report into the PR description. The PR is not merged with a FAIL in it.
 - [ ] `node scripts/verify-final-23.mjs --plan 3`, `python3 pipeline/walks/build_walk.py --verify-all` and `npm run walk:verify` all pass.
