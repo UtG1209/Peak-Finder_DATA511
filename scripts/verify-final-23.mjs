@@ -16,6 +16,7 @@ const ids = new Set(rows.map((r) => r[0]))
 const diffCount = { easy: 6, moderate: 7, hard: 10 }
 const results = []
 const check = (group, name, ok, detail = '') => { if (want(group)) results.push({ group, name, ok, detail }) }
+const cityAirport = { SEA: 'SEA', SFO: 'SFO', LAX: 'LAX', PHX: 'PHX', DEN: 'DEN', DFW: 'DFW', ORD: 'ORD', ATL: 'ATL', NYC: 'JFK', DCA: 'DCA' }
 
 const hikes = json(join(data, 'hikes.json'))
 const months = json(join(data, 'hike_month.json'))
@@ -23,6 +24,8 @@ const travel = json(join(data, 'travel.json'))
 const cost = json(join(data, 'cost.json'))
 const advice = json(join(data, 'advice.json'))
 const meta = json(join(data, 'meta.json'))
+const stagedCostSourcesPath = join(root, 'data/processed/lane2/cost_sources.json')
+const costSources = existsSync(stagedCostSourcesPath) ? json(stagedCostSourcesPath) : (meta.cost_sources ?? {})
 const hid = new Set(hikes.map((h) => h.id))
 const diff = (set) => [...set].filter((i) => !hid.has(i))
 
@@ -42,7 +45,23 @@ check(1, 'no placeholder field left in hikes_coverage.csv for the 23', placehold
 check(2, '10 travel rows per hike', hikes.every((h) => travel.filter((t) => t.hike_id === h.id).length === 10))
 check(2, '40 cost rows per hike', hikes.every((h) => cost.filter((c) => c.hike_id === h.id).length === 40))
 check(2, 'no cut hike in travel or cost', [...travel, ...cost].every((r) => hid.has(r.hike_id)))
-check(2, 'cost_sources have no "(fake)" text', !JSON.stringify(meta.cost_sources ?? {}).toLowerCase().includes('fake'))
+check(2, 'cost_sources have no "(fake)" text', !JSON.stringify(costSources).toLowerCase().includes('fake'))
+const travelBy = new Map(travel.map((row) => [`${row.hike_id}/${row.city}`, row]))
+const badTravel = travel.filter((row) => !Number.isFinite(row.drive_hr) || row.drive_hr <= 0 || !Number.isFinite(row.drive_mi) || row.drive_mi <= 0 ||
+  !Number.isFinite(row.fly_drive_hr) || row.fly_drive_hr <= 0 || !['drive', 'fly'].includes(row.default_mode) ||
+  !row.airport || row.airport === cityAirport[row.city])
+check(2, 'travel routes are positive and never use the home airport as the destination', badTravel.length === 0,
+  badTravel.map((r) => `${r.hike_id}/${r.city}:${r.airport}`).join(' '))
+const requiredCostInputs = ['fare_one_way', 'car_per_day', 'drive_mi', 'gas_per_gal', 'mpg', 'lodging_per_night', 'meals_per_day', 'entry_fee_vehicle', 'permit_fee']
+const badCost = cost.filter((row) => requiredCostInputs.some((key) => !Number.isFinite(row[key]) || row[key] === null) ||
+  ['car_per_day', 'drive_mi', 'gas_per_gal', 'mpg', 'lodging_per_night', 'meals_per_day'].some((key) => row[key] <= 0) || row.fare_one_way < 0)
+check(2, 'cost inputs are finite and complete', badCost.length === 0,
+  badCost.map((r) => `${r.hike_id}/${r.city}/Q${r.quarter}`).join(' '))
+const zeroFare = cost.filter((row) => row.fare_one_way === 0)
+const fareDetail = String(costSources.fare?.detail ?? '')
+const badZeroFare = zeroFare.filter((row) => travelBy.get(`${row.hike_id}/${row.city}`)?.default_mode !== 'drive')
+check(2, 'zero fare means documented drive-only DOT gap', badZeroFare.length === 0 && (!zeroFare.length || fareDetail.includes('$0 means DOT has no fare')),
+  badZeroFare.map((r) => `${r.hike_id}/${r.city}/Q${r.quarter}`).join(' '))
 const profDir = join(data, 'profiles')
 const profs = existsSync(profDir) ? readdirSync(profDir) : []
 check(2, 'one profile per hike, none for a cut hike', profs.length === 23 && hikes.every((h) => profs.includes(`${h.id}.json`)), `have ${profs.length}`)

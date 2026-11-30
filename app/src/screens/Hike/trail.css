@@ -65,6 +65,7 @@
 /* stop card */
 .trailsec .tr-photo { margin: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .trailsec .tr-photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius-3); display: block; background: var(--surface-sunk); }
+.trailsec .tr-no-photo { aspect-ratio: 3 / 2; display: grid; place-items: center; padding: var(--space-4); border-radius: var(--radius-3); background: var(--surface-sunk); color: var(--text-muted); text-align: center; }
 .trailsec .tr-photo a { color: var(--accent-text); }
 .trailsec .ro-stop { display: flex; flex-direction: column; gap: 2px; }
 .trailsec .ro-stop h3 { margin: 0; font: var(--fw-medium) var(--fs-h3) / var(--lh-snug) var(--font-display); }

@@ -140,10 +140,9 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
     if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); go(clamp(el + (e.key === 'PageUp' ? 10 : -10), 0, duration)) }
   }
 
-  // the stop photo: the checkpoint's own (from the 3D walk), else the hike's Commons photo with its credit
+  // Only show a stop-specific Commons photo; a missing stop photo is stated explicitly below.
   const stopPhoto = here.checkpoint.photo && photoFailed !== here.checkpoint.photo ? here.checkpoint.photo : null
   const walkHref = hike.walk_path ? `${import.meta.env.BASE_URL}${hike.walk_path}index.html` : null
-  const hp = hike.photo
 
   return (
     <>
@@ -199,12 +198,8 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
           <figure className="tr-photo">
             {stopPhoto
               ? <img src={`${import.meta.env.BASE_URL}${stopPhoto}`} alt={`${here.checkpoint.name}, on ${hike.name}`} loading="lazy" onError={() => setPhotoFailed(stopPhoto)} />
-              : <img src={`${import.meta.env.BASE_URL}${hp.file}`} alt={`${hike.name}, ${hike.park_name}`} loading="lazy" />}
-            <figcaption className="fine">
-              {stopPhoto
-                ? <>Photo from this hike's 3D walk, Wikimedia Commons; {walkHref ? <a href={walkHref}>credits on the walk page</a> : 'credits on the walk page'}.</>
-                : <>Photo: {hp.author} · {hp.license_url ? <a href={hp.license_url} target="_blank" rel="noreferrer">{hp.license}</a> : hp.license}{hp.page && <> · <a href={hp.page} target="_blank" rel="noreferrer">Wikimedia Commons</a></>}</>}
-            </figcaption>
+              : <div className="tr-no-photo">No photo for this stop.</div>}
+            {stopPhoto && <figcaption className="fine">Photo from this hike's 3D walk, Wikimedia Commons; {walkHref ? <a href={walkHref}>credits on the walk page</a> : 'credits on the walk page'}.</figcaption>}
           </figure>
           <div className="ro-stop" aria-live="polite">
             <span className="eyebrow">Checkpoint {hereIdx} of {lastCp}, {atStop ? (here.dir === 'up' ? 'going up' : 'coming back') : 'last passed'}</span>
