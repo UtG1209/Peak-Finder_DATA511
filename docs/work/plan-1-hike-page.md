@@ -22,6 +22,7 @@
 
 ## Task 3: hero v6 (6 h)
 - [ ] Build to the mockup, with the real data: nav (wordmark, section links, Share, theme toggle, primary "Walk it in 3D", hidden when no walk), hero frame as link to `walk_path?season=<season of the chosen quarter>` (the same action as the button), "3D walk ready" badge, viewfinder tag "Walk this trail in 3D", headline = hike name in two lines (clamp from the type scale up to the new token, about 108 px on wide screens, tracking -4%), answer sentence from `models/headline.ts`, four specs (NPS length, climb, summit, typical total time from the Tobler timeline), credits (clip: USGS The National Map, Mapzen/AWS Terrain Tiles, OpenStreetMap; photo: Commons credit).
+- [ ] Photos go through `<Photo>` and are never shown wider than their file (the hero photos are 878 px wide today; overflow item O6 in `README.md` delivers larger open-licence versions: use them when merged, no layout change needed).
 - [ ] No-walk variant for Anhinga Trail and Zion Narrows: still photo, plain credit, no badge, no tag, no button.
 - [ ] Add the "Hike v6" token block to `tokens.css` (headline size, hold distance, frame radius) and nothing else; `npm run design:check` green.
 - [ ] Verify: screenshots of Angels Landing (walk) and Anhinga Trail (no walk), dark and light, 1440x900 and 390x800, match the mockup; axe clean.

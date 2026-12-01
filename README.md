@@ -63,7 +63,7 @@ The interactive version of this graph is `graphify-out/graph.html` (download it 
 
 **A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Two inputs are still team assumptions that are being replaced with sourced values: the rental car daily rate and the fuel economy. The About page says so.
 
-**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (a few placeholder fares, three unverified park fees, the weather station for Moro Rock and General Sherman)..
+**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (one missing airfare, a few unverified park permit fees, the weather station for Moro Rock and General Sherman)..
 
 ## Run it
 

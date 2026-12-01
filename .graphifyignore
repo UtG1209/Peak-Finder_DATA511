@@ -28,3 +28,4 @@ NOTICE.md
 *.yaml
 tsconfig*
 eslint.config.js
+docs/img/

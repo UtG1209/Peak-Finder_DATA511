@@ -109,7 +109,7 @@ def main() -> None:
 
     # Draw the real graph as clusters: every node is a dot inside its area's halo, links are thin lines.
     centre = {  # areas sit left to right: data in, data and logic, the app; docs on top, tests and build below
-        "Product rules": (300, 130), "Decisions and setup": (720, 130), "Round 2 plans": (1180, 140),
+        "Product rules": (300, 95), "Decisions and setup": (720, 95), "Round 2 plans": (1180, 140),
         "Hike catalogue and photos": (270, 370), "Data pipeline": (270, 620), "Pipeline checks": (270, 890),
         "Data contract": (720, 350), "Models": (720, 590), "Shared logic": (720, 890),
         "Explore screen": (1150, 350), "Hike page": (1150, 610), "About and states": (1150, 860),
@@ -171,7 +171,7 @@ def main() -> None:
         parts.append(f'<text class="n" x="{cx}" y="{ty:.0f}" text-anchor="middle">{name}</text>')
         parts.append(f'<text class="c" x="{cx}" y="{ty + 20:.0f}" text-anchor="middle">{count[name]} items</text>')
     for x, label in ((270, "DATA IN"), (720, "DATA AND LOGIC"), (1150, "THE APP"), (1480, "EXTRAS")):
-        parts.append(f'<text class="k" x="{x}" y="232" text-anchor="middle">{label}</text>')
+        parts.append(f'<text class="k" x="{x}" y="262" text-anchor="middle">{label}</text>')
     parts.append(f'<text class="c" x="26" y="{H - 20}">One dot = a function, component or concept. A line = a link (call, import, reference). Colour and cluster = the area of the repo.</text>')
     parts.append("</svg>")
     OUT_SVG.parent.mkdir(parents=True, exist_ok=True)

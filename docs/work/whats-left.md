@@ -24,8 +24,8 @@ State: the 23 hikes, their data, 21 walks and the v2 Hike page are real and live
 ## C. Data (plan 4)
 | # | Item |
 |---|---|
-| C1 | 5 cost rows keep a placeholder fare (ATL to ATL for Alum Cave, four quarters; Seattle to Bangor Q1). Decision needed |
-| C2 | Fees unverified and left at $0: Delicate Arch timed entry, Glacier Highline reservation, Great Smoky Mountains entrance. Permit extras charged only when awarded (Angels Landing $3 pp, Half Dome $10) are not modelled |
+| C1 | After the 2026-11-30 data update one cost row has no DOT fare: Cadillac North Ridge from Seattle (`fare_one_way` 0, a documented DOT gap, so that trip is drive-only). Decision: keep drive-only with a line on About, or source a fare |
+| C2 | Permit fees marked UNVERIFIED and left at $0 in `pipeline/nps_fees.json` (no day-hike permit named on the NPS pages read): Grinnell Glacier (the optional Many Glacier boat is not modelled), Mesa Arch, Alum Cave to Mount LeConte (parking tag not included), Inspiration Point (the optional Jenny Lake shuttle boat is not modelled), Ryan Mountain. Permit extras charged only when awarded (Angels Landing $3 pp, Half Dome $10) are not modelled |
 | C3 | Drive distance understated for Navajo Loop (about 1.3 mi), Hurricane Hill (about 17 mi; cut from the 23, check) and Clingmans Dome (about 7 mi). Add a sourced extra or say so on About |
 | C4 | Moro Rock and General Sherman use the Lemon Cove station (about 30 km away, about 6,000 ft lower), so the typical high is a foothills value. Decision needed |
 | C5 | Glacier closed months: NPS gives no dates (Highline, Grinnell). Accepted limit unless a source is found |
@@ -52,8 +52,8 @@ Everything in the old Plan 6, re-run on the final UI: bundle, data, photos, walk
 `npm run check`, `npm run e2e`, `npm run verify:final` (all 25 PASS), integration walk on the production build under the Pages base path, deploy from `main`, live-link check, final verifier agent, `FINAL_REPORT.md`.
 
 ## G. Decisions needed from the team before work starts
-1. C1: how to treat the 5 placeholder fares (drive-only note, or a researched fare).
-2. C2: verify the three fees, or accept $0 with a line on About.
+1. C1: the one zero-fare row (Cadillac North Ridge from Seattle): drive-only note, or a researched fare.
+2. C2: verify the five fees against the park pages, or accept $0 with a line on About.
 3. C4: Moro Rock and General Sherman: use a closer or higher station, or keep Lemon Cove with a loud caveat.
 4. A5: pins behind the guide card (keep, move the card to the side, or unblur the pins).
 5. D6: keep or drop `docs/design/` tracking; `oct29-prototype.html`, `KICKOFF_PROMPT.md` and the two one-off scripts.
