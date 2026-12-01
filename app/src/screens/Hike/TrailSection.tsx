@@ -1,7 +1,7 @@
 // "On the trail" (CLAUDE.md section 2, v2 design in docs/design/hike-page/canvas-v2/Main.dc.html). The answer first ("Back at
 // 12:44 pm, long before dark", or an amber chip with the latest start that ends in daylight), then the start time, the elevation
 // profile with checkpoint clock times up and back, a time scrubber and the daylight band; beside it the stop card with Back /
-// Forward; under it the checkpoint table. The checkpoint in focus is shared with the other blocks via useSelection().
+// Forward. The checkpoint in focus is shared with the other blocks via useSelection().
 // All timing comes from models/checkpoints.ts (Tobler's hiking function); this file is state and layout.
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
 import { loadProfile } from '../../data/loaders'
@@ -12,7 +12,7 @@ import { Icon } from '../../components/Icon'
 import { StatusIcon } from '../../components/StatusIcon'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { checkpointLabel, daylightVerdict, durationLabel, latestStart, trailCurve, trailHeadline, turnaroundEvent } from '../../lib/trail'
-import { distFromM, distUnit, elevFromM, elevUnit, fmtDist, fmtElev, type Units } from '../../lib/units'
+import { fmtDist, fmtElev, type Units } from '../../lib/units'
 import { defaultStartMin, eventIndexAt, finishTime, formatClock, parseClock, positionAt, stepTime, timeAtWalked, timeline } from '../../models/checkpoints'
 import { useSelection } from './selectionContext'
 import './trail.css'
@@ -29,7 +29,6 @@ interface Props {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const toInput = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.round(min) % 60).padStart(2, '0')}`
 const FULL_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const isPhone = () => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 640px)').matches
 
 type Loaded = { id: string; attempt: number; profile: Profile | null; error: string | null }
 
@@ -78,7 +77,6 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
   const [syncedCp, setSyncedCp] = useState<number | null>(null)
   const [photoFailed, setPhotoFailed] = useState<string | null>(null)
-  const [tableOpen, setTableOpen] = useState(() => !isPhone())
 
   const hasCheckpoints = profile.checkpoints.length >= 2 && profile.points.length >= 2
   const tl = useMemo(() => (hasCheckpoints ? timeline(profile, start, roundTrip) : null), [profile, start, roundTrip, hasCheckpoints])
@@ -220,35 +218,6 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
           </p>
         </aside>
       </div>
-
-      <details className="tr-table" open={tableOpen} onToggle={(e) => setTableOpen(e.currentTarget.open)}>
-        <summary>Checkpoints and times</summary>
-        <div className="strip-scroll" tabIndex={0} role="region" aria-label="Checkpoint times table, scrolls sideways on small screens">
-          <table className="cptable">
-            <caption>Times are typical for an average pace (Tobler), scaled to the NPS length. Profile elevations come from terrain tiles; the header uses the NPS figures.</caption>
-            <thead>
-              <tr><th scope="col">Stop</th><th scope="col">Name</th><th scope="col">Up</th>{roundTrip && <th scope="col">Back</th>}<th scope="col">From trailhead ({distUnit(units)})</th><th scope="col">Elevation ({elevUnit(units)})</th></tr>
-            </thead>
-            <tbody>
-              {profile.checkpoints.map((cp, i) => {
-                const upE = tl.find((e) => e.checkpoint.id === cp.id && e.dir === 'up')
-                const downE = tl.find((e) => e.checkpoint.id === cp.id && e.dir === 'down')
-                if (!upE) return null
-                return (
-                  <tr key={cp.id} className={hereIdx === i ? 'current' : ''}>
-                    <th scope="row"><button type="button" className="linkbtn" aria-pressed={hereIdx === i} onClick={() => go(upE.time - start)}>{checkpointLabel(cp.id)}</button></th>
-                    <td>{cp.name}</td>
-                    <td className="n">{formatClock(upE.time)}</td>
-                    {roundTrip && <td className="n">{downE ? formatClock(downE.time) : <span className="fine">turn back</span>}</td>}
-                    <td>{distFromM(upE.walkedM, units).toFixed(2)}</td>
-                    <td>{Math.round(elevFromM(upE.elevM, units)).toLocaleString('en-US')}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </details>
 
       <details className="tr-table">
         <summary>The same start time in every quarter</summary>
