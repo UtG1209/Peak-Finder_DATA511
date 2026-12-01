@@ -12,6 +12,7 @@ import csv
 import json
 import math
 import os
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -37,14 +38,31 @@ CAR_PER_DAY = 60.0
 MPG = 25.0
 
 
+def _request_eia(params: dict[str, Any]) -> requests.Response:
+    """Retry transient EIA throttling/server failures without retrying client errors."""
+    for attempt in range(3):
+        try:
+            response = requests.get(EIA_SERIES, params=params, timeout=90)
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+        else:
+            if response.status_code != 429 and response.status_code < 500:
+                return response
+            if attempt == 2:
+                return response
+        time.sleep(2 ** attempt)
+    raise RuntimeError("EIA request exhausted retries")
+
+
 def fetch_eia(region: str, key: str) -> tuple[float, str]:
     cache = RAW / f"eia-{region}-gas.json"
     if cache.exists():
         data = read_json(cache)
     else:
-        r = requests.get(EIA_SERIES, params={"api_key": key, "frequency": "weekly", "facets[duoarea][]": region,
-                         "facets[product][]": "EPMR", "data[]": "value", "length": 52, "sort[0][column]": "period",
-                         "sort[0][direction]": "desc"}, timeout=90)
+        r = _request_eia({"api_key": key, "frequency": "weekly", "facets[duoarea][]": region,
+                          "facets[product][]": "EPMR", "data[]": "value", "length": 52, "sort[0][column]": "period",
+                          "sort[0][direction]": "desc"})
         if r.status_code >= 400:
             raise RuntimeError(f"EIA request failed ({r.status_code}): {r.text[:300]}")
         data = r.json()
@@ -122,6 +140,23 @@ def gsa_rates_for_hike(hike: dict[str, Any], rows: list[dict[str, Any]], quarter
     return lodging_value, mie_value, str(row.get("city", row.get("county", county)))
 
 
+def permit_fee_for_quarter(config: Any, quarter: int) -> float:
+    """Return the fixed hike permit fee plus any source-backed seasonal booking fee."""
+    if isinstance(config, dict):
+        by_quarter = config.get("quarterly_permit_fee", {})
+        return float(config.get("permit_fee", 0)) + float(by_quarter.get(str(quarter), by_quarter.get(quarter, 0)))
+    return float(config or 0)
+
+
+def lookup_fare_or_drive(dot: list[dict[str, Any]], origin: str, destination: str, quarter: int,
+                         hike_id: str, city: str, missing_fares: list[str]) -> tuple[float, int]:
+    try:
+        return fare_lookup(dot, origin, destination, quarter)
+    except ValueError as exc:
+        missing_fares.append(f"{hike_id}/{city}/Q{quarter}: {exc}")
+        return 0.0, 0
+
+
 def read_manual_fees() -> dict[str, Any]:
     path = RAW / "nps-fees.json"
     if not path.exists():
@@ -131,7 +166,7 @@ def read_manual_fees() -> dict[str, Any]:
 
 def build_cost(hike_rows: list[dict[str, Any]], travel_rows: list[dict[str, Any]], dot: list[dict[str, Any]],
                gsa_rows: list[dict[str, Any]], gas: dict[str, tuple[float, str]], fees: dict[str, Any],
-               old_fares: dict[tuple[str, str, int], float] | None = None, missing_fares: list[str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+               missing_fares: list[str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     by_hike = {h["id"]: h for h in hike_rows}
     travel = {(r["hike_id"], r["city"]): r for r in travel_rows}
     costs = []
@@ -142,11 +177,7 @@ def build_cost(hike_rows: list[dict[str, Any]], travel_rows: list[dict[str, Any]
         fee = fees.get("parks", {}).get(hike.get("park_code"), {})
         if "entry_fee_vehicle" not in fee:
             raise ValueError(f"No verified entry_fee_vehicle for {hike.get('park_code')} in nps-fees.json")
-        permit = fees.get("permits", {}).get(hid)
-        if permit is None:
-            permit = 0
-        elif isinstance(permit, dict):  # nps_fees.json entries carry a url and a note beside the amount
-            permit = permit["permit_fee"]
+        permit = fees.get("permits", {}).get(hid, 0)
         for city in CITY_AIRPORT:
             t = travel.get((hid, city))
             if not t:
@@ -154,16 +185,10 @@ def build_cost(hike_rows: list[dict[str, Any]], travel_rows: list[dict[str, Any]
             origin, destination = CITY_AIRPORT[city], t["airport"]
             fare_rows: dict[int, tuple[float, int]] = {}
             for quarter in range(1, 5):
-                try:
-                    fare_rows[quarter] = fare_lookup(dot, origin, destination, quarter)
+                fare_rows[quarter] = lookup_fare_or_drive(dot, origin, destination, quarter, hid, city,
+                                                          missing_fares if missing_fares is not None else [])
+                if fare_rows[quarter][1]:
                     fare_periods.add(fare_rows[quarter][1])
-                except ValueError as e:
-                    # DOT Table 6 only lists busy markets: keep the previous (placeholder) fare and say so, never invent one
-                    if old_fares is None or (hid, city, quarter) not in old_fares:
-                        raise
-                    fare_rows[quarter] = (old_fares[(hid, city, quarter)], 0)
-                    if missing_fares is not None:
-                        missing_fares.append(str(e))
             # GSA lodging may change by month; average the three calendar months in this quarter.
             lodging, meals, locality = gsa_rates_for_hike(hike, gsa_rows, 3)
             gsa_localities.add(locality)
@@ -179,13 +204,18 @@ def build_cost(hike_rows: list[dict[str, Any]], travel_rows: list[dict[str, Any]
                               "fare_one_way": fare, "car_per_day": CAR_PER_DAY, "drive_mi": float(t["drive_mi"]),
                               "gas_per_gal": gas_value, "mpg": MPG, "lodging_per_night": round(quarter_lodging),
                               "meals_per_day": meals, "entry_fee_vehicle": float(fee["entry_fee_vehicle"]),
-                              "permit_fee": float(permit)})
+                              "permit_fee": permit_fee_for_quarter(permit, quarter)})
     ensure_finite(costs, ("fare_one_way", "car_per_day", "drive_mi", "gas_per_gal", "mpg", "lodging_per_night", "meals_per_day", "entry_fee_vehicle", "permit_fee"))
+    period_detail = (f"Latest available annual quarter-pair averages; years {min(fare_periods)}–{max(fare_periods)}. "
+                     "Average one-way city-pair fare." if fare_periods else "No DOT quarter-pair fare was available for these rows.")
+    fare_detail = period_detail
+    if missing_fares:
+        fare_detail += " A value of $0 means DOT has no fare for that airport-pair quarter; those trips default to driving."
     sources = {
-        "fare": {"label": "U.S. DOT Consumer Airfare Report, Table 6", "detail": f"Latest available annual quarter-pair averages; years {min(fare_periods)}–{max(fare_periods)}. Average one-way city-pair fare.", "url": "https://data.transportation.gov/d/yj5y-b2ir"},
+        "fare": {"label": "U.S. DOT Consumer Airfare Report, Table 6", "detail": fare_detail, "url": "https://data.transportation.gov/d/yj5y-b2ir"},
         "lodging": {"label": "GSA per diem, FY2026", "detail": "County/locality lodging and meals rates; nightly lodging and M&IE are typical unit inputs.", "url": "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates"},
         "gas": {"label": "EIA weekly retail gasoline prices", "detail": "Mean of the latest 52 available weekly regular-gasoline observations by PADD region; 25 mpg assumed.", "url": "https://www.eia.gov/petroleum/gasdiesel/"},
-        "fees": {"label": "National Park Service entrance and permit fees", "detail": "Manually verified per-vehicle park entrance and per-party hike permit amounts. Source notes and UNVERIFIED flags are in pipeline/nps_fees.json.", "url": "https://www.nps.gov/planyourvisit/fees.htm"},
+        "fees": {"label": "National Park Service entrance and permit fees", "detail": "Manually verified park entrance and permit amounts; source notes are in pipeline/nps_fees.json. Rocky Mountain timed-entry processing is included in Q2/Q3 when required. Smokies parking tags are separate from entrance fees and excluded. Award-only Angels Landing and Half Dome per-person fees are excluded; application fees remain included.", "url": "https://www.nps.gov/planyourvisit/fees.htm"},
         "assumed": {"label": "Team assumption", "detail": "Rental car $60 per day, one car for a fly trip; fuel economy 25 mpg.", "url": ""},
     }
     return costs, sources
@@ -205,14 +235,16 @@ def build_partial(ids: set[str], fees: dict[str, Any]) -> list[dict[str, Any]]:
         if hid not in ids:
             out.append(row)
             continue
-        fee = fees["parks"][hike_rows[hid]["park_code"]]
-        row = dict(row, entry_fee_vehicle=float(fee["entry_fee_vehicle"]), permit_fee=float(fees["permits"][hid]["permit_fee"]))
-        try:
-            row["fare_one_way"] = fare_lookup(dot, CITY_AIRPORT[row["city"]], travel[(hid, row["city"])], row["quarter"])[0]
-        except (ValueError, KeyError) as e:
-            missing.append(str(e))  # DOT Table 6 only lists busy markets; the old placeholder fare stays
+        fee = fees["parks"].get(hike_rows[hid]["park_code"])
+        if fee is None:
+            raise ValueError(f"No verified entry_fee_vehicle for {hike_rows[hid].get('park_code')} in nps-fees.json")
+        row = dict(row, entry_fee_vehicle=float(fee["entry_fee_vehicle"]),
+                   permit_fee=permit_fee_for_quarter(fees.get("permits", {}).get(hid, 0), row["quarter"]))
+        row["fare_one_way"] = lookup_fare_or_drive(
+            dot, CITY_AIRPORT[row["city"]], travel[(hid, row["city"])], row["quarter"], hid, row["city"], missing
+        )[0]
         out.append(row)
-    print(f"{len(missing)} fares not in DOT Table 6, placeholder kept:", *sorted(set(missing)), sep="\n  ")
+    print(f"{len(missing)} fare rows have no DOT market value; those rows are drive-only:", *sorted(set(missing)), sep="\n  ")
     return out
 
 
@@ -223,7 +255,9 @@ def main() -> None:
     parser.add_argument("--partial", type=Path, help="CSV with an id column: update only those hikes (no keys needed)")
     args = parser.parse_args()
     if args.partial:
-        ids = {r["id"] for r in csv.DictReader(args.partial.open())}
+        ids = {r["id"].strip() for r in csv.DictReader(args.partial.open()) if r.get("id", "").strip()}
+        if not ids:
+            raise ValueError(f"{args.partial} must contain at least one hike id in an 'id' column")
         write_json(DATA / "cost.json", build_partial(ids, read_json(args.fees)))
         return
     hikes_rows = hikes()
@@ -231,7 +265,6 @@ def main() -> None:
     if only is not None:
         hikes_rows = [h for h in hikes_rows if h["id"] in only]
     old_rows = read_json(DATA / "cost.json")
-    old_fares = {(r["hike_id"], r["city"], r["quarter"]): r["fare_one_way"] for r in old_rows}
     travel_rows = read_json(DATA / "travel.json")
     wanted = {normalize(AIRPORT_CITY[c]) for c in AIRPORT_CITY}  # keep only rows between airports we use: a full scan per lookup is far too slow
     dot = [r for r in dot_rows() if any(w in normalize(r.get("city1", "")) for w in wanted) and any(w in normalize(r.get("city2", "")) for w in wanted)]
@@ -240,11 +273,11 @@ def main() -> None:
     gas = {region: fetch_eia(region, key) for region in sorted(set(CITY_PADD.values()))}
     fees = read_json(args.fees)
     missing: list[str] = []
-    costs, sources = build_cost(hikes_rows, travel_rows, dot, gsa, gas, fees, old_fares if only is not None else None, missing)
+    costs, sources = build_cost(hikes_rows, travel_rows, dot, gsa, gas, fees, missing)
     if only is not None:  # keep every other hike's rows exactly as they are
         new_keys = {(r["hike_id"], r["city"], r["quarter"]) for r in costs}
         costs = [r for r in old_rows if (r["hike_id"], r["city"], r["quarter"]) not in new_keys] + costs
-        print(f"{len(missing)} fares not in DOT Table 6, placeholder kept:", *sorted(set(missing)), sep="\n  ")
+    print(f"{len(missing)} fare rows have no DOT market value; those rows are drive-only:", *sorted(set(missing)), sep="\n  ")
     write_json(DATA / "cost.json", costs)
     write_json(ROOT / "data" / "processed" / "lane2" / "cost_sources.json", sources)
     print(f"Wrote {len(costs)} cost rows; lane 1 should merge cost_sources.json into meta.json")

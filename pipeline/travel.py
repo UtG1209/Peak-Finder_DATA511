@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build travel.json from HeiGIT routing and DOT Consumer Airfare data.
 
-Usage: python3 pipeline/travel.py [--hikes app/public/data/hikes.json]
+Usage: python3 pipeline/travel.py [--hikes app/public/data/hikes.json] [--only ids.csv]
 The matrix responses and DOT source rows are cached in data/raw/lane2/.
 """
 from __future__ import annotations
@@ -43,6 +43,7 @@ AIRPORTS: dict[str, tuple[float, float]] = {
     "SBA": (34.4262, -119.8404), "ONT": (34.0560, -117.6012), "RNO": (39.4991, -119.7681),
     "EGE": (39.6426, -106.9177), "HDN": (40.4812, -107.2177), "CPR": (42.9080, -106.4644),
     "TWF": (42.4818, -114.4877), "BGR": (44.8074, -68.8281), "ELP": (31.8072, -106.3776), "SAF": (35.6171, -106.0894),
+    "TYS": (35.8110, -83.9940), "AVL": (35.4362, -82.5418),
 }
 CITY_AIRPORT = {"SEA": "SEA", "SFO": "SFO", "LAX": "LAX", "PHX": "PHX", "DEN": "DEN", "DFW": "DFW", "ORD": "ORD", "ATL": "ATL", "NYC": "JFK", "DCA": "DCA"}
 CITY_COORDS = {
@@ -61,6 +62,7 @@ AIRPORT_CITY = {
     "GJT": "Grand Junction, CO", "CNY": "Moab, UT", "CDC": "Cedar City, UT", "SBA": "Santa Barbara, CA",
     "ONT": "Ontario, CA", "RNO": "Reno, NV", "EGE": "Eagle, CO", "HDN": "Hayden, CO", "CPR": "Casper, WY",
     "TWF": "Twin Falls, ID", "PDX": "Portland, OR", "SJC": "San Jose, CA", "BGR": "Bangor, ME", "ELP": "El Paso, TX", "SAF": "Santa Fe, NM",
+    "TYS": "Knoxville, TN", "AVL": "Asheville, NC",
 }
 
 
@@ -165,6 +167,38 @@ def fare_lookup(rows: list[dict[str, Any]], origin: str, destination: str, quart
     return round(fare, 2), year
 
 
+def pick_destination_airport(hike: dict[str, Any], origin: str, has_fare) -> str:
+    """Choose the nearest non-origin airport with a complete DOT fare year, or the nearest alternative."""
+    spot = (hike["trailhead"]["lon"], hike["trailhead"]["lat"])
+    ranked = sorted(AIRPORTS, key=lambda code: haversine_m(spot, (AIRPORTS[code][1], AIRPORTS[code][0])))
+    limit = max(MAX_ALT_KM * 1000, haversine_m(spot, (AIRPORTS[ranked[0]][1], AIRPORTS[ranked[0]][0])))
+    for code in ranked:
+        if haversine_m(spot, (AIRPORTS[code][1], AIRPORTS[code][0])) > limit:
+            break
+        if code != origin and has_fare(origin, code):
+            return code
+    return next((code for code in ranked if code != origin), "")
+
+
+def default_travel_mode(drive_hours: float, fly_hours: float, has_fare: bool) -> str:
+    """Only default to flying when a complete set of DOT quarter fares exists."""
+    return "fly" if has_fare and fly_hours < drive_hours else "drive"
+
+
+def read_hike_ids(path: Path) -> set[str]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        ids = {row["id"].strip() for row in csv.DictReader(handle) if row.get("id", "").strip()}
+    if not ids:
+        raise ValueError(f"{path} must contain at least one hike id in an 'id' column")
+    return ids
+
+
+def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Replace only updated hike/city pairs and keep every other existing row."""
+    keys = {(r["hike_id"], r["city"]) for r in updated}
+    return [r for r in existing if (r["hike_id"], r["city"]) not in keys] + updated
+
+
 def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[tuple[str, str], float], dict[str, str]]:
     city_codes = list(CITY_COORDS)
     hikes_local = [h for h in hike_rows if h.get("trailhead")]
@@ -184,8 +218,9 @@ def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
             drive_dur[(h["id"], city)] = float(duration) / 3600
             drive_dist[(h["id"], city)] = float(distance) / 1609.344
 
-    # Destination airport per hike AND home city: the nearest airport to the trailhead that has a DOT Table 6 fare from that
-    # home airport in all four quarters (Table 6 lists only busy markets), within MAX_ALT_KM; else the nearest airport, whose fare stays a placeholder.
+    # Destination airport per hike AND home city: prefer the nearest airport with a DOT Table 6 fare from that
+    # home airport in all four quarters (Table 6 lists only busy markets), within MAX_ALT_KM. If no complete market
+    # exists, choose the nearest airport other than the origin and default that trip to drive-only.
     wanted = {normalize(c) for c in AIRPORT_CITY.values()}
     dot = [r for r in dot_rows() if any(w in normalize(_first(r, ("city1", "city_1"), "")) for w in wanted) and any(w in normalize(_first(r, ("city2", "city_2"), "")) for w in wanted)]
     fare_ok: dict[tuple[str, str], bool] = {}
@@ -200,18 +235,8 @@ def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
                 fare_ok[(origin, dest)] = False
         return fare_ok[(origin, dest)]
 
-    def pick_airport(h: dict[str, Any], origin: str) -> str:
-        spot = (h["trailhead"]["lon"], h["trailhead"]["lat"])
-        ranked = sorted(AIRPORTS, key=lambda code: haversine_m(spot, (AIRPORTS[code][1], AIRPORTS[code][0])))
-        limit = max(MAX_ALT_KM * 1000, haversine_m(spot, (AIRPORTS[ranked[0]][1], AIRPORTS[ranked[0]][0])))
-        for code in ranked:
-            if haversine_m(spot, (AIRPORTS[code][1], AIRPORTS[code][0])) > limit:
-                break
-            if code != origin and has_fare(origin, code):
-                return code
-        return ranked[0]
-
-    dest_by = {(h["id"], city): pick_airport(h, CITY_AIRPORT[city]) for h in hikes_local for city in city_codes}
+    dest_by = {(h["id"], city): pick_destination_airport(h, CITY_AIRPORT[city], has_fare)
+               for h in hikes_local for city in city_codes}
     airport_by_hike = {h["id"]: dest_by[(h["id"], city_codes[0])] for h in hikes_local}  # kept for callers: the first home city's pick
     unique_airports = sorted(set(dest_by.values()))
     airport_drive: dict[tuple[str, str], float] = {}
@@ -222,8 +247,9 @@ def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
         for i, airport in enumerate(chunk):
             for j, h in enumerate(hikes_local):
                 seconds = result["durations"][i][j]
-                if seconds is not None:
-                    airport_drive[(h["id"], airport)] = float(seconds) / 3600
+                if seconds is None:
+                    raise ValueError(f"HeiGIT cannot route from {airport} to {h['id']}; use a sourced drive point or another airport")
+                airport_drive[(h["id"], airport)] = float(seconds) / 3600
 
     rows = []
     for h in hikes_local:
@@ -236,7 +262,8 @@ def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
             drive_hours = drive_dur[(h["id"], city)]
             rows.append({"hike_id": h["id"], "city": city, "drive_hr": round(drive_hours, 1),
                          "drive_mi": round(drive_dist[(h["id"], city)]), "airport": dest,
-                         "fly_drive_hr": round(fly_hours, 1), "default_mode": "fly" if fly_hours < drive_hours else "drive"})
+                         "fly_drive_hr": round(fly_hours, 1),
+                         "default_mode": default_travel_mode(drive_hours, fly_hours, has_fare(origin, dest))})
     ensure_finite(rows, ("drive_hr", "drive_mi", "fly_drive_hr"))
     return rows, drive_dist, airport_by_hike
 
@@ -244,9 +271,20 @@ def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hikes", type=Path, default=DATA / "hikes.json")
+    parser.add_argument("--only", type=Path, help="CSV with an id column: rebuild those hikes and preserve all other travel rows")
     args = parser.parse_args()
     hike_rows = read_json(args.hikes)
+    old_rows = read_json(DATA / "travel.json") if args.only else []
+    if args.only:
+        ids = read_hike_ids(args.only)
+        known = {h["id"] for h in hike_rows}
+        unknown = ids - known
+        if unknown:
+            raise ValueError(f"Unknown hike ids in {args.only}: {', '.join(sorted(unknown))}")
+        hike_rows = [h for h in hike_rows if h["id"] in ids]
     rows, _, _ = build_travel(hike_rows)
+    if args.only:
+        rows = merge_travel_rows(old_rows, rows)
     write_json(DATA / "travel.json", rows)
     print(f"Wrote {len(rows)} travel rows to {DATA / 'travel.json'}")
 
