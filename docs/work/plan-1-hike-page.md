@@ -1,6 +1,6 @@
 # Plan 1: build the Hike page v6
 
-**Estimate: 24 hours.** Language: React, TypeScript, CSS. Keys: none. Spec: `ui-design-plan.md` (Hike page section and the hero clip contract) and the mockup `docs/design/hike-page/canvas-v6/index.html` (open it; it is the target).
+**Estimate: 23.5 hours** (task 1 is done). Language: React, TypeScript, CSS. Keys: none. Spec: `ui-design-plan.md` (Hike page section and the hero clip contract) and the mockup `docs/design/hike-page/canvas-v6/index.html` (open it; it is the target).
 **You own:** `app/src/screens/Hike/**`, `app/src/components/charts/**`, `app/src/styles/hike.css`, `when.css`, `hero.css` and the "Hike v6" block at the end of `tokens.css`, `app/e2e/hike*.spec.ts`, `walk-back.spec.ts`, the "Hike page" subsection of CLAUDE.md section 2.
 **Do not touch:** data files, `walks/`, `pipeline/`, Explore, About, `models/` formulas (ask Plan 4 or the owner).
 **Waits:** none to start. Task 5 (cost facts) needs Plan 4 task 1 merged for the real numbers; do it last.
@@ -11,9 +11,8 @@
 - Consumes: `<Photo>` from `app/src/components/Photo.tsx` (Plan 5 task 0 merges a stub `<img>` wrapper in its first hour). Use it for every photo.
 - Produces: `app/src/screens/Hike/HeroClip.tsx` (props `{ hikeId: string; poster: string; label: string; href: string }`), used again by Plan 2 for the hike tile badge only as a static badge (not the clip).
 
-## Task 1: commit the table removal and take main (0.5 h)
-- [ ] On branch `remove-checkpoint-table` (local, uncommitted): review `git diff`, run `npm run check`, commit "Hike page: remove the checkpoint table". Merge `main`; conflicts are expected in `hike.spec.ts`, `ElevationProfile.tsx`, `trail.css`, `TrailSection.tsx`. Keep both sides' intent (main added a "no stop photo" tile and an elevation-axis helper).
-- [ ] Verify: `npm run check` green; the three e2e tests that used the table read from the profile dots and the stop card.
+## Task 1: the table removal (done)
+Merged on 2026-12-01 in PR #22. Nothing left to do; start at task 2.
 
 ## Task 2: `HeroClip` component and clip rules (3 h)
 - [ ] Test first (`HeroClip.test.tsx` and an e2e in `hike-ui.spec.ts`): with `prefers-reduced-motion`, no `<video>` element is created and the poster shows; with no clip in `clips.json` the still photo shows and there is no badge; with a clip the video starts after the `load` event and only becomes visible once `playing` fires; if the video errors the poster stays; nothing from `walks/` is requested on first paint (the existing budget check stays green).

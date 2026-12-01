@@ -6,7 +6,7 @@ State: the 23 hikes, their data, 21 walks and the v2 Hike page are real and live
 | # | Item | Plan |
 |---|---|---|
 | A1 | Build Hike page v6: hero frame plays a looping walk clip, "3D walk ready" badge, viewfinder tag, 108 px two-line headline, four specs, nav, hero hold with slow zoom, numbered sections, match-cut ending | 1 |
-| A2 | Remove the "Checkpoints and times" table (done locally on branch `remove-checkpoint-table`, not committed) | 1 |
+| A2 | Remove the "Checkpoints and times" table: done, merged in PR #22 | done |
 | A3 | Plan 5b gaps: quarter-card hover does not frame months, a few chart labels crowd, phone month chart opens slightly scrolled and the selection bar scrolls sideways, checkpoint pill uses the default start time, unused callout helpers in `lib/costParts.ts` | 1 |
 | A4 | Design (Opus mockups, new `canvas-vN/` folder per page) then build for: Explore guided start, Explore map and rail, hike tile, 3D view, About, error / loading / 404 / empty states | 2 |
 | A5 | Decision from `follow-ups.md` item 1: map pins hidden behind the guide card | 2 (decide in the design step) |
