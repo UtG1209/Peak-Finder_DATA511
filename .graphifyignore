@@ -1,0 +1,31 @@
+# graphify: the graph is for understanding the repo, so leave out bulk assets, generated data and archives
+walks/
+app/public/
+data/
+pipeline/trail_kit/
+docs/design/
+docs/reference/
+docs/work/Old Plans/
+graphify-out/
+node_modules/
+dist/
+dist-pw-*/
+test-results/
+package-lock.json
+*.pdf
+*.png
+*.jpg
+*.webp
+*.svg
+*.webm
+*.mp4
+pipeline/checks/fixtures/
+app/src/styles/fonts/
+docs/CREDENTIALS.md
+NOTICE.md
+*.json
+*.yml
+*.yaml
+tsconfig*
+eslint.config.js
+docs/img/

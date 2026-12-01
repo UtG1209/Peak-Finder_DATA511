@@ -12,20 +12,11 @@ Built: data contract (zod schemas) and loaders, the three models with tests, Exp
 difficulty colours, filters, ranked list, hover card, dark and light themes with design tokens in `app/src/styles/`, opt-in lazy **3D view** with linked dashboard in `app/src/screens/Explore/view3d/`), Explore restyle (ruled rail, photo-first tile, animated list re-sort, designed empty state, home city marker, hover linking between map and list, "Spin the wheel" dialog, Share link and metric toggle in the rail tools, Back returns to the same map view), canvas map and 3D scene that follow the theme live (`MapBoundary` keeps Explore usable without WebGL), Hike page, redesigned to the v2 design (hero with answer sentence and stat tiles, sticky linked selection bar, quarter cards over one month chart, Advice vs data with a chart, timed elevation profile with scrubber, stop card, checkpoint table and daylight band, cost bars with direct labels, keyboard use and a what-if panel), About page (sources, worked match example, costs, times, honest limits), the three 3D walks in `walks/`, CI and
 GitHub Pages deploy, setup tooling, the phone and tablet layout (bottom sheet for the ranked list, filters sheet, 3D desktop-only) and the axe, keyboard and layout browser tests. Also built: the cloud transition for "Walk it in 3D" (`components/CloudTransition.tsx`, timings in `lib/cloudSchedule.ts`, reverse on return with the scroll position kept by `lib/walkReturn.ts`) and Similar hikes (`models/twins.ts`, `screens/Hike/SimilarHikes.tsx`). Also built: 3D walks for 21 hikes (every final hike except Anhinga and Zion Narrows, which get none on purpose: a flat boardwalk and a river). The original three, Mount Washburn, Fairy Falls, Grinnell and Highline came first; Plan 3 added Half Dome, Delicate Arch, Mesa Arch, Navajo Loop, Skyline, Cadillac North Ridge, Inspiration Point, Alum Cave, Ryan Mountain, General Sherman, Moro Rock, Clingmans Dome, Emerald Lake and Longs Peak. Loop walks use `route_via` in the kit config, stair trails `osm_steps`, and configs are made by `pipeline/walks/make_config.py` from `pipeline/walks/specs/`. Not built yet: real cost and profile data for the hikes outside the priority 15. What is left is listed in `docs/work/follow-ups.md`.
 
-**Which lane are you in?** The work is split in four independent lanes, each with a brief. If the user has not said, ask which one they own, then read
-only that brief and stay in its files.
+**Plans.** The lane briefs, the design track and the 23-hike pickup plans (Plans 1 to 6 and 5b, in `final-23/`) are finished or superseded and live in `docs/work/Old Plans/` for reference only. The round 2 plans (what is left, the UI plan, plans 1 to 5) are in `docs/work/`: start at `docs/work/README.md`, which says which plan owns which files. Other open items: `docs/work/follow-ups.md`.
 
-| Lane | Brief | Owns |
-|---|---|---|
-| 1 Data core | `docs/work/lane-1-data-core.md` | hikes catalogue, crowds, weather, air quality, daylight, checks |
-| 2 Travel, cost, walks | `docs/work/lane-2-travel-cost-walks.md` | travel, cost, elevation profiles, 3D walks, cloud transition |
-| 3 Explore | `docs/work/lane-3-explore.md` | Explore screen, map, filters, wheel, `models/match.ts` |
-| 4 Hike page and About | `docs/work/lane-4-hike-page-about.md` | Hike page, About, charts, `models/checkpoints.ts` and `cost.ts`, user testing |
-| Design track | `docs/work/design-track.md` | UI polish with Claude Design: type scale, tokens, mobile, the Back button on the 3D walk |
+**Final scope (decided 2026-11-24): 23 hikes** (nothing built is cut; list in `docs/work/Old Plans/final-23/final_hikes.csv`). The pickup plans that delivered it are archived at `docs/work/Old Plans/final-23/README.md`.
 
-**Final scope (decided 2026-11-24): 23 hikes** (nothing built is cut; list in `docs/work/final-23/final_hikes.csv`). Four pickup plans (plus Plan 5, the hike page redesign), start at `docs/work/final-23/README.md`.
-
-Overview and working rules: `docs/work/README.md`. Setup and commands: `docs/SETUP.md`. Open decisions and defaults we chose: `docs/DECISIONS.md`.
+Where plans live: `docs/work/README.md`. Setup and commands: `docs/SETUP.md`. Open decisions and defaults we chose: `docs/DECISIONS.md`.
 API keys (pipeline only, none needed to run the app): `docs/CREDENTIALS.md`.
 
 **Commands (repo root).** `npm run doctor` (check your machine), `npm run setup`, `npm run dev`, `npm run check` (CLAUDE.md check, design-rule guard, lint, tests, build, performance budget: run it
@@ -46,7 +37,7 @@ CI runs `scripts/check-claude-md.mjs` (section 4 fields match `schema.ts`, refer
 One static web app that helps a hiker answer three questions in order:
 **Where** should I hike, **When** (which quarter), and **How much** will it cost.
 
-- **The 23 final hikes/peaks in lower-48 US national parks (the 40 most famous that also have complete data was the first plan; scope is now `docs/work/final-23/final_hikes.csv`)** (famous first, then kept only if
+- **The 23 final hikes/peaks in lower-48 US national parks (the 40 most famous that also have complete data was the first plan; scope is now `docs/work/Old Plans/final-23/final_hikes.csv`)** (famous first, then kept only if
   they pass the data-completeness gate in section 6: weather station within 50 km, county AQI monitor, NPS monthly visits, NPS page,
   OSM trail line, open-licence photo).
 - Built only from free, public, _past_ data (2015–2024, 2020 excluded for Covid). We show **typical** values,
@@ -305,7 +296,7 @@ docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the four lan
 - **Every walk is built the same way, with one command** (`docs/WALKS.md`): `python3 pipeline/walks/build_walk.py <trail> --hike-id <id>` prints the step plan, asks, runs the kit,
   verifies (structure, credits, four seasons, route vs the hike's NPS numbers, size <= 30 MB after lossless optimization), copies into `walks/`, updates `walks/manifest.json` (the single source of truth: `featured` and
   `walk_path` in app data come from it), writes the hike-page profile from the walk's own route and a `BUILD_REPORT.md` with a checklist to tick by hand. Re-check any time:
-  `python3 pipeline/walks/build_walk.py --verify-all`. A walk not in the manifest does not exist for the app. Every walk needs a Back button to the hike page (`docs/work/design-track.md`).
+  `python3 pipeline/walks/build_walk.py --verify-all`. A walk not in the manifest does not exist for the app. Every walk needs a Back button to the hike page (`docs/work/Old Plans/design-track.md`).
 
 - Kit docs (in `pipeline/trail_kit/docs/` once copied): `START_HERE_NEW_TRAIL.md`, `NEW_TRAIL_RUNBOOK.md`,
   `LESSONS_LEARNED.md`, `BUILD_LOG.md`. Read them before running the kit.

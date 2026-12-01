@@ -1,5 +1,5 @@
 // Explore: filter rail | map. Starter built to the 29 Oct prototype look so lane 3 can extend it.
-// Lane 3 (docs/work/lane-3-explore.md): hover linking, wheel picker, share link, metric toggle, states. Design wave 1: tokens, phone layout, 3D view.
+// Lane 3 (docs/work/Old Plans/lane-3-explore.md): hover linking, wheel picker, share link, metric toggle, states. Design wave 1: tokens, phone layout, 3D view.
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../../data/DataContext'

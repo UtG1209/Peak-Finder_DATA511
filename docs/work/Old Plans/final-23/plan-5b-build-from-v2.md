@@ -41,7 +41,7 @@ No data or schema change; no new dependency; no 3D; no change to Explore, walks,
 ## Final goal and agent verification
 **Goal:** all 23 hike pages match the v2 design in both themes and at phone width, with nothing from the old page lost (header numbers, gear, photo credit, closure notes, daylight warning, source popover, "Not a price quote").
 Fresh verifier agent prompt:
-> Read CLAUDE.md, docs/work/final-23/plan-5-hike-page-redesign.md, plan-5b-build-from-v2.md and docs/design/hike-page/canvas-v2/. Run `npm run check` and `npm run e2e`. In `npm run dev` open every one of the 23 hikes (`/#/hike/<id>`) at each quarter, desktop and phone, dark and light. For each block confirm it matches v2, every datum the old page showed is still reachable, and every control works by mouse and keyboard. Report PASS or FAIL with evidence. Do not fix.
+> Read CLAUDE.md, docs/work/Old Plans/final-23/plan-5-hike-page-redesign.md, plan-5b-build-from-v2.md and docs/design/hike-page/canvas-v2/. Run `npm run check` and `npm run e2e`. In `npm run dev` open every one of the 23 hikes (`/#/hike/<id>`) at each quarter, desktop and phone, dark and light. For each block confirm it matches v2, every datum the old page showed is still reachable, and every control works by mouse and keyboard. Report PASS or FAIL with evidence. Do not fix.
 
 - [ ] Every block built to v2, nothing lost from the old page.
 - [ ] One selection (quarter, month, checkpoint) drives every chart; URL keeps `q`; refresh and Back keep state.

@@ -1,4 +1,4 @@
-"""Keep only the hikes in pipeline/catalogue/final_hikes.csv (docs/work/final-23/). Idempotent.
+"""Keep only the hikes in pipeline/catalogue/final_hikes.csv (docs/work/Old Plans/final-23/). Idempotent.
 
 Filters the per-hike data files, and removes the profiles and photos of the cut hikes.
 Run from the repo root: python3 pipeline/cut_to_final.py && python3 pipeline/meta.py

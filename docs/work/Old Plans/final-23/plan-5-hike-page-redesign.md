@@ -48,7 +48,7 @@ Today the page is one long scroll with text, numbers and a few charts. Replace t
 **Goal:** the page after "Open this hike" tells Where, When and How much through linked graphs, plots and dashboards (3D where designed), for all 23 hikes, with nothing lost that the old page offered.
 
 A fresh verifier agent checks it. Prompt:
-> Read CLAUDE.md, docs/work/final-23/README.md and plan-5-hike-page-redesign.md, and the design in docs/design/hike-page/. Run `npm run check` and `npm run e2e`. In `npm run dev`, open every one of the 23 hikes (`/#/hike/<id>`) at each quarter on desktop and phone width, in dark and light. For each row of the inventory table, confirm the new chart exists, matches the design, and that every piece of data the old block showed is still reachable (list any that is missing). Click and key through every control. Report PASS or FAIL with evidence. Do not fix.
+> Read CLAUDE.md, docs/work/Old Plans/final-23/README.md and plan-5-hike-page-redesign.md, and the design in docs/design/hike-page/. Run `npm run check` and `npm run e2e`. In `npm run dev`, open every one of the 23 hikes (`/#/hike/<id>`) at each quarter on desktop and phone width, in dark and light. For each row of the inventory table, confirm the new chart exists, matches the design, and that every piece of data the old block showed is still reachable (list any that is missing). Click and key through every control. Report PASS or FAIL with evidence. Do not fix.
 
 - [ ] Every inventory row has its redesigned block; nothing from the old page is lost (header numbers, gear, photo credit, closure notes, daylight warning, source popover, "Not a price quote").
 - [ ] One selection (quarter, month, checkpoint) drives every chart; the URL keeps `q`; refresh and Back keep the state.

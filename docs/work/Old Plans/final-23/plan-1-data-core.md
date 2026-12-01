@@ -6,7 +6,7 @@
 
 ## Step 1 (do first, others wait on it): cut to the 23 — DONE 2026-11-24
 Done with `pipeline/cut_to_final.py` (idempotent; `pipeline/catalogue/final_hikes.csv` is the list; `make_fake_data.py` honours it too). Counts, contract test and e2e specs now say 23. Steps 2 to 5 remain.
-1. Copy `docs/work/final-23/final_hikes.csv` to `pipeline/catalogue/final_hikes.csv` (keep this folder's copy as the record).
+1. Copy `docs/work/Old Plans/final-23/final_hikes.csv` to `pipeline/catalogue/final_hikes.csv` (keep this folder's copy as the record).
 2. Make the list the one place that decides membership: `hikes.py`, `build.py` and `scripts/make_fake_data.py` keep only ids in `final_hikes.csv`. Every per-hike file (`hike_month`, `travel`, `cost`, `profiles/`, `advice`) must follow the same list, so no row refers to a missing hike.
 3. Delete what belongs only to the 15 cut hikes: `app/public/data/profiles/<id>.json`, their `app/public/photos/*` (main photo and stop `.svg`), and their rows in the catalogue CSVs that nothing else reads. Keep the raw caches (git-ignored).
 4. Re-run `python3 pipeline/hikes.py --publish` then `python3 pipeline/build.py`. Expect: 23 hikes, 276 month rows, 230 travel rows, 920 cost rows, 23 profiles.
@@ -56,7 +56,7 @@ All of `pipeline/catalogue/hikes_coverage.csv` rows for the 23 have no `placehol
 **Goal:** the dataset is exactly the 23 hikes, every field is sourced, and nothing refers to a hike that was cut.
 
 Done only when a fresh verifier agent, started in the repo root with no memory of your work, confirms every line. Give it this prompt:
-> Read CLAUDE.md and docs/work/final-23/README.md and plan-1-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 1` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
+> Read CLAUDE.md and docs/work/Old Plans/final-23/README.md and plan-1-*.md. Do not trust the author's claims. Run `git pull`, `npm run setup`, `node scripts/verify-final-23.mjs --plan 1` and `npm run check`. Then open the app (`npm run dev`), go through every "Integration checklist" box and every line below, and report PASS or FAIL for each with the evidence (command output, a screenshot, or the exact URL and what you saw). Any FAIL, any console error, any "undefined", any placeholder text or image is a FAIL. Do not fix anything; report only.
 
 The author pastes the verifier's report into the PR description. The PR is not merged with a FAIL in it.
 - [ ] `node scripts/verify-final-23.mjs --plan 1` prints only PASS.

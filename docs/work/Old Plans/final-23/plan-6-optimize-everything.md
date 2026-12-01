@@ -1,7 +1,7 @@
 # Plan 6: optimize every part of the codebase
 
 Status: PLAN ONLY. Nothing here is started. Run it after the Plan 5 design is agreed, so we do not tune a page that is about to be redesigned (the Hike page work in step 3 waits for Plan 5).
-Rule for the whole plan: **measure first, change second, measure again.** No optimization lands without a before and after number in `docs/work/final-23/OPTIMIZATION_REPORT.md`. Behaviour, data shapes and the UX rules in CLAUDE.md section 3 do not change.
+Rule for the whole plan: **measure first, change second, measure again.** No optimization lands without a before and after number in `docs/work/Old Plans/final-23/OPTIMIZATION_REPORT.md`. Behaviour, data shapes and the UX rules in CLAUDE.md section 3 do not change.
 
 ## Today's numbers (2026-11-25, measured)
 | Part | Now | Limit today |
@@ -95,4 +95,4 @@ Done when a fresh agent, given only this file and `OPTIMIZATION_REPORT.md`, conf
 4. The trace shows no long task over 50 ms on filter drag, quarter change and scrubber.
 5. CI cold run under 4 minutes; the `network` pipeline set no longer blocks PRs.
 6. No screen, number or button from the integration map in `README.md` is missing (spot-check all 23 hike pages).
-The verifier saves its result as `docs/work/final-23/OPTIMIZATION_VERIFY.md` with the command output.
+The verifier saves its result as `docs/work/Old Plans/final-23/OPTIMIZATION_VERIFY.md` with the command output.

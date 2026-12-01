@@ -1,6 +1,6 @@
 # Lane 2: Travel, cost, elevation profiles, 3D walks
 
-**Owner:** ______________  **Language:** Python 3.13, plus one React component  **Needs keys:** OpenRouteService, EIA, GSA (see [CREDENTIALS](../CREDENTIALS.md))
+**Owner:** ______________  **Language:** Python 3.13, plus one React component  **Needs keys:** OpenRouteService, EIA, GSA (see [CREDENTIALS](../../CREDENTIALS.md))
 
 You make the numbers behind How much and the timed trail, and you connect the finished 3D walks to the app.
 

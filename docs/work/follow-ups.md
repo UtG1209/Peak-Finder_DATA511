@@ -20,7 +20,7 @@ Everything marked **Decision** needs the team's answer before work starts.
 ## Data gaps
 
 - **The 8 hikes outside the priority 15** (the 7 new ones and Mount Washburn): trailheads, end points, elevations, gain and closed months are now sourced (Plan 1 step 2). Still generated: profiles, and cost rows with placeholder entrance fees (Plan 2).
-- **Fares:** 5 priority cost rows keep a placeholder fare (ATL to ATL for Alum Cave, four quarters, where nobody flies; Seattle to Bangor Q1). DOT Table 6 only lists busy markets.
+- **Fares:** after the 2026-11-30 data update one cost row has no DOT fare (Cadillac North Ridge from Seattle; drive-only). DOT Table 6 only lists busy markets.
 - **Drive distance and time are understated** for Navajo Loop (about 1.3 mi), Hurricane Hill (about 17 mi) and Clingmans Dome (about 7 mi): ORS cannot reach the final road, so `pipeline/catalogue/drive_points.csv` routes to the nearest reachable point. Add a sourced extra distance, or accept and say so on About.
 - **Glacier closed months:** NPS says only "closed for the season", no typical dates, so none are recorded (Highline, Grinnell).
 - **Weak figures:**
@@ -32,8 +32,7 @@ Everything marked **Decision** needs the team's answer before work starts.
   - Moro Rock and General Sherman use the Lemon Cove station, about 30 km away and about 6,000 ft lower, so the typical high (102°F in July) is a foothills value. **Decision.**
   - Zion Narrows has no closed months: NPS closes it when the river runs over 150 CFS, with no fixed dates.
 - **Fees:**
-  - Delicate Arch (timed entry) and Glacier Highline (vehicle reservation) permit fees are UNVERIFIED and left at $0.
-  - Great Smoky Mountains entrance is $0 UNVERIFIED (parking tag price not read).
+  - Five permit fees are marked UNVERIFIED in `pipeline/nps_fees.json` (Grinnell Glacier, Mesa Arch, Alum Cave, Inspiration Point, Ryan Mountain).
   - Permit extras charged only when awarded (Angels Landing $3 per person, Half Dome $10) are not modelled.
 - **Profiles:** Cadillac North Ridge (scale 1.30) and Glacier Highline (scale 1.21) use a documented scale because the OSM route is far from the NPS length. Fairy Falls and Grinnell still start at the old walk start, not the new trailheads.
 - **Advice cards:** 7 real cards; the Las Vegas fare card is hard-coded in `pipeline/advice.py`, not computed.

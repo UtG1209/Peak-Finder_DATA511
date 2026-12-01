@@ -1,74 +1,56 @@
-# Peak Finder: how the four of us work
+# Work plans (round 2, 2026-11-30)
 
-Four lanes, one repo, one live link. Each lane has its own brief in this folder. Pick yours, read
-`CLAUDE.md` once (it is the source of truth for scope, screens, data shapes and models), and start.
-**Nobody waits for anybody**: the app already runs on fake data, and each lane swaps its own piece for real data.
+Start here. Finished plans are in `Old Plans/` (lane briefs, design track, the 23-hike plans 1 to 6 and 5b, reference only). Open items that no plan owns yet: `follow-ups.md`.
 
-| Lane | Brief | Owns | Produces |
+| File | What |
+|---|---|
+| `whats-left.md` | Everything still open, with the plan that takes each item and the decisions the team must make first |
+| `ui-design-plan.md` | How every page should look and move, the hero clip contract, the process for page designs |
+| `plan-1-hike-page.md` | Build the Hike page v6 (24 h) |
+| `plan-2-explore-about.md` | Redesign and build Explore, About and the states (24 h) |
+| `plan-3-walks-clips.md` | Loop clips for all 21 walks, walk fixes, walk size (24 h) |
+| `plan-4-data-cleanup.md` | Real prices, data decisions, flip `meta.fake`, cleanup, README rewrite (25 h) |
+| `plan-5-optimization.md` | Optimize everything, then the release sweep (24 h) |
+
+Related runbooks: `docs/WALK_CLIPS.md` (how a clip is made, for a subagent), `docs/WALKS.md` (walks), `docs/design/ui-decisions.md` (local design decisions).
+
+## Keeping the five plans the same size
+Each plan is estimated at about 24 hours, and each has the same shape: a fast first task that unblocks others, the main build, a verification sweep. The estimates are in each plan's headings. Two things stop one plan finishing long before the others:
+1. **Overflow queue.** Whoever has all boxes ticked and green takes the next item here, top first, and writes their name and the date next to it. Do not start an item someone else has claimed.
+
+| # | Item | Size | Claimed by |
 |---|---|---|---|
-| 1 | [lane-1-data-core.md](lane-1-data-core.md) | Hike catalogue, crowds, weather, air quality, daylight, checks | `hikes.json`, `hike_month.json`, `advice.json`, `meta.json` |
-| 2 | [lane-2-travel-cost-walks.md](lane-2-travel-cost-walks.md) | Travel, cost, elevation profiles, 3D walks, cloud transition | `travel.json`, `cost.json`, `profiles/*.json`, `walks/`, `CloudTransition` |
-| 3 | [lane-3-explore.md](lane-3-explore.md) | The Explore screen: filters, map, ranked list, wheel | `app/src/screens/Explore`, map and filter components, `match` model |
-| 4 | [lane-4-hike-page-about.md](lane-4-hike-page-about.md) | Hike page, About page, user testing | `app/src/screens/Hike`, `About`, charts, `checkpoints` and `cost` models |
+| O1 | Stop photos for the trail chart of the priority hikes (66 stops have none; Commons open licences only) | 4 h | |
+| O2 | Contrast, phone and tablet sweep of every page in both themes with fixes (not Hike or Explore files owned by an open plan) | 3 h | |
+| O3 | Advice cards computed, not hard-coded (the Las Vegas fare card in `pipeline/advice.py`) | 2 h | |
+| O4 | Profiles: start points of Fairy Falls and Grinnell at the new trailheads; source of the four profiles with no lane2 file | 2 h | |
+| O5 | Second clip stretch for the three featured hikes (a different part of the route) | 2 h | |
+| O6 | Larger hero photos: the current ones are 878 px wide and look soft on large screens; source bigger open-licence Commons versions (same licence rules, credit kept) for the 23 hikes and convert with `photos.py` | 3 h | |
 
-Plus the **[design track](design-track.md)** (UI polish with Claude Design) and **[the walk process](../WALKS.md)** (how every 3D walk is built and checked). Names go in each brief's "Owner" line. Lanes 1 and 2 are Python (`pipeline/`). Lanes 3 and 4 are React (`app/`).
+2. **Work that waits is not counted as idle.** Plan 1 task 5 waits for Plan 4 task 1, Plan 2 task 5 for Plan 4 task 1, Plan 5 tasks 7 and 8 for plans 1 to 3. Each waiting task is last in its plan on purpose, so the plan keeps working until the data lands. Plan 4 task 1 is the first thing Plan 4 does.
 
-## The shared UI (everyone sees the same thing, any time)
+## Who owns which files (no overlap, so plans can run in parallel)
+| Area | Owner |
+|---|---|
+| `app/src/screens/Hike/**`, `components/charts/**`, `hike.css`, `when.css`, `hero.css`, "Hike v6" block in `tokens.css` | Plan 1 |
+| `app/src/screens/Explore/**`, `About/**`, other `components/**`, `explore.css`, `about.css`, `map.css`, `view3d.css`, `base.css`, base of `tokens.css` | Plan 2 |
+| `walks/**`, `pipeline/walks/**`, `app/public/clips/**`, `docs/WALKS.md`, `docs/WALK_CLIPS.md`, the walks copy in `vite.config.ts`, clip and walk budget checks | Plan 3 |
+| `pipeline/**` (rest), `app/public/data/**` via the pipeline, `scripts/**`, `.github/` steps, `docs/*.md`, `lib/` and `models/` dead code, CLAUDE.md sections 0, 4, 6, 7, 9 | Plan 4 |
+| `vite.config.ts` (bundle), `index.html`, fonts, `Photo.tsx`, `photos.py`, `app/public/photos/**`, CI timing, `check-budget.mjs`, the two reports | Plan 5 |
 
-- **Live site** (updates on every merge to `main`): https://utg1209.github.io/Peak-Finder_DATA511/
-  One-time setup by a repo admin: Settings, Pages, Source = "GitHub Actions". Until then run it locally.
-- **Every branch and PR** uploads a downloadable build ("app-build-<sha>") on the Actions tab, so you can look at
-  someone's work before it is merged.
-- **Locally**: `cd app && npm ci && npm run dev` then open http://localhost:5173/. Needs Node 22+.
-- A yellow banner says "Sample data" while `app/public/data/meta.json` has `"fake": true`. Real data removes it.
+CLAUDE.md section 2 and 8 are split by subsection: Plan 1 "Hike page", Plan 2 "Explore" and "About", Plan 3 "3D trail walk" and section 8. A shared file needing a change from a non-owner: send the owner a PR comment with the exact line.
 
-## Run it
+## Contracts between plans
+- **Clips:** `app/public/clips/<hike-id>.webm|.mp4|.jpg` and `clips.json` (made by Plan 3, read by Plan 1). Details in `ui-design-plan.md`.
+- **Photos:** every photo goes through `<Photo>` (Plan 5 task 0, merged in its first hour, used by Plans 1 and 2).
+- **Real prices:** values and sources in `cost.json` and `meta.cost_sources` (Plan 4 task 1), shown by Plan 1 (cost section) and Plan 2 (About). No data shape changes (CLAUDE.md section 4); the average driving speed is computed in the browser from `drive_mi / drive_hr`.
+- **`meta.fake`:** Plan 4 flips it and deletes `FakeBanner`; Plan 2 deletes the About notice in the same merge window.
+- **Tokens:** `tokens.css` has two marked blocks, "Hike v6" (Plan 1) and the base (Plan 2). Nothing else is added without telling Plan 2.
 
-```bash
-cd app
-npm ci
-npm run dev            # the app, with hot reload
-npm test               # models, URL state, and the data contract on app/public/data
-npm run lint && npm run build
-npm run validate:data  # only the data contract (use this when you produce data)
+## Git order (do this once before the plans start)
+1. Merge `docs-old-plans` and this folder's new files (branch `new-plans`) into `main` through one PR.
+2. Merge the Hike table removal (branch `remove-checkpoint-table`, stashed work) into Plan 1's branch as its task 1.
+3. Each plan works on its own branch from the updated `main`, small PRs, `npm run check` green before each. Commit messages carry no AI or co-author line (CLAUDE.md rule, commit-msg hook).
 
-python3 scripts/make_fake_data.py   # regenerate the fake data (lane 1/2 replace its files one by one)
-```
-
-## The rules (short)
-
-1. **The data shapes are frozen** (CLAUDE.md section 4, enforced by `app/src/data/schema.ts` and the contract test).
-   To change one: open a PR labelled `contract`, and all four of us approve it. Never edit another lane's output by hand.
-2. **Small PRs into `main`, one feature each.** Branch names: `lane-1/ghcn`, `lane-3/wheel`. CI must pass (lint, tests, build).
-   Merge to `main` at least weekly so the live link always shows the latest.
-3. **Stay in your lane's files.** If you need a change in someone else's file, ask in the group chat or open a PR and tag them.
-   Shared files (`schema.ts`, `app/src/styles/tokens.css`, `CLAUDE.md`) change only through a PR everybody sees.
-4. **Fake data keeps you unblocked.** Real data lands by replacing files in `app/public/data/` with pipeline output that
-   passes `npm run validate:data`. Do not commit half-real files: replace a whole file or none.
-5. **Never commit secrets.** Keys live in `.env` (git-ignored). See [../CREDENTIALS.md](../CREDENTIALS.md).
-6. **Every number has a source; "typical", not exact.** The seven UX rules in CLAUDE.md section 3 apply to every screen.
-7. **CLAUDE.md is what every agent reads first, so keep it true.** Change a shape, screen, rule, command or the layout? Update CLAUDE.md in the same PR. CI (`scripts/check-claude-md.mjs`) catches fields, paths and commands that drift; the PR template reminds you of the rest. Using your own agent? Start it in the repo root: it reads `CLAUDE.md` (and `AGENTS.md` points there).
-8. **Decisions we made on our own** (and need the team to confirm) are in [../DECISIONS.md](../DECISIONS.md).
-
-## What is already built (the base)
-
-- `app/`: React + Vite + TypeScript, MapLibre, D3, Framer Motion, Vitest. Dark, sand-orange look from the 29 Oct prototype
-  (`docs/reference/oct29-prototype.html`); one accent token (`--accent`) in `app/src/styles/tokens.css`.
-- `app/src/data/`: zod schemas (the contract), loaders, `useData()` hook, loading and error states.
-- `app/src/models/`: `match.ts`, `checkpoints.ts`, `cost.ts` with 60 tests, including the Angels Landing Q3 case.
-- `app/src/lib/`: URL filter state (`filters.ts`, `useFilters`), `explore.ts` (score every hike, empty-state fix), cities, quarters.
-- `app/src/screens/`: Explore (working, with a guided start: blurred map until "Show hikes", and one colour per difficulty), Hike (header, quarter cards, cost graph; month strip and timed profile still to build), About (placeholder).
-- `scripts/make_fake_data.py`: the 40 hikes, 480 months, 400 travel rows, 1,600 cost rows, 40 profiles, 7 advice cards (about 585 KB, profiles aside).
-- `.github/workflows/`: `ci.yml` (lint, tests, build, artifact) and `deploy.yml` (GitHub Pages from `main`).
-
-## Dates (from the plan)
-
-| Gate | Date | Means |
-|---|---|---|
-| G1 contract frozen | Sun 15 Nov (passed) | 40+ hikes listed, shapes agreed, repo + fake data + auto-deploy live |
-| G2 real data in | **Fri 20 Nov** | Pipeline v1 passes its checks; the live map shows real crowds, weather, air quality |
-| G3 feature complete | Tue 1 Dec | Every Must in the plan works on real data on the live link |
-| G4 code freeze | Fri 4 Dec | Round 2 testing done, severity 3 and 4 issues fixed, About complete; after this only bug fixes |
-| Last class | Fri 11 Dec | Final presentation and report |
-
-Thanksgiving week (26 and 27 Nov) only carries fixes from test round 1 and the cost view.
+## How to write a plan
+One file per plan: owner, estimate, files owned and not, what it waits for, tasks as checkboxes each ending in a verification command, an acceptance paragraph. Say what the next person cannot guess (names, paths, values, the test that proves it).

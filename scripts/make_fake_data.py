@@ -490,7 +490,7 @@ def main():
         stale.unlink()
 
     hikes, mrows = build_hikes()
-    # the final list (docs/work/final-23/) decides which hikes exist
+    # the final list (docs/work/Old Plans/final-23/) decides which hikes exist
     keep = {l.split(",")[0] for l in (ROOT / "pipeline" / "catalogue" / "final_hikes.csv").read_text(encoding="utf-8").splitlines()[1:]}
     pairs = [(h, m) for h, m in zip(hikes, mrows) if m["hid"] in keep]
     hikes, mrows = [h for h, _ in pairs], [m for _, m in pairs]
