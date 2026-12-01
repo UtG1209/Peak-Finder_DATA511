@@ -26,7 +26,7 @@ interface Props {
 }
 
 // Drawn at the width it is shown at (1 SVG unit = 1 CSS pixel) so text keeps its real size on a phone.
-// Narrow (a phone): no clock row and fewer ticks; the checkpoint table has every time.
+// Narrow (a phone): no clock row and fewer ticks; the stop card has the time.
 const NARROW_BELOW = 560
 const DEFAULT_W = 760
 const LABEL_GAP = 22 // px: closer checkpoint labels are skipped (the table has them)

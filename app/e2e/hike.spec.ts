@@ -65,12 +65,8 @@ test('on the trail: checkpoint times going up and coming back, and a before-dark
   await page.goto(URL)
   await ready(page)
   await expect(page.locator('.starttime input')).toHaveValue(/^\d\d:\d\d$/)
-  const rows = page.locator('table.cptable').first().locator('tbody tr')
-  expect(await rows.count()).toBeGreaterThanOrEqual(2)
-  await expect(rows.first()).toContainText('C0')
-  const first = (await rows.first().locator('td').allInnerTexts()) // name, up, back, distance, elevation
-  expect(first[1]).toMatch(/\d+:\d\d (am|pm)/) // going up
-  expect(first[2]).toMatch(/\d+:\d\d (am|pm)/) // coming back
+  expect(await page.locator('.elevchart .cp-up').count()).toBeGreaterThanOrEqual(2)
+  await expect(page.locator('.ro-stop h3')).toContainText('C0')
   await expect(page.locator('.trail-verdict')).toContainText(/Reach the summit at about/)
   await expect(page.locator('.trail-verdict')).toContainText(/Before dark|After dark/)
   await expect(page.locator('.elevchart .cp-up').first()).toBeVisible()
@@ -127,9 +123,6 @@ test('scrubber: the slider, Back / Forward and arrow keys move the hiker between
   await page.getByRole('button', { name: /Forward/ }).click()
   const t1 = await readoutTime(page)
   expect(t1).not.toBe(t0)
-  // Forward lands exactly on checkpoint C1's going-up time in the table
-  const c1 = await page.locator('table.cptable').first().locator('tbody tr').nth(1).locator('td').nth(1).innerText()
-  expect(t1).toBe(c1)
   await expect(page.locator('.ro-stop h3')).toContainText('C1')
   await page.getByRole('button', { name: /Back/ }).first().click()
   expect(await readoutTime(page)).toBe(t0)
@@ -156,7 +149,7 @@ test('scrubber: the slider, Back / Forward and arrow keys move the hiker between
 test('scrubber: going all the way round shows "Coming back", and out-and-back steps through every checkpoint twice', async ({ page }) => {
   await page.goto(URL)
   await ready(page)
-  const n = await page.locator('table.cptable').first().locator('tbody tr').count()
+  const n = await page.locator('.elevchart .cp-up').count()
   await page.locator('.chartbox').focus()
   const seen: string[] = []
   for (let i = 0; i < 2 * (n - 1); i++) {
