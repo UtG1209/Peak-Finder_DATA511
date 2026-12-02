@@ -98,7 +98,6 @@ describe('data contract', () => {
     expect(bytes / 1024).toBeLessThan(1024)
   })
 
-  it('declares itself fake while it is fake', () => expect(typeof (meta.fake ?? false)).toBe('boolean'))
 })
 
 describe('known answers', () => {

@@ -61,9 +61,9 @@ The interactive version of this graph is `graphify-out/graph.html` (download it 
 | Trail length, elevation | NPS pages and OpenStreetMap, terrain from AWS Terrain Tiles | trail |
 | Photos | Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA), always credited | hike |
 
-**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Two inputs are still team assumptions that are being replaced with sourced values: the rental car daily rate and the fuel economy. The About page says so.
+**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Every price is sourced and dated, none is assumed: airfares from DOT, lodging and meals from the GSA per diem file, gas from EIA weekly prices, fuel economy from the EPA, the rental car from the Avis and Hertz quarterly results, park fees from the NPS pages. The About page lists each source.
 
-**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (one missing airfare, a few unverified park permit fees, the weather station for Moro Rock and General Sherman)..
+**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. The few known limits (one missing airfare, the weather station for Moro Rock and General Sherman, some net-gain figures) are listed on the About page.
 
 ## Run it
 

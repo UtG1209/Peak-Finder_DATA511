@@ -75,7 +75,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 /* ---------- app shell, loading, banner ---------- */
 .shell { display: flex; flex-direction: column; height: 100%; }
 @supports (height: 100dvh) { #root, .shell { height: 100dvh; } } /* phones: the browser bar must not hide the bottom of the screen */
-.fake-banner { flex: none; padding: var(--space-1) var(--space-3); background: var(--banner-bg); color: var(--banner-text); border-bottom: 1px solid var(--banner-line); font-size: var(--fs-small); text-align: center; }
 .boot { padding: var(--space-12); font-size: var(--fs-body-l); color: var(--text-body); }
 .skeleton { width: 240px; height: 14px; border-radius: var(--radius-2); background: var(--surface-sunk); margin-bottom: var(--space-3); animation: skeleton-pulse 1.4s ease-in-out infinite; }
 @keyframes skeleton-pulse { 50% { opacity: 0.55; } }

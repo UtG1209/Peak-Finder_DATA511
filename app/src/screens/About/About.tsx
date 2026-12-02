@@ -6,7 +6,6 @@ import { Link } from 'react-router-dom'
 import { useData } from '../../data/DataContext'
 import { Icon } from '../../components/Icon'
 import { quarterMonths } from '../../data/loaders'
-import { StatusIcon } from '../../components/StatusIcon'
 import { STOP_MINUTES, MAX_SLOPE, SMOOTH_WINDOW_M } from '../../models/checkpoints'
 import { computeMatch, NO_LIMITS, quarterValues, TOLERANCE } from '../../models/match'
 
@@ -44,9 +43,6 @@ export default function About() {
         Everything comes from free, public, <em>past</em> data (2015 to 2024, without 2020). We show <b>typical</b> values, never forecasts or price quotes.
         Our pitch: <i>is the travel advice still true?</i> We check common advice against official numbers.
       </p>
-      {meta.fake && (
-        <p className="about-notice" role="note"><StatusIcon status="warn" size={18} /> <span><b>Work in progress.</b> Crowds, weather, air quality and daylight come from the real sources listed below. Some hikes still use sample data for trailheads, travel, cost or trail profiles, so treat those figures as placeholders until the notice on this page is gone.</span></p>
-      )}
       <nav aria-label="On this page" className="about-nav">
         {SECTIONS.map(([id, label]) => <button key={id} type="button" className="fit" onClick={() => go(id)}>{label}</button>)}
       </nav>

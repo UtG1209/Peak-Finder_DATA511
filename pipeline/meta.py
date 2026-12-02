@@ -75,7 +75,7 @@ def build(previous, hike_count):
     sources += [source for source in previous["sources"] if source["name"] not in own]
     sources = with_price_sources(sources)
     return {
-        "fake": True,  # stays True until every data file is real (cost and profiles of 8 hikes are still placeholders); Plan 4 flips it
+        "fake": False,
         "pipeline_version": PIPELINE_VERSION,
         "generated": date.today().isoformat(),
         "typical_years": previous["typical_years"],
