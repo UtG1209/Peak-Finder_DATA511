@@ -25,7 +25,7 @@ interface Props {
 
 export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: Props) {
   const [filters, update] = useFilters()
-  const { month, setMonth, checkpoint } = useSelection()
+  const { month, setMonth, checkpoint, startOverride } = useSelection()
   const profile = useProfile(hike.id)
   const qInfo = QUARTERS[filters.q - 1]
   const segRef = useRef<HTMLDivElement>(null)
@@ -35,10 +35,10 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
     if (checkpoint == null || !profile || profile.checkpoints.length < 2 || !mid) return null
     const c = profile.checkpoints[checkpoint]
     if (!c) return null
-    const tl = timeline(profile, defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back')
+    const tl = timeline(profile, startOverride ?? defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back')
     const up = tl.find((e) => e.checkpoint.id === c.id && e.dir === 'up') ?? tl.find((e) => e.checkpoint.id === c.id)
     return { label: `${checkpointLabel(c.id)} ${c.name}`, time: up ? formatClock(up.time) : null }
-  }, [checkpoint, profile, mid, hike.route_type])
+  }, [checkpoint, profile, mid, startOverride, hike.route_type])
 
   const onSegKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -75,9 +75,9 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
         <button type="button" className="selbar-ico" aria-label="Next month" onClick={() => setMonth(stepMonth(qInfo.monthNumbers, month, 1))}><Icon name="arrow-right" /></button>
       </div>
       {cp && (
-        <div className="selbar-grp">
+        <div className="selbar-grp selbar-cp">
           <span className="selbar-lab">Checkpoint</span>
-          <button type="button" className="selbar-pill" title="Clock time going up, at the default start (1 hour after sunrise)"
+          <button type="button" className="selbar-pill" title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'}
             onClick={() => document.getElementById('trail-h')?.scrollIntoView({ block: 'start' })}>
             {cp.label}{cp.time && `, ${cp.time}`}
           </button>

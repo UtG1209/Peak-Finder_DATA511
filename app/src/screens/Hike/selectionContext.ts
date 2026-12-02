@@ -9,6 +9,9 @@ export interface Selection {
   /** Index into the hike's checkpoints (0 = trailhead), or null = none picked. */
   checkpoint: number | null
   setCheckpoint: (i: number | null) => void
+  /** The start time the user typed on the trail chart, in minutes after midnight, or null = the default (1 hour after sunrise). */
+  startOverride: number | null
+  setStartOverride: (m: number | null) => void
 }
 
 export const SelectionCtx = createContext<Selection | null>(null)

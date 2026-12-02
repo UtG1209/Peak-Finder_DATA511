@@ -31,10 +31,12 @@ interface Props {
   heatMonths: number[]
   month: number | null
   onMonth: (m: number | null) => void
+  /** The quarter card being hovered or focused: its three months get a dashed frame (the chosen quarter keeps its solid one). */
+  hoverQ?: Quarter | null
   hikeName: string
 }
 
-export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, hikeName }: Props) {
+export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, hoverQ = null, hikeName }: Props) {
   const ys = [...year].sort((a, b) => a.month - b.month)
   const [hover, setHover] = useState<number | null>(null)
   const btns = useRef<(HTMLButtonElement | null)[]>([])
@@ -91,6 +93,7 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
             {hover !== null && <rect x={x(hover)} y={0} width={bw} height={H - 16} className="wc-hover" />}
             {month !== null && <rect x={x(month)} y={0} width={bw} height={H - 16} className="wc-picked" />}
             <rect x={x(qm[0])} y={0} width={bw * 3} height={H - 16} rx={8} className="wc-frame" />
+            {hoverQ !== null && hoverQ !== q && <rect x={x(QUARTERS[hoverQ - 1].monthNumbers[0])} y={0} width={bw * 3} height={H - 16} rx={8} className="wc-frame wc-frame-hover" data-hover-q={hoverQ} />}
 
             {/* typical high */}
             {hasTemp ? (

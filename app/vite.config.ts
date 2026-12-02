@@ -53,6 +53,6 @@ export default defineConfig({
   build: { manifest: true }, // scripts/check-budget.mjs reads it to size the lazy 3D chunk
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

@@ -16,9 +16,9 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
   await expect(page.locator('.facts')).toContainText('Summit elevation')
   await expect(page.locator('.gear li')).toHaveCount(3)
   await expect(page.locator('.gear')).toContainText('Chains')
-  await expect(page.locator('.hp-photo figcaption')).toContainText(/CC0|CC BY/)
-  await expect(page.locator('.hp-photo figcaption a', { hasText: 'Wikimedia Commons' })).toHaveAttribute('href', /.+/)
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
+  await expect(page.locator('.photocap')).toContainText(/CC0|CC BY/)
+  await expect(page.locator('.photocap a', { hasText: 'Wikimedia Commons' })).toHaveAttribute('href', /.+/)
+  await expect(page.getByRole('link', { name: /Walk it in 3D/ }).first()).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
   await page.getByRole('link', { name: /Back to map/ }).first().click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/) // returns to the same map state
 })
@@ -26,7 +26,7 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
 test('a hike without a 3D walk has no 3D button', async ({ page }) => {
   await page.goto('./#/hike/anhinga-trail?q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Walk it in 3D/ }).first()).toHaveCount(0)
 })
 
 test('when: four quarter cards, one best, the chosen one framed, and a card changes the quarter', async ({ page }) => {
@@ -254,7 +254,7 @@ test('Walk it in 3D plays the clouds then opens the walk; coming back plays them
   await ready(page)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 900 }) // the page scrolls inside .hikepage
   // a real click would scroll the link into view first; click it in place so the saved position is the 900 we set
-  await page.getByRole('link', { name: /Walk it in 3D/ }).evaluate((a: HTMLElement) => a.click())
+  await page.getByRole('link', { name: /Walk it in 3D/ }).first().evaluate((a: HTMLElement) => a.click())
   await expect(page.locator('.cloud-transition[data-direction="in"]')).toBeVisible()
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
   await page.goBack()
@@ -268,7 +268,7 @@ test('with reduced motion the walk transition is a short fade without cloud laye
   await page.route('**/walks/angels_landing/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>walk</title>' }))
   await page.goto(URL)
   await ready(page)
-  await page.getByRole('link', { name: /Walk it in 3D/ }).click()
+  await page.getByRole('link', { name: /Walk it in 3D/ }).first().click()
   await expect(page.locator('.cloud-transition.reduced')).toBeVisible()
   await expect(page.locator('.ct-layer')).toHaveCount(0)
   await page.waitForURL(/walks\/angels_landing\/index\.html/)

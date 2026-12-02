@@ -50,7 +50,7 @@ test('a hike opens with its cost graph and Back returns to a visible map', async
   await expect(page.locator('svg.costbars')).toBeVisible()
   await expect(page.locator('.when-q .wq')).toHaveCount(4)
 
-  await page.getByRole('link', { name: /Back to map/ }).click()
+  await page.getByRole('link', { name: /Back to map/ }).first().click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/) // go=1 survives the round trip
   await expect(page.locator('#detail.selected')).toBeVisible() // and so does the open tile
   await expect.poll(async () => (await page.locator('#mapPane .us-map').boundingBox())?.height ?? 0).toBeGreaterThan(300)

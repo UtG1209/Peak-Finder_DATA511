@@ -1,32 +1,21 @@
 /* hike.css: the hike page (photo-first header, ruled facts, gear, quarter strip and fit breakdown, month strip, on the trail, cost controls and bars, detail panel).
    Tokens only; ruled tables and direct labels over boxes and legends. */
 
-.hikepage { position: relative; max-width: 1120px; margin: 0 auto; padding: var(--space-4) var(--space-6) 64px; overflow-y: auto; flex: 1; width: 100%; display: flex; flex-direction: column; gap: var(--space-12); }
-.hikepage > * { min-width: 0; } /* a wide table inside a section scrolls inside its own box, never the page */
+.hikepage { position: relative; overflow-y: auto; overflow-x: clip; flex: 1; width: 100%; }
+/* the content column; the hero and the match cut are full width and sit between these */
+.hp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-6); display: flex; flex-direction: column; gap: var(--space-12); }
+.hp-wrap > * { min-width: 0; } /* a wide table inside a section scrolls inside its own box, never the page */
+.hp-wrap.hp-navwrap { padding-top: var(--space-2); }
+.hp-wrap:last-child { padding-bottom: 64px; }
 .hikepage h2 { margin-bottom: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line-strong); }
-.hp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: calc(-1 * var(--space-4)); }
+/* sections 1 to 5 on one ruled line: the number comes from a counter, so a hike with no advice card is still 1, 2, 3, 4 */
+.hp-wrap { counter-reset: sec; }
+.hp-sec { counter-increment: sec; scroll-margin-top: var(--space-16, 64px); }
+.hp-sec::before { content: counter(sec); display: block; margin-bottom: var(--space-1); font: var(--fw-semibold) var(--fs-small) / 1 var(--font-num); font-stretch: 75%; color: var(--accent-text); }
 
-/* header: photo first, then the title block */
-.hp-head { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
-.hp-photo { margin: 0; }
-.hp-photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-4); background: var(--surface-sunk); }
-.hp-photo figcaption { margin-top: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); }
-.hp-intro { padding-top: var(--space-2); }
 .eyebrow { margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent-text); }
-.hp-intro h1 { margin: var(--space-2) 0 0; text-wrap: balance; }
-.hp-intro .headline { margin: var(--space-3) 0 0; font-family: var(--font-display); font-size: var(--fs-h3); line-height: var(--lh-body); color: var(--text); max-width: 40ch; text-wrap: balance; }
-.hp-intro .desc { margin: var(--space-4) 0 0; color: var(--text-body); font-size: var(--fs-body-l); line-height: var(--lh-body); max-width: 56ch; }
-.facts { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: start; gap: 0; margin: var(--space-6) 0 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
-.facts > div { padding: var(--space-3) var(--space-4) var(--space-3) 0; margin-right: var(--space-4); border-right: 1px solid var(--line); }
-.facts > div:last-child { border-right: 0; margin-right: 0; padding-right: 0; }
-.facts dt { font-size: var(--fs-micro); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
-.facts dd { margin: var(--space-1) 0 0; font: var(--fw-semibold) var(--fs-num-m) / 1.2 var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--text); }
-.facts small { font-family: var(--font-body); font-stretch: normal; font-weight: var(--fw-medium); font-size: var(--fs-small); color: var(--text-muted); }
 
 .peak-easy { color: var(--diff-easy); } .peak-moderate { color: var(--diff-moderate); } .peak-hard { color: var(--diff-hard); }
-
-.hp-actions { margin-top: var(--space-6); display: flex; gap: var(--space-3); }
-.hp-actions .go { padding: 0 var(--space-6); }
 
 /* quarter strip: one ruled, segmented row */
 
@@ -64,9 +53,7 @@
 
 .costbars.narrow .total { font-size: var(--fs-num-s); } /* four totals must not touch on a phone */
 .costbars .leader { stroke: var(--text-muted); stroke-width: 1; }
-.costbars .callout { fill: var(--text-body); font-size: var(--fs-small); pointer-events: none; }
 
-.costbars .callout .amt { fill: var(--text); font-family: var(--font-num); font-stretch: 75%; font-size: var(--fs-num-s); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .costbars .total { fill: var(--text); font: var(--fw-semibold) var(--fs-num-m) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; }
 .costbars .tag { color: var(--accent-text); }
 .costbars .tag text { fill: var(--accent-text); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
@@ -75,7 +62,6 @@
 .costbars .qlabel:hover .hit { fill: var(--hover); }
 .costbars .qlabel text { fill: var(--text-muted); font: var(--fw-semibold) var(--fs-num-m) var(--font-num); font-stretch: 75%; }
 .costbars .qbar.sel .qlabel text { fill: var(--text); }
-.costbars .qlabel .mark { fill: var(--accent); }
 .costbars .qlabel:focus-visible .hit { fill: none; stroke: var(--focus); stroke-width: 2; }
 
 /* detail panel (the popover for a segment): ruled, not boxed */
@@ -92,7 +78,7 @@
 .costdetail li small { grid-column: 1 / -1; color: var(--text-muted); font-size: var(--fs-small); line-height: var(--lh-snug); }
 
 /* ---------- gear, status icons, links ---------- */
-.hp-photo figcaption a, .fine a, .strip-notes a { color: var(--text-body); }
+.fine a, .strip-notes a { color: var(--text-body); }
 .hp-foot { text-align: center; }
 .gear { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .gear li { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--line-strong); font-size: var(--fs-body); color: var(--text-body); }
@@ -168,10 +154,10 @@ table.strip .sc.hz li .icon { margin-top: 1px; }
 .elevchart .axis, .daylightband .axis { fill: var(--text-muted); font-size: var(--fs-small); }
 .elevchart .axis.title, .daylightband .axis.title { font-weight: var(--fw-semibold); }
 .elevchart .area { fill: var(--accent-soft); }
-.elevchart .line-up, .chart-legend .lg-up { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; fill: none; }
+.elevchart .line-up { stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; fill: none; }
 
-.elevchart .cp-up, .chart-legend .lgc-up { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
-.elevchart .cp-down, .chart-legend .lgc-down { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+.elevchart .cp-up { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+.elevchart .cp-down { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
 
 .elevchart .cp-label { fill: var(--text); font: var(--fw-semibold) var(--fs-small) var(--font-num); }
 .elevchart .cp-time { fill: var(--text-muted); font-size: var(--fs-small); }
@@ -187,8 +173,6 @@ table.strip .sc.hz li .icon { margin-top: 1px; }
 .daylightband .day { fill: var(--hazard-soft); stroke: var(--hazard); stroke-width: 1; }
 .daylightband .sun-label { fill: var(--text); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
 .daylightband .hikebar { fill: var(--accent); }
-.daylightband .hatch-a { fill: var(--hazard); }
-.daylightband .hatch-b { fill: var(--bg); }
 .daylightband .hike-label { fill: var(--text-body); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
 .daylightband .hike-label.warn { fill: var(--hazard); }
 
@@ -218,21 +202,12 @@ table.cptable .linkbtn[aria-pressed='true'] { color: var(--accent-text); }
 table.qtable { min-width: 680px; }
 
 @media (max-width: 860px) {
-  .hikepage { padding: var(--space-3) var(--space-4) 48px; gap: var(--space-8); }
-  .hp-head, .costgrid { grid-template-columns: 1fr; gap: var(--space-5); }
-  
-  
-  
-  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .facts > div { border-right: 0; margin-right: 0; border-top: 1px solid var(--line); }
-  .facts > div:nth-child(-n + 2) { border-top: 0; }
+  .hp-wrap { padding: 0 var(--space-4); gap: var(--space-8); }
+  .hp-wrap:last-child { padding-bottom: 48px; }
   /* 44 px targets: the frame becomes a shadow ring so the buttons inside can be the full 44 px */
   .stepper, .seg2 { border: 0; box-shadow: 0 0 0 1px var(--line-strong); }
   .stepper button, .seg2 button { height: var(--hit); }
-  
-  
-  
-  
+
   .scrub .fit { padding: 0 var(--space-2); }
   .ro-time b { font-size: var(--fs-num-m); }
 }

@@ -46,7 +46,7 @@ export function TrailSection({ hike, quarterMonths, q, units, onQuarter }: Props
   const ready = loaded && loaded.id === hike.id && loaded.attempt === attempt ? loaded : null
 
   return (
-    <section aria-labelledby="trail-h" className="trailsec" id="trail">
+    <section aria-labelledby="trail-h" className="trailsec">
       {!ready && (
         <>
           <div className="tr-sh"><p className="eyebrow">On the trail</p><h2 id="trail-h">On the trail</h2></div>
@@ -72,7 +72,7 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
   const defaultStart = defaultStartMin(mid.sunrise)
   const selection = useSelection()
 
-  const [startOverride, setStartOverride] = useState<number | null>(null)
+  const { startOverride, setStartOverride } = selection
   const start = startOverride ?? defaultStart
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
   const [syncedCp, setSyncedCp] = useState<number | null>(null)

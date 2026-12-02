@@ -5,16 +5,34 @@ import { useData } from '../../data/DataContext'
 import { CostBars } from '../../components/charts/CostBars'
 import { Icon } from '../../components/Icon'
 import { costFor } from '../../data/loaders'
-import type { Quarter, Travel } from '../../data/schema'
+import type { CostRow, CostSource, Meta, Quarter, Travel } from '../../data/schema'
 import { CITIES } from '../../lib/cities'
 import { PART_LABEL, type Part } from '../../lib/costParts'
 import { costAnswer, whatIf } from '../../lib/costWhatIf'
+import { distanceLine, driveFacts, speedLine } from '../../lib/driveFacts'
 import type { FilterState } from '../../lib/filters'
 import { usd } from '../../lib/money'
-import type { TravelMode, TripCost } from '../../models/cost'
+import type { CostLine, TravelMode, TripCost } from '../../models/cost'
 import './cost.css'
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+
+/** Under the controls with Drive chosen: the distance, the hours, the average speed they imply, the fuel inputs and each fuel line with its source. */
+function DriveFacts({ travel, row, metric, lines, src }: { travel: Travel; row: CostRow; metric: boolean; lines: CostLine[]; src: Meta['cost_sources'] }) {
+  const f = driveFacts(travel, row)
+  const link = (s?: CostSource) => (s ? (s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a> : s.label) : null)
+  // the fuel-economy source is its own entry once the real figure is sourced; until then it is the team assumption
+  const mpgSrc = src.mpg ?? src.assumed
+  return (
+    <dl className="drive-facts" aria-label="Driving facts">
+      <div><dt>Drive</dt><dd>{distanceLine(f, metric)}</dd></div>
+      <div><dt>Average speed</dt><dd>{speedLine(f, metric)}</dd></div>
+      <div><dt>Fuel price</dt><dd>${f.gasPerGal.toFixed(2)} a gallon, {link(src.gas)}</dd></div>
+      <div><dt>Fuel economy</dt><dd>{f.mpg} mpg, {link(mpgSrc)}</dd></div>
+      {lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{usd(l.amount)}, {link(src[l.source])}</dd></div>)}
+    </dl>
+  )
+}
 
 interface Props {
   hikeId: string
@@ -138,6 +156,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, best, trav
               ))}
             </dl>
           )}
+          {mode === 'drive' && row && travel && <DriveFacts travel={travel} row={row} metric={filters.units === 'metric'} lines={costs[filters.q - 1]?.lines.transport ?? []} src={src} />}
           <p className="fine">Typical, from past data. Not a price quote.</p>
         </div>
       </div>
