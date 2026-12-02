@@ -127,6 +127,8 @@
 
   --focus: #faf9f5;
   --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --veil: 24, 23, 21; /* Hike v6: the canvas colour the hero photo dissolves into, and how much it darkens the photo's lower edge */
+  --veil-a: 0.45;
 }
 
 /* ---------- 3. dark by system setting, until JS sets data-theme (keep identical to block 2) ---------- */
@@ -185,6 +187,8 @@
 
     --focus: #faf9f5;
     --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --veil: 24, 23, 21;
+    --veil-a: 0.45;
   }
 }
 
@@ -256,4 +260,15 @@
   --muted: var(--text-muted);
   --accent-halo: var(--accent-soft);
   --font-head: var(--font-display);
+}
+
+/* ---- Hike v6 (Plan 1): the only tokens the redesigned Hike page adds ---- */
+:root {
+  --fs-hero: clamp(56px, 7.4vw, 108px); /* the hike name in the hero, two lines */
+  --hero-hold: 220px; /* how far the hero holds while the photo zooms; the same number is HOLD_PX in screens/Hike/HikeHeader.tsx */
+  --frame-radius: var(--radius-4); /* the hero and match-cut frame on phones, where it no longer dissolves into the page */
+  --veil: 250, 249, 245; /* light default; the dark values sit in the two dark blocks above */
+  --veil-a: 0;
+  --overlay: 20, 20, 19; /* badge and viewfinder tag sit on a photo, so they are dark in both themes (r, g, b) */
+  --overlay-text: #faf9f5;
 }

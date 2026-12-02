@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useData } from '../../data/DataContext'
-import { ThemeToggle } from '../../components/ThemeToggle'
 import { Icon } from '../../components/Icon'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import type { Quarter } from '../../data/schema'
@@ -19,7 +18,9 @@ import { tripCost, type TravelMode } from '../../models/cost'
 import { AdviceCard } from './AdviceCard'
 import { SelectionProvider } from './selection'
 import { FitSection } from './FitSection'
-import { HikeHeader } from './HikeHeader'
+import { HikeFacts, HikeHeader } from './HikeHeader'
+import { HikeNav } from './HikeNav'
+import { MatchCut } from './MatchCut'
 import { SelectionBar } from './SelectionBar'
 import { heroStats } from '../../models/heroStats'
 import { TrailSection } from './TrailSection'
@@ -30,7 +31,9 @@ import { SimilarHikes } from './SimilarHikes'
 import { CostSection } from './CostSection'
 
 export default function Hike() {
-  return <SelectionProvider><HikePage /></SelectionProvider>
+  const { id } = useParams()
+  // a new hike starts with a clean selection (month, checkpoint, start time)
+  return <SelectionProvider key={id}><HikePage /></SelectionProvider>
 }
 
 function HikePage() {
@@ -99,9 +102,12 @@ function HikePage() {
   const advice = data.advice.find((a) => a.hike_id === hike.id)
   const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name })
 
+  const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })
+  const startWalk = () => { saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY); setOpeningWalk(true) }
+
   return (
     <main className="hikepage">
-      <div className="hp-top"><Link to={backTo} className="back"><Icon name="arrow-left" />Back to map</Link><ThemeToggle /></div>
+      <div className="hp-wrap hp-navwrap"><HikeNav backTo={backTo} hasAdvice={!!advice} /></div>
 
       <HikeHeader
         hike={hike}
@@ -110,23 +116,31 @@ function HikePage() {
         walkHref={walkHref}
         seasonLabel={sel.season}
         titleRef={title}
-        onWalkStart={() => { saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY); setOpeningWalk(true) }}
+        onWalkStart={startWalk}
         best={best}
-        {...heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })}
+        {...stats}
       />
-      <SelectionBar hike={hike} quarterMonths={byQuarter} travellers={travellers} nights={nights} mode={mode} />
 
-      <FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} />
+      <div className="hp-wrap">
+        <HikeFacts hike={hike} units={filters.units} walkHref={walkHref} seasonLabel={sel.season} onWalkStart={startWalk} />
+        <SelectionBar hike={hike} quarterMonths={byQuarter} travellers={travellers} nights={nights} mode={mode} />
 
-      {advice && <AdviceCard advice={advice} />}
+        <div className="hp-sec" id="when"><FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} /></div>
 
-      <TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} onQuarter={(q) => update({ q })} />
+        {advice && <div className="hp-sec" id="advice"><AdviceCard advice={advice} /></div>}
 
-      <CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} best={best} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} />
+        <div className="hp-sec" id="trail"><TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} onQuarter={(q) => update({ q })} /></div>
 
-      <SimilarHikes hike={hike} />
+        <div className="hp-sec" id="cost"><CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} best={best} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} /></div>
 
-      <p className="fine hp-foot">Every number on this page is typical, from past years (not a forecast or a price quote). <Link to="/about">How the numbers are made: About the data</Link>.</p>
+        <div className="hp-sec" id="similar"><SimilarHikes hike={hike} /></div>
+      </div>
+
+      {walkHref && <MatchCut hike={hike} walkHref={walkHref} q={filters.q} backTo={backTo} onWalkStart={startWalk} />}
+
+      <div className="hp-wrap">
+        <p className="fine hp-foot">Every number on this page is typical, from past years (not a forecast or a price quote). <Link to="/about">How the numbers are made: About the data</Link>.</p>
+      </div>
       {openingWalk && walkHref && <CloudTransition hikeId={hike.id} season={sel.season} onDone={() => window.location.assign(walkHref)} />}
       {returning && !openingWalk && <CloudTransition direction="out" hikeId={hike.id} season={sel.season} onDone={() => setReturnY(null)} />}
     </main>

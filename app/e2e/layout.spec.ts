@@ -30,10 +30,15 @@ test('hike page on a phone: 16 px gutter, one column, 44 px controls, chart text
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(URLS['hike page'])
   await expect(page.locator('.costbars')).toBeVisible()
-  const gutter = await page.locator('.hikepage').evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft))
+  const gutter = await page.locator('.hp-wrap').nth(1).evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft))
   expect(gutter).toBe(16)
-  const cols = await page.locator('.hp-head').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
-  expect(cols).toBe(1)
+  // one column: the photo is as wide as the page and the title block sits under it
+  const stack = await page.evaluate(() => {
+    const shot = document.querySelector('.hero .shot')!.getBoundingClientRect()
+    const copy = document.querySelector('.hero .copy')!.getBoundingClientRect()
+    return { wide: Math.round(shot.width), below: copy.top >= shot.top + shot.height / 2 }
+  })
+  expect(stack).toEqual({ wide: 390, below: true })
   const small = await page.evaluate(() => {
     const sel = '.hikepage button, .hikepage select, .hikepage a.back, .hikepage a.go, .hikepage .wq'
     return [...document.querySelectorAll<HTMLElement>(sel)]

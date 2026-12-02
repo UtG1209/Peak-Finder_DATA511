@@ -7,11 +7,12 @@ export function SelectionProvider({ children }: { children: ReactNode }) {
   const [filters] = useFilters()
   const [picked, setPicked] = useState<{ q: number; month: number | null }>({ q: filters.q, month: null })
   const [checkpoint, setCheckpoint] = useState<number | null>(null)
+  const [startOverride, setStartOverride] = useState<number | null>(null)
   // a month picked in another quarter means nothing in this one: it simply reads as "none"
   const month = picked.q === filters.q ? picked.month : null
   const value = useMemo(
-    () => ({ month, setMonth: (m: number | null) => setPicked({ q: filters.q, month: m }), checkpoint, setCheckpoint }),
-    [month, checkpoint, filters.q],
+    () => ({ month, setMonth: (m: number | null) => setPicked({ q: filters.q, month: m }), checkpoint, setCheckpoint, startOverride, setStartOverride }),
+    [month, checkpoint, startOverride, filters.q],
   )
   return <SelectionCtx.Provider value={value}>{children}</SelectionCtx.Provider>
 }

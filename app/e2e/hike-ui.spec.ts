@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 const URL = './#/hike/angels-landing?from=SEA&q=3&go=1'
 
@@ -38,18 +38,18 @@ test('no placeholder or internal wording is shown, and Back to map works', async
   await page.goto(URL)
   await expect(page.locator('h1')).toBeVisible()
   await expect(page.locator('main')).not.toContainText(/lane \d|pipeline/i)
-  await page.getByRole('link', { name: /Back to map/ }).click()
+  await page.getByRole('link', { name: /Back to map/ }).first().click()
   await expect(page.locator('#mapPane')).toBeVisible()
 })
 
 test('the answer sentence sits under the name: never "100%", and says when no limits are set', async ({ page }) => {
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1&temp=55-85')
-  const h = page.locator('.hp-intro .headline')
+  const h = page.locator('.hero .headline')
   await expect(h).toBeVisible()
   await expect(h).not.toContainText('100%')
   await expect(h).toContainText(/fits? (your limits|\d+%)|equally well/)
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1')
-  await expect(page.locator('.hp-intro .headline')).toContainText('No limits set')
+  await expect(page.locator('.hero .headline')).toContainText('No limits set')
 })
 
 test('missing data: a hike with no weather station shows a grey panel in words and the page still works', async ({ page }) => {
@@ -64,7 +64,7 @@ test('missing data: a hike with no weather station shows a grey panel in words a
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&temp=55-85&go=1')
   await expect(page.locator('.when-q .wq')).toHaveCount(4)
   await expect(page.locator('.wc-svg')).toContainText('No station within 50 km')
-  await expect(page.locator('.hp-intro .headline')).toBeVisible()
+  await expect(page.locator('.hero .headline')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -76,4 +76,140 @@ test('sources are one focus away: Tab to a hero tile shows its source, Esc leave
   await expect(tile).toHaveAttribute('title', /quarter with the highest match/)
   await page.keyboard.press('Escape')
   await expect(tile).not.toBeFocused()
+})
+
+// ---- Hike v6 hero (Plan 1): the clip rules, the no-walk variant, the hold, the numbered sections ----
+const CLIPS = { 'angels-landing': { webm: 1, mp4: 1 } }
+const withClip = (page: Page) => page.route('**/clips/clips.json', (r) => r.fulfill({ json: CLIPS }))
+const walkRequests = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/walks\//.test(r.url())) seen.push(r.url()) }); return seen }
+
+test('hero clip: nothing from walks/ loads, the video starts after load and the poster stays if it fails', async ({ page }) => {
+  const walks = walkRequests(page)
+  await withClip(page)
+  const asked: string[] = []
+  await page.route('**/clips/angels-landing.*', (r) => { asked.push(r.request().url()); return r.abort() }) // a broken clip
+  await page.goto(URL)
+  await expect(page.locator('.hero .hero-badge')).toHaveText(/3D walk ready/)
+  await expect.poll(() => asked.length).toBeGreaterThan(0)
+  expect(asked[0]).toMatch(/\.webm$/) // WebM first
+  await expect(page.locator('.hero .hero-frame video')).toHaveCount(0) // errored: dropped
+  await expect(page.locator('.hero .hero-frame img')).toBeVisible()
+  expect(walks.filter((u) => !/walks\/angels_landing\/index/.test(u))).toEqual([])
+})
+
+test('hero clip: no clip listed means the still photo and no badge; reduced motion makes no video', async ({ page }) => {
+  await page.route('**/clips/clips.json', (r) => r.fulfill({ json: {} }))
+  await page.goto(URL)
+  await expect(page.locator('.hero .hero-frame img')).toBeVisible()
+  await expect(page.locator('.hero .hero-badge')).toHaveCount(0)
+  await expect(page.locator('.hero video')).toHaveCount(0)
+  await withClip(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(page.locator('.hero .hero-badge')).toHaveText(/3D walk ready/)
+  await page.waitForTimeout(500)
+  await expect(page.locator('.hero video')).toHaveCount(0)
+})
+
+test('hero: the frame is a link to the walk for the chosen season, with the viewfinder tag; the name is the h1 on two lines', async ({ page }) => {
+  await page.goto('./#/hike/angels-landing?from=SEA&q=4&go=1')
+  await expect(page.locator('.hp-head h1')).toHaveText('Angels Landing')
+  const frame = page.locator('.hero a.hero-frame')
+  await expect(frame).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=autumn/) // Q4 = autumn
+  await expect(page.locator('.hero .tag')).toContainText('Walk this trail in 3D')
+  await expect(page.locator('.facts-band')).toContainText('Typical pace')
+  const lines = await page.locator('.hp-head h1').evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+  expect(lines).toBe(2)
+})
+
+test('hero: a hike without a walk is a still photo with no link, badge, tag or 3D button', async ({ page }) => {
+  await withClip(page)
+  await page.goto('./#/hike/anhinga-trail?from=SEA&q=3&go=1')
+  await expect(page.locator('.hp-head h1')).toBeVisible()
+  await expect(page.locator('.hero img')).toBeVisible()
+  await expect(page.locator('.hero a.shot, .hero .hero-badge, .tag, .vf, a.go, #walk, .cut')).toHaveCount(0)
+  await expect(page.locator('.photocap')).not.toContainText('Clip')
+})
+
+test('hero hold: one scroll value drives a small zoom; none of it with reduced motion', async ({ page }) => {
+  await page.goto(URL)
+  const hold = () => page.locator('.hp-head').evaluate((el) => parseFloat(el.style.getPropertyValue('--hold') || '0'))
+  const scale = () => page.locator('.hero .shot').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)
+  expect(await hold()).toBe(0)
+  expect(await scale()).toBe(1)
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await expect.poll(hold).toBeCloseTo(0.5, 1)
+  expect(await scale()).toBeCloseTo(1.035, 2)
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 2000 })
+  await expect.poll(hold).toBe(1)
+  expect(await scale()).toBeCloseTo(1.07, 2)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1&x=1')
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await page.waitForTimeout(200)
+  expect(await hold()).toBe(0)
+  expect(await scale()).toBe(1)
+})
+
+test('sections are numbered 1 to 5 on one ruled line and the nav links scroll to them', async ({ page }) => {
+  await page.goto(URL)
+  await expect(page.locator('#similar')).toBeAttached()
+  // the number is a CSS counter (a hike with no advice card is still 1 to 4), so check the five sections and their ::before
+  const parts = await page.locator('.hp-sec').evaluateAll((els) => els.map((el) => [el.id, getComputedStyle(el, '::before').content]))
+  expect(parts.map(([id]) => id)).toEqual(['when', 'advice', 'trail', 'cost', 'similar']) // Angels Landing has advice cards
+  expect(parts.every(([, c]) => c === 'counter(sec)')).toBe(true)
+  await page.locator('.hp-nav').evaluate((el) => (el as HTMLElement).scrollIntoView())
+  await page.getByRole('button', { name: 'How much' }).click()
+  await expect(page.locator('#cost')).toBeInViewport({ timeout: 5000 })
+})
+
+test('no sideways scroll on a phone, and the match cut ends the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto(URL)
+  await expect(page.locator('.hp-head h1')).toBeVisible()
+  const over = await page.locator('.hikepage').evaluate((el) => el.scrollWidth - el.clientWidth)
+  expect(over).toBeLessThanOrEqual(1)
+  await expect(page.locator('.cut a.hero-frame')).toHaveAttribute('aria-hidden', 'true')
+  await expect(page.locator('.cut .go')).toBeVisible()
+})
+
+test('cost facts: with Drive chosen the page shows distance, hours, average speed, fuel price and economy with their sources', async ({ page }) => {
+  await page.goto(URL)
+  await expect(page.locator('svg.costbars')).toBeVisible()
+  await expect(page.locator('.drive-facts')).toHaveCount(0) // Fly is the shorter way from Seattle
+  await page.getByRole('button', { name: /^Drive/ }).click()
+  const facts = page.locator('.drive-facts')
+  await expect(facts).toContainText(/\d[\d,]* mi \(\d[\d,]* km\), \d+\.\d h each way/)
+  await expect(facts).toContainText(/\d+ mph \(\d+ km\/h\) on average/)
+  await expect(facts).toContainText(/\$\d\.\d\d a gallon, EIA/)
+  await expect(facts).toContainText(/\d+ mpg, /)
+  await expect(facts.locator('a').first()).toHaveAttribute('href', /eia\.gov/)
+  await expect(page.locator('.costsec')).toContainText('Typical, from past data. Not a price quote.')
+  await page.getByRole('button', { name: /^Fly/ }).click()
+  await expect(page.locator('.drive-facts')).toHaveCount(0)
+})
+
+test('keyboard: the nav links jump to their section, and the hero frame opens the walk with Enter', async ({ page }) => {
+  await page.route('**/walks/angels_landing/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>walk</title>' }))
+  await page.setViewportSize({ width: 1400, height: 850 })
+  await page.goto(URL)
+  await expect(page.locator('.hp-head h1')).toBeVisible()
+  const nav = page.getByRole('button', { name: 'On the trail' })
+  await nav.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#trail')).toBeInViewport({ timeout: 5000 })
+  await page.locator('.hikepage').evaluate((el) => el.scrollTo(0, 0))
+  const frame = page.locator('.hero a.hero-frame')
+  await frame.focus()
+  await expect(frame).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.cloud-transition[data-direction="in"]')).toBeVisible()
+  await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
+})
+
+test('keyboard: the match-cut frame is not a second tab stop, but its button is', async ({ page }) => {
+  await page.goto(URL)
+  await expect(page.locator('.cut')).toBeAttached()
+  await expect(page.locator('.cut a.hero-frame')).toHaveAttribute('tabindex', '-1')
+  await expect(page.locator('.cut a.go')).toBeVisible()
 })
