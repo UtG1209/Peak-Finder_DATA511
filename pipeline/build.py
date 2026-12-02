@@ -6,8 +6,7 @@ Output: data/processed/hike_month.json, 12 rows per hike, in the shape of app/sr
 Not real yet, kept from the existing app file: `closed` (seasonal closures need the hike catalogue).
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/build.py [--publish]
---publish also copies hike_month.json into app/public/data/. Only do that when CI allows real data there
-(CI currently regenerates the fake data and fails on any difference).
+--publish also copies hike_month.json into app/public/data/.
 """
 
 import json

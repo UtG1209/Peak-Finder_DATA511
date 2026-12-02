@@ -1,6 +1,6 @@
 // The data contract test. Run it on any data you produce: `npm run validate:data`.
 // It reads app/public/data/*.json from disk and checks every file against the schemas, plus
-// the cross-file rules from CLAUDE.md section 4. The fake data and the real pipeline output must both pass.
+// the cross-file rules from CLAUDE.md section 4.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'

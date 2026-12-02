@@ -6,7 +6,7 @@ import { AdviceSchema, CostSchema, HikeMonthSchema, HikeSchema, MetaSchema, Trav
 import { bestRelaxation, countFitting, evaluate } from './explore'
 import { defaultFilters, type FilterState } from './filters'
 
-// Uses the data files the app ships (fake or real), so this also guards the contract between lanes.
+// Uses the data files the app ships, so this also guards the contract between lanes.
 let data: Dataset
 let index: DataIndex
 const open = (over: Partial<FilterState> = {}): FilterState => ({ ...defaultFilters(new Date(2026, 10, 19)), ...over })

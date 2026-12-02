@@ -9,7 +9,6 @@
     "test": "npm --prefix app test",
     "build": "npm --prefix app run build",
     "validate:data": "npm --prefix app run validate:data",
-    "fake-data": "python3 scripts/make_fake_data.py",
     "doctor": "bash scripts/doctor.sh",
     "walk:verify": "python3 pipeline/walks/build_walk.py --verify-all && python3 -m unittest discover -s pipeline/walks",
     "docs:check": "node scripts/check-claude-md.mjs",

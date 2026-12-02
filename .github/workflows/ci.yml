@@ -49,10 +49,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Fake data is reproducible (generator output equals what is committed)
-        run: |
-          python scripts/make_fake_data.py
-          git diff --exit-code app/public || { echo "Fake data is out of date: run  npm run fake-data  and commit the result"; exit 1; }
       - name: Pipeline checks
         run: |
           if [ -d pipeline/checks ] && ls pipeline/checks/*.py >/dev/null 2>&1; then

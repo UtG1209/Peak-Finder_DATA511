@@ -5,7 +5,7 @@ fake hike list otherwise. hikes_coverage.csv says which it was, hike by hike and
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/hikes.py [--publish]
 Output: data/processed/hikes.json and pipeline/catalogue/hikes_coverage.csv
---publish also copies hikes.json into app/public/data/ (scripts/make_fake_data.py then leaves it alone).
+--publish also copies hikes.json into app/public/data/.
 """
 
 import csv

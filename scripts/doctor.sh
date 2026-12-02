@@ -12,7 +12,7 @@ need_ver "Node (app)" "${node_v:-}" 22
 npm_v=$(npm -v 2>/dev/null)
 need_ver "npm (app)" "${npm_v:-}" 10
 py_v=$(python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])' 2>/dev/null)
-if [ -n "${py_v:-}" ] && python3 -c 'import sys;sys.exit(0 if sys.version_info>=(3,9) else 1)'; then say "Python (fake data script)" "ok ($py_v)"; else say "Python (fake data script)" "MISSING or too old (need >= 3.9; pipeline lanes want 3.13)"; ok=0; fi
+if [ -n "${py_v:-}" ] && python3 -c 'import sys;sys.exit(0 if sys.version_info>=(3,9) else 1)'; then say "Python (pipeline)" "ok ($py_v)"; else say "Python (pipeline)" "MISSING or too old (need >= 3.9; pipeline lanes want 3.13)"; ok=0; fi
 if [ -d app/node_modules ]; then say "app dependencies" "installed"; else say "app dependencies" "not installed: run  npm run setup"; fi
 if [ -f .env ]; then say ".env (pipeline keys)" "present"; else say ".env (pipeline keys)" "absent (only lanes 1 and 2 need it: cp .env.example .env)"; fi
 if [ -d walks/angels_landing ]; then say "3D walks" "present ($(ls walks | wc -l | tr -d ' ') walks)"; else say "3D walks" "missing (walks/ is empty)"; fi
