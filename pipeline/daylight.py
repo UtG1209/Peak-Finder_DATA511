@@ -20,7 +20,7 @@ HIKES_FILE = ROOT / "app" / "public" / "data" / "hikes.json"
 YEAR = 2025  # any ordinary year: sunrise moves by a minute or two between years
 SUNRISE_ZENITH_DEG = 90.833  # the sun's edge at the horizon, with atmospheric refraction
 
-# State to time zone. Each state in the 40 hikes must be here, so a new state fails loudly.
+# State to time zone. Each state of the 23 hikes must be here, so a new state fails loudly.
 STATE_ZONE = {
     "AZ": "America/Phoenix",  # no daylight saving, also at the Grand Canyon
     "UT": "America/Denver", "CO": "America/Denver", "NM": "America/Denver",

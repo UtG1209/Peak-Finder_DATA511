@@ -278,7 +278,7 @@ Checks that must pass before data reaches the app (`pipeline/checks/`, run in CI
 - Performance: first screen < 2 s; app code + data < 1.5 MB; photos lazy-loaded at 900 px; walks only on request.
 
 ```
-pipeline/            one script per source (lanes 1 and 2, to be written): hikes.py, nps_visits.py, ghcn.py, epa_aqi.py,
+pipeline/            one script per source: hikes.py, nps_visits.py, ghcn.py, epa_aqi.py,
                      travel.py, cost.py, daylight.py, profiles.py, build.py ; checks/ ; requirements.txt ;
                      trail_kit/ (s1–s6 from the kit, present)
 data/raw/            download cache (gitignored)
@@ -289,7 +289,7 @@ app/                 Vite app: src/screens/ (Explore, Hike, About), src/componen
 walks/<id>/          finished trail-walk sites (angels_landing, grand_canyon, north_cascades); served at /walks/<id>/, copied into the build,
                      loaded only when a walk is opened (~35 MB each as built, ~27 MB after lossless optimization; new walks must be <= 30 MB, see docs/DECISIONS.md)
 scripts/             check-budget.mjs, check-claude-md.mjs, check-design-rules.mjs, verify-final-23.mjs, doctor.sh
-docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the four lane briefs), plan PDF, paper prototype, reference/
+docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open plans; finished ones in `Old Plans/`), plan PDF, paper prototype, reference/
 .github/             workflows/ci.yml (lint, tests, build, budgets, CLAUDE.md check), deploy.yml (Pages), pull_request_template.md, CODEOWNERS
 ```
 

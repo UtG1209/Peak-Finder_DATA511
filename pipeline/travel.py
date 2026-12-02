@@ -27,7 +27,7 @@ ORS_CALLS = 0
 MAX_ALT_KM = 400  # how much farther than the nearest airport we will go to find one with a real fare
 
 # Coordinates are airport reference points (WGS84). City airports are the consistent fare origins;
-# the destination set includes the commercial airports commonly serving the 40 selected parks.
+# the destination set includes the commercial airports commonly serving the parks of the 23 hikes.
 AIRPORTS: dict[str, tuple[float, float]] = {
     "SEA": (47.4502, -122.3088), "PDX": (45.5898, -122.5951), "SFO": (37.6213, -122.3790),
     "SJC": (37.3639, -121.9289), "LAX": (33.9416, -118.4085), "LAS": (36.0840, -115.1537),

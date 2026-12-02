@@ -52,5 +52,5 @@ Branch builds are downloadable from the Actions tab (artifact `app-build-<sha>`,
 - **Port 5173 busy**: `npm run dev -- --port 5180`.
 
 ## Working with your own agent (Claude Code, Codex, Cursor...)
-Open the agent in the repo root. It reads `CLAUDE.md` first (`AGENTS.md` points there): scope, screens, data shapes, rules, and which lane brief to follow.
-Tell it which lane you own. `CLAUDE.md` is checked in CI against the code, so what it says is current: if you notice it is wrong, fix it in your PR.
+Open the agent in the repo root. It reads `CLAUDE.md` first (`AGENTS.md` points there): scope, screens, data shapes, rules, and which plan in `docs/work/` to follow.
+Tell it which plan you own. `CLAUDE.md` is checked in CI against the code, so what it says is current: if you notice it is wrong, fix it in your PR.

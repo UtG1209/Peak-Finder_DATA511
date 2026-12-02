@@ -30,7 +30,7 @@ jobs:
       - run: npm test # models, URL state, and the data contract on app/public/data
       - run: npm run build
         env:
-          SKIP_WALKS: '1' # branch builds leave out the ~110 MB of 3D walks; the deploy build includes them
+          SKIP_WALKS: '1' # branch builds leave out the ~250 MB of 3D walks; the deploy build includes them
       - name: Performance budget (initial JS, map chunk, data size, no walks on first load)
         working-directory: .
         run: node scripts/check-budget.mjs
@@ -42,7 +42,7 @@ jobs:
           retention-days: 14
 
   pipeline:
-    # Placeholder for lanes 1 and 2: runs pipeline/checks once they exist (CLAUDE.md section 6).
+    # Data checks (CLAUDE.md section 6) and the price tests: no cost input may be an assumption.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,12 +51,8 @@ jobs:
           python-version: '3.13'
       - name: Pipeline checks
         run: |
-          if [ -d pipeline/checks ] && ls pipeline/checks/*.py >/dev/null 2>&1; then
-            python -m pip install -r pipeline/requirements.txt
-            python -m pytest pipeline/checks -q
-          else
-            echo "No pipeline/checks yet (lanes 1 and 2 add them)."
-          fi
+          python -m pip install -r pipeline/requirements.txt
+          python -m pytest pipeline/checks pipeline/test_lane2.py -q
 
   walks:
     # The 3D walk tooling: unit tests and a read-only verification of every walk in walks/manifest.json (no network, standard library only).
