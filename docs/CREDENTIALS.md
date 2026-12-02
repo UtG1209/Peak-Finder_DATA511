@@ -8,8 +8,8 @@ Everything below is free. Each person signs up for their own key (do not share k
 | Variable | Service | Lane | Needed for | Cost | Sign up |
 |---|---|---|---|---|---|
 | `ORS_API_KEY` | HeiGIT openrouteservice | 2 | Drive time and distance, 10 cities x every hike (matrix API) | Free plan, daily request limits (check the dashboard; cache results) | https://account.heigit.org/ |
-| `EIA_API_KEY` | US Energy Information Administration | 2 | Regional gasoline price for the drive cost | Free | https://www.eia.gov/opendata/register.php |
-| `GSA_API_KEY` | api.data.gov (GSA per diem) | 2 | Lodging and meals rates. If you prefer, download the FY2026 rates file instead and skip the key | Free | https://api.data.gov/signup/ |
+| `EIA_API_KEY` | US Energy Information Administration | 2 | Optional since 2026-12-02: `pipeline/cost.py` downloads EIA's weekly gasoline spreadsheets without a key; the key is used only when no spreadsheet is cached | Free | https://www.eia.gov/opendata/register.php |
+| `GSA_API_KEY` | api.data.gov (GSA per diem) | 2 | Not needed since 2026-12-02: `pipeline/cost.py` downloads the FY2026 per diem master rates file | Free | https://api.data.gov/signup/ |
 | `NPS_API_KEY` | NPS Developer API | 1 and 2 | Optional: park fees, hours, alerts, to check NPS pages | Free | https://www.nps.gov/subjects/developer/get-started.htm |
 | `SOCRATA_APP_TOKEN` | data.transportation.gov (DOT Table 6 fares) | 2 | Optional: higher rate limit. The API works without it | Free | https://data.transportation.gov/d/yj5y-b2ir |
 | `COMMONS_USER_AGENT` | Wikimedia Commons | 1 and 2 | Not a key: Wikimedia asks scripts to identify themselves. Use `PeakFinderDATA511/0.1 (your contact)` | Free | none |

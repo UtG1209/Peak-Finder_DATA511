@@ -188,7 +188,7 @@ Total except profiles < 1 MB. The app never calls a live API.
 
 // cost.json — hike × city × quarter: unit inputs, so the browser can apply party size / nights live
 { "hike_id": "angels-landing", "city": "SEA", "quarter": 3,
-  "fare_one_way": 169.78, "car_per_day": 60, "drive_mi": 1060, "gas_per_gal": 4.10, "mpg": 25,
+  "fare_one_way": 169.78, "car_per_day": 68.76, "drive_mi": 1060, "gas_per_gal": 4.10, "mpg": 25.6,
   "lodging_per_night": 110, "meals_per_day": 68, "entry_fee_vehicle": 35, "permit_fee": 6 }
 // (sources are NOT repeated on every row: they live once in meta.json "cost_sources", see below)
 
@@ -204,12 +204,13 @@ Total except profiles < 1 MB. The app never calls a live API.
 // meta.json — source names, links, as-of dates, pipeline version, and where each cost input comes from
 { "fake": false, "pipeline_version": "1.0.0", "generated": "2026-11-20",
   "sources": [{"name": "NOAA GHCN-Daily", "url": "…", "as_of": "2026-11-12"}],
-  "cost_sources": {                       // keys: fare, lodging, gas, fees, assumed
+  "cost_sources": {                       // keys: fare, lodging, gas, mpg, car, fees
     "fare": {"label": "DOT Consumer Airfare Report, Table 6", "detail": "Average one-way fare, Q3 2025", "url": "…"},
     "lodging": {"label": "GSA per diem, FY2026", "detail": "…", "url": "…"},
-    "gas": {"label": "EIA regional gasoline price", "detail": "…", "url": "…"},
-    "fees": {"label": "NPS entrance and permit fees", "detail": "…", "url": "…"},
-    "assumed": {"label": "Team assumption", "detail": "Rental car $60 a day", "url": ""} } }
+    "gas": {"label": "EIA weekly retail gasoline prices", "detail": "…", "url": "…"},
+    "mpg": {"label": "EPA Automotive Trends Report", "detail": "…", "url": "…"},
+    "car": {"label": "Avis Budget Group and Hertz quarterly results", "detail": "…", "url": "…"},
+    "fees": {"label": "NPS entrance and permit fees", "detail": "…", "url": "…"} } }   // every price has a source and a date in `detail`; none is assumed
 ```
 
 Agree these shapes with the team before changing them; the app and pipeline are built against them in parallel.
@@ -252,7 +253,7 @@ and note it on the About page.
 | Temp, rain, snow, heat | NOAA GHCN-Daily TMAX/PRCP/SNOW (NCEI access API, no key)                      | nearest station ≤ 50 km with ≥ 80% days present | **Do not use Open-Meteo for heat** (1.5 vs 13.0 days ≥100°F at Zion). Summit estimate: −3.5°F per 1,000 ft, labelled "estimate". Wet day ≥ 0.1 in. |
 | Air quality            | EPA AirData daily AQI by county                                               | trailhead county                                | Smoky day = AQI > 100 with PM2.5 as defining parameter; ozone day separate. AQI>100 ≠ smoke.                                                       |
 | Travel                 | OpenRouteService matrix (key in `.env`, pipeline only) + DOT Table 6 airports | hike × city                                     |                                                                                                                                                    |
-| Cost                   | DOT Table 6 (Socrata, no key), GSA per diem, EIA gas, NPS fees                | hike × city × quarter                           | GSA lodging varies by month at only 18 of 51 parks; elsewhere flat.                                                                                |
+| Cost                   | DOT Table 6 (Socrata, no key), GSA per diem, EIA gas, NPS fees                | hike × city × quarter                           | GSA lodging varies by month at only 18 of 51 parks; elsewhere flat. Rental car: mean of Avis and Hertz Americas revenue per day per quarter (`pipeline/cost_inputs.json`). Fuel economy: EPA Trends Report. Gas: mean of the home and park regions (EIA weekly, 52 weeks). Meals: GSA M&IE, else its federal standard rate.                                                                                |
 | Daylight               | computed from lat/lon + date                                                  | hike × month                                    |                                                                                                                                                    |
 | Profile                | trail kit s1–s3 (OSM + AWS Terrarium tiles)                                   | hike                                            | Data hosts may be blocked in sandboxes; run on a laptop or use the kit's browser fallback.                                                         |
 | Photos                 | Wikimedia Commons only                                                        | hike                                            | Public domain, CC0, CC BY, CC BY-SA only. Never Google Images or travel sites. Always credit.                                                      |

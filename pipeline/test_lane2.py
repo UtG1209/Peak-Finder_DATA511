@@ -5,7 +5,9 @@ from unittest.mock import patch
 
 from lane2_common import ROOT
 
-from cost import _request_eia, gsa_rates_for_hike, lookup_fare_or_drive, permit_fee_for_quarter
+import cost
+from cost import (_request_eia, eia_code, gas_for_trip, gsa_rates_for_hike, load_cost_inputs, lookup_fare_or_drive,
+                  mean_of_latest, parse_gsa_rows, permit_fee_for_quarter, rental_car_per_day)
 from profiles import build_all, convert_route, profile_config
 from travel import (AIRPORTS, DOT_TABLE6, default_travel_mode, fare_lookup,
                     haversine_m, merge_travel_rows, pick_destination_airport)
@@ -75,13 +77,94 @@ class CostTests(unittest.TestCase):
         self.assertEqual(permit_fee_for_quarter(config, 3), 2)
         self.assertEqual(permit_fee_for_quarter(config, 4), 0)
 
-    def test_gsa_monthly_rates_are_selected_by_quarter(self):
-        hike = {"id": "zion", "state": "UT", "park_name": "Zion", "aqi_county": {"name": "Washington County, UT"}}
-        rows = [{"City": "Springdale", "State": "UT", "County": "Washington", "Jan": "110", "Feb": "110", "Mar": "110",
-                 "Apr": "110", "May": "110", "Jun": "110", "Jul": "110", "Aug": "110", "Sep": "110",
-                 "Oct": "110", "Nov": "110", "Dec": "110", "Meals": "68"}]
-        self.assertEqual(gsa_rates_for_hike(hike, rows, 3)[:2], (110.0, 68.0))
-        self.assertEqual(gsa_rates_for_hike(hike, rows, 4)[:2], (110.0, 68.0))
+    def test_no_assumed_price_constants_are_left_in_the_cost_module(self):
+        for name in ("CAR_PER_DAY", "MPG", "MEAL_ASSUMPTION"):
+            self.assertFalse(hasattr(cost, name), name)
+
+    def test_eia_region_is_the_state_series_when_published_else_the_padd(self):
+        self.assertEqual(eia_code("WA"), "SWA")
+        self.assertEqual(eia_code("CA"), "SCA")
+        self.assertEqual(eia_code("UT"), "R40")
+        self.assertEqual(eia_code("AZ"), "R50")
+        self.assertEqual(eia_code("TN"), "R20")
+        self.assertEqual(eia_code("NC"), "R10")
+        self.assertEqual(eia_code("FL"), "SFL")
+
+    def test_every_hike_and_home_state_has_an_eia_region(self):
+        hikes = json.loads((ROOT / "app" / "public" / "data" / "hikes.json").read_text(encoding="utf-8"))
+        for state in {h["state"] for h in hikes} | set(cost.CITY_STATE.values()):
+            self.assertRegex(eia_code(state), r"^(R[1-5]0|S[A-Z]{2})$", state)
+
+    def test_gas_for_a_trip_is_the_simple_mean_of_the_two_ends(self):
+        self.assertEqual(gas_for_trip(4.00, 3.00), 3.50)
+        self.assertEqual(gas_for_trip(3.331, 3.332), 3.33)
+
+    def test_mean_of_latest_uses_only_the_newest_52_weeks(self):
+        entries = [(f"2026-{i:03d}", 1.0) for i in range(52)] + [("2024-old", 99.0)]
+        mean, oldest, newest = mean_of_latest(entries, 52)
+        self.assertEqual((mean, oldest, newest), (1.0, "2026-051", "2026-000"))
+
+    def test_rental_car_is_the_mean_of_the_two_companies_for_that_quarter(self):
+        inputs = {"rental_car": {
+            "avis": {"quarters": {"3": {"value": 73.30}}},
+            "hertz": {"quarters": {"3": {"value": 64.21}}}}}
+        self.assertEqual(rental_car_per_day(inputs, 3), 68.76)
+
+    def test_cost_inputs_file_has_four_dated_quarters_per_company_and_a_dated_mpg(self):
+        inputs = load_cost_inputs()
+        for company in ("avis", "hertz"):
+            quarters = inputs["rental_car"][company]["quarters"]
+            self.assertEqual(sorted(quarters), ["1", "2", "3", "4"])
+            for q in quarters.values():
+                self.assertTrue(q["url"].startswith("https://www.sec.gov/"))
+                self.assertRegex(q["filed"], r"^\d{4}-\d{2}-\d{2}$")
+                self.assertTrue(40 < q["value"] < 100)
+        self.assertTrue(20 < inputs["fuel_economy"]["mpg"] < 35)
+        self.assertRegex(inputs["fuel_economy"]["checked"], r"^\d{4}-\d{2}-\d{2}$")
+
+
+def gsa_sheet():
+    header = [None, "STATE", "DESTINATION", "COUNTY/LOCATION DEFINED", "SEASON BEGIN", "SEASON END", "FY26 Lodging Rate", "FY26 M&IE"]
+    return [
+        [None, "FY2026 Per Diem Rates"],
+        header,
+        [None, None, "Standard CONUS rate applies to all counties not specifically listed.", None, None, "", 110, 68],
+        [1, "UT", "Moab", "Grand", "October 1", "October 31", 221, 86],
+        [2, "UT", "Moab", "Grand", "November 1", "February 28", 110, 86],
+        [3, "UT", "Moab", "Grand", "March 1", "September 30", 212, 86],
+        [4, "AZ", "Grand Canyon / Flagstaff", "Coconino / Yavapai less the city of Sedona", "", "", 144, 80],
+    ]
+
+
+class GsaTests(unittest.TestCase):
+    def setUp(self):
+        self.table = parse_gsa_rows(gsa_sheet())
+
+    def test_standard_rate_row_is_read_from_the_file(self):
+        self.assertEqual(self.table["standard"], {"lodging": 110.0, "mie": 68.0})
+
+    def test_seasonal_lodging_is_the_mean_of_the_quarters_calendar_months(self):
+        hike = {"id": "arch", "state": "UT", "aqi_county": {"name": "Grand County, UT"}}
+        lodging, mie, place = gsa_rates_for_hike(hike, self.table, 1)
+        self.assertEqual((lodging, mie, place), ((110 + 110 + 212) / 3, 86.0, "Moab"))
+        self.assertEqual(gsa_rates_for_hike(hike, self.table, 4)[0], (221 + 110 + 110) / 3)
+
+    def test_county_list_with_a_less_clause_matches_the_first_name(self):
+        hike = {"id": "bat", "state": "AZ", "aqi_county": {"name": "Coconino County, AZ"}}
+        self.assertEqual(gsa_rates_for_hike(hike, self.table, 2)[:2], (144.0, 80.0))
+
+    def test_unlisted_county_gets_the_standard_conus_lodging_and_meals(self):
+        hike = {"id": "zion", "state": "UT", "aqi_county": {"name": "Washington County, UT"}}
+        self.assertEqual(gsa_rates_for_hike(hike, self.table, 3), (110.0, 68.0, "Standard CONUS rate"))
+
+    def test_a_county_name_inside_another_name_is_not_a_match(self):
+        hike = {"id": "x", "state": "UT", "aqi_county": {"name": "Gran County, UT"}}
+        self.assertEqual(gsa_rates_for_hike(hike, self.table, 3)[2], "Standard CONUS rate")
+
+    @unittest.skipUnless((ROOT / "data" / "raw" / "lane2" / "gsa-fy2026-master.xlsx").exists(), "needs the cached GSA file")
+    def test_real_file_has_the_federal_standard_rate(self):
+        table = cost.load_gsa_master()
+        self.assertEqual(table["standard"], {"lodging": 110.0, "mie": 68.0})
 
 
 class FeeSourceTests(unittest.TestCase):
@@ -114,6 +197,79 @@ class FeeSourceTests(unittest.TestCase):
         self.assertIn("not modelled", self.fees["permits"]["angels-landing"]["note"])
         self.assertEqual(self.fees["permits"]["half-dome"]["permit_fee"], 10)
         self.assertIn("not modelled", self.fees["permits"]["half-dome"]["note"])
+
+
+DATA_DIR = ROOT / "app" / "public" / "data"
+
+
+def read_data(name):
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+class PublishedPriceTests(unittest.TestCase):
+    """The committed cost.json, travel.json and meta.json hold no assumed price."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cost = read_data("cost.json")
+        cls.travel = read_data("travel.json")
+        cls.sources = read_data("meta.json")["cost_sources"]
+        cls.inputs = load_cost_inputs()
+
+    def test_drive_speed_implied_by_ors_is_a_real_road_speed(self):
+        for row in self.travel:
+            with self.subTest(row=f"{row['hike_id']}/{row['city']}"):
+                mph = row["drive_mi"] / row["drive_hr"]
+                self.assertTrue(30 <= mph <= 70, f"{mph:.1f} mph")
+
+    def test_car_per_day_is_the_sourced_quarter_figure_never_a_round_number(self):
+        for row in self.cost:
+            self.assertEqual(row["car_per_day"], rental_car_per_day(self.inputs, row["quarter"]))
+            self.assertNotEqual(row["car_per_day"], 60)
+
+    def test_mpg_is_the_epa_figure_never_25(self):
+        self.assertEqual({row["mpg"] for row in self.cost}, {self.inputs["fuel_economy"]["mpg"]})
+
+    def test_gas_price_is_in_a_plausible_range_and_differs_by_trip(self):
+        prices = {row["gas_per_gal"] for row in self.cost}
+        self.assertTrue(all(2.0 <= price <= 7.0 for price in prices))
+        self.assertGreater(len(prices), 20)
+
+    @unittest.skipUnless((ROOT / "data" / "raw" / "lane2" / "eia").exists(), "needs the cached EIA files")
+    def test_gas_price_is_the_mean_of_the_home_and_park_region(self):
+        hikes = {h["id"]: h for h in read_data("hikes.json")}
+        weekly = {}
+        for row in self.cost:
+            home = eia_code(cost.CITY_STATE[row["city"]])
+            park = eia_code(hikes[row["hike_id"]]["state"])
+            for code in (home, park):
+                if code not in weekly:
+                    weekly[code] = mean_of_latest(cost.fetch_gas(code), 52)[0]
+            with self.subTest(row=f"{row['hike_id']}/{row['city']}"):
+                self.assertEqual(row["gas_per_gal"], gas_for_trip(weekly[home], weekly[park]))
+
+    @unittest.skipUnless((ROOT / "data" / "raw" / "lane2" / "gsa-fy2026-master.xlsx").exists(), "needs the cached GSA file")
+    def test_meals_and_lodging_come_from_the_gsa_file_for_every_row(self):
+        table = cost.load_gsa_master()
+        hikes = {h["id"]: h for h in read_data("hikes.json")}
+        for row in self.cost:
+            lodging, mie, _ = gsa_rates_for_hike(hikes[row["hike_id"]], table, row["quarter"])
+            with self.subTest(row=f"{row['hike_id']}/Q{row['quarter']}"):
+                self.assertEqual(row["meals_per_day"], mie)
+                self.assertEqual(row["lodging_per_night"], round(lodging))
+
+    def test_cost_sources_have_no_assumption_and_each_is_complete_and_dated(self):
+        self.assertNotIn("assumed", self.sources)
+        for key in ("fare", "lodging", "gas", "mpg", "car", "fees"):
+            source = self.sources[key]
+            with self.subTest(source=key):
+                self.assertTrue(source["label"] and source["detail"])
+                self.assertTrue(source["url"].startswith("https://"))
+                self.assertRegex(source["detail"], r"as of \d{4}-\d{2}-\d{2}")
+
+    def test_no_fee_is_left_unverified(self):
+        fees = json.loads((ROOT / "pipeline" / "nps_fees.json").read_text(encoding="utf-8"))
+        self.assertNotIn("UNVERIFIED", json.dumps(fees))
 
 
 class ProfileTests(unittest.TestCase):

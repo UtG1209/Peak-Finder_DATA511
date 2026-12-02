@@ -49,7 +49,7 @@ def as_of(folder, fallback=None):
     return max(newest, fallback) if fallback else newest
 
 
-LANE_2_SOURCES = ("DOT Consumer Airfare Report, Table 6", "GSA per diem", "EIA gasoline prices", "OpenRouteService")
+PRICE_SOURCES_FILE = ROOT / "data" / "processed" / "lane2" / "price_sources.json"
 
 
 def cost_sources(previous):
@@ -58,12 +58,22 @@ def cost_sources(previous):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else previous["cost_sources"]
 
 
+def with_price_sources(sources):
+    """Replace or add the entries cost.py wrote (DOT, GSA, EIA, EPA, rental car), keeping every other source."""
+    if not PRICE_SOURCES_FILE.exists():
+        return sources
+    fresh = json.loads(PRICE_SOURCES_FILE.read_text(encoding="utf-8"))
+    names = {source["name"] for source in fresh}
+    return [source for source in sources if source["name"] not in names] + fresh
+
+
 def build(previous, hike_count):
     own = {name for name, _, _ in LANE_1_SOURCES + LOOKUP_SOURCES}
     old_dates = {s["name"]: s["as_of"] for s in previous["sources"]}
     sources = [{"name": name, "url": url, "as_of": as_of(folder, old_dates.get(name))} for name, url, folder in LANE_1_SOURCES]
     sources += [{"name": name, "url": url, "as_of": looked_up} for name, url, looked_up in LOOKUP_SOURCES]
-    sources += [dict(source, as_of=date.today().isoformat()) if source["name"] in LANE_2_SOURCES and "fake" in source["as_of"] and (ROOT / "data" / "processed" / "lane2" / "cost_sources.json").exists() else source for source in previous["sources"] if source["name"] not in own]
+    sources += [source for source in previous["sources"] if source["name"] not in own]
+    sources = with_price_sources(sources)
     return {
         "fake": True,  # stays True until every data file is real (cost and profiles of 8 hikes are still placeholders); Plan 4 flips it
         "pipeline_version": PIPELINE_VERSION,

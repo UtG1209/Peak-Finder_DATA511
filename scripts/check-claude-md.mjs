@@ -25,7 +25,7 @@ const sec4 = md.split(/^## 4\./m)[1]?.split(/^## 5\./m)[0] ?? ''
 const block = (sec4.match(/```[a-z]*\n([\s\S]*?)```/) ?? [])[1] ?? ''
 const docKeys = new Set([...block.matchAll(/"([a-z][a-z0-9_]*)"\s*:/g)].map((m) => m[1]))
 // keys that are map keys or examples, not schema properties
-const docOnly = new Set(['fare', 'lodging', 'gas', 'fees', 'assumed', 'hikes'])
+const docOnly = new Set(['fare', 'lodging', 'gas', 'mpg', 'car', 'fees', 'hikes'])
 for (const k of docKeys) if (!docOnly.has(k) && !new RegExp(`\\b${k}\\s*:`).test(schema)) err(`section 4 names "${k}" but app/src/data/schema.ts has no such field`)
 const schemaKeys = new Set([...schema.matchAll(/^\s{2,}([a-z][a-z0-9_]*):\s/gm)].map((m) => m[1]))
 const schemaOnly = new Set(['passthrough'])

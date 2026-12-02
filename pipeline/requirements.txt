@@ -6,3 +6,5 @@ python-dotenv>=1.0
 pytest>=8.0
 tzdata>=2024.1  # time zones on Windows, which has no system tz database
 pillow>=11.0
+xlrd>=2.0  # EIA weekly gasoline spreadsheets (.xls)
+openpyxl>=3.1  # GSA per diem master file (.xlsx)

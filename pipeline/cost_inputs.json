@@ -1,0 +1,32 @@
+{
+  "_note": "Hand-read from public filings and reports, checked 2026-12-02. cost.py reads this file; nothing here is assumed. Each rental-car quarter is the newest reported quarter of that calendar quarter. Both companies report revenue per rental day for their Americas business; the filings do not say sales tax or airport fees are included, so cost.py adds none.",
+  "rental_car": {
+    "avis": {
+      "company": "Avis Budget Group",
+      "metric": "Americas Revenue per Day (reported, USD)",
+      "quarters": {
+        "1": {"period": "Q1 2026", "value": 66.62, "filed": "2026-04-29", "url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000025/a03-pressreleasexq1f26.htm"},
+        "2": {"period": "Q2 2026", "value": 70.20, "filed": "2026-07-28", "url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000037/a03-pressreleasexq2f26.htm"},
+        "3": {"period": "Q3 2026", "value": 73.30, "filed": "2026-11-03", "url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000042/a03-pressreleasexq3f26.htm"},
+        "4": {"period": "Q4 2025", "value": 66.01, "filed": "2026-02-18", "url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000010/a03-prxpressreleasexq4f25.htm"}
+      }
+    },
+    "hertz": {
+      "company": "Hertz Global Holdings",
+      "metric": "Americas RAC Total RPD (revenue per transaction day, USD)",
+      "quarters": {
+        "1": {"period": "Q1 2026", "value": 57.00, "filed": "2026-05-07", "url": "https://www.sec.gov/Archives/edgar/data/1657853/000165785326000021/q12026earningsrelease.htm"},
+        "2": {"period": "Q2 2026", "value": 62.11, "filed": "2026-08-06", "url": "https://www.sec.gov/Archives/edgar/data/1657853/000165785326000045/q22026earningsrelease.htm"},
+        "3": {"period": "Q3 2026", "value": 64.21, "filed": "2026-11-05", "url": "https://www.sec.gov/Archives/edgar/data/1657853/000165785326000085/q32026earningsrelease.htm"},
+        "4": {"period": "Q4 2025", "value": 56.11, "filed": "2026-02-26", "url": "https://www.sec.gov/Archives/edgar/data/1657853/000165785326000010/q42025earningsrelease.htm"}
+      }
+    }
+  },
+  "fuel_economy": {
+    "mpg": 25.6,
+    "label": "EPA Automotive Trends Report 2025 (EPA-420-R-26-001, February 2026)",
+    "detail": "Real-world fuel economy of model year 2024 new vehicles without battery-electric and plug-in hybrid vehicles (27.2 mpg with them)",
+    "url": "https://www.epa.gov/system/files/documents/2026-02/420s26001.pdf",
+    "checked": "2026-12-02"
+  }
+}

@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Build cost.json unit inputs from DOT Table 6, GSA FY2026, EIA and park fees.
+"""Build cost.json unit inputs from DOT Table 6, GSA FY2026, EIA, rental-car and EPA figures, and park fees.
 
 Usage: python3 pipeline/cost.py
-Inputs/cache: data/raw/lane2; output: app/public/data/cost.json and
-data/processed/lane2/cost_sources.json (merged into meta.json by lane 1).
-"""
+Every source is keyless (EIA and GSA spreadsheets are downloaded and cached); EIA_API_KEY is used only when set and no spreadsheet is cached.
+Inputs/cache: data/raw/lane2 and pipeline/cost_inputs.json; output: app/public/data/cost.json and
+data/processed/lane2/cost_sources.json plus price_sources.json (merged into meta.json by pipeline/meta.py)."""
 from __future__ import annotations
 
 import argparse
-import csv
-import json
-import math
 import os
 import time
 from datetime import date
@@ -19,23 +16,62 @@ from typing import Any
 
 import requests
 
-from lane2_common import DATA, RAW, ROOT, ensure_finite, hikes, read_json, require_key, write_json
+from lane2_common import DATA, RAW, ROOT, ensure_finite, hikes, read_json, write_json
 from travel import CITY_AIRPORT, AIRPORT_CITY, dot_rows, fare_lookup, normalize
 
-# EIA API v2 weekly retail gasoline (regular, all formulations) by PADD region; the old seriesid route returns 404
+# EIA API v2 weekly retail gasoline (regular, all formulations); the old seriesid route returns 404
 EIA_SERIES = "https://api.eia.gov/v2/petroleum/pri/gnd/data/"
-GSA_RATES = "https://api.gsa.gov/travel/perdiem/v2/rates/conus/lodging/2026"
-FY = 2026
-CITY_PADD = {"SEA": "R50", "SFO": "R50", "LAX": "R50", "PHX": "R40", "DEN": "R40",
-             "DFW": "R30", "ORD": "R20", "ATL": "R10", "NYC": "R10", "DCA": "R10"}
+# The same weekly series as a keyless spreadsheet, one file per region code (R10..R50 PADDs, SCA, SWA ... states)
+EIA_FILE_URL = "https://www.eia.gov/dnav/pet/xls/PET_PRI_GND_DCUS_{code}_W.xls"
+EIA_DIR = RAW / "eia"
+GSA_MASTER_URL = "https://www.gsa.gov/system/files/FY2026_PerDiemMasterRatesFile.xlsx"
+GSA_MASTER = RAW / "gsa-fy2026-master.xlsx"
+COST_INPUTS = Path(__file__).with_name("cost_inputs.json")
+GAS_WEEKS = 52
 CITY_STATE = {"SEA": "WA", "SFO": "CA", "LAX": "CA", "PHX": "AZ", "DEN": "CO", "DFW": "TX",
               "ORD": "IL", "ATL": "GA", "NYC": "NY", "DCA": "DC"}
+# States with their own EIA weekly series; every other state uses its PADD region
+EIA_STATE_SERIES = {"CA": "SCA", "CO": "SCO", "FL": "SFL", "MA": "SMA", "MN": "SMN",
+                    "NY": "SNY", "OH": "SOH", "TX": "STX", "WA": "SWA"}
+PADD_STATES = {
+    "R10": "CT ME MA NH RI VT DE DC MD NJ NY PA FL GA NC SC VA WV",
+    "R20": "IL IN IA KS KY MI MN MO NE ND OH OK SD TN WI",
+    "R30": "AL AR LA MS NM TX",
+    "R40": "CO ID MT UT WY",
+    "R50": "AK AZ CA HI NV OR WA",
+}
+STATE_PADD = {state: padd for padd, states in PADD_STATES.items() for state in states.split()}
 MONTHS_BY_QUARTER = {1: (1, 2, 3), 2: (4, 5, 6), 3: (7, 8, 9), 4: (10, 11, 12)}
-# Calendar months covered by FY2026. GSA calls its periods July-June for seasonal rates.
-MONTHS_FY2026 = {q: tuple(((m - 1) % 12) + 1 for m in months) for q, months in MONTHS_BY_QUARTER.items()}
-MEAL_ASSUMPTION = 68.0  # use when GSA returns no locality M&IE rate; source explicitly labels this assumption
-CAR_PER_DAY = 60.0
-MPG = 25.0
+MONTH_NUMBER = {name: i for i, name in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"], 1)}
+STANDARD_PLACE = "Standard CONUS rate"
+
+
+def load_cost_inputs() -> dict[str, Any]:
+    return read_json(COST_INPUTS)
+
+
+def rental_car_per_day(inputs: dict[str, Any], quarter: int) -> float:
+    """Mean of the two companies' Americas revenue per rental day for that calendar quarter."""
+    values = [company["quarters"][str(quarter)]["value"] for company in inputs["rental_car"].values()]
+    return round(sum(values) / len(values) + 1e-9, 2)  # half a cent rounds up
+
+
+def eia_code(state: str) -> str:
+    return EIA_STATE_SERIES.get(state) or STATE_PADD[state]
+
+
+def mean_of_latest(entries: list[tuple[str, float]], weeks: int) -> tuple[float, str, str]:
+    """entries are (period, price) newest first. Returns the mean, the oldest and the newest period used."""
+    used = entries[:weeks]
+    if not used:
+        raise ValueError("No weekly gasoline prices to average")
+    return sum(price for _, price in used) / len(used), used[-1][0], used[0][0]
+
+
+def gas_for_trip(home_price: float, park_price: float) -> float:
+    """Simple mean of the two ends: the route's states are not known, so no distance share is possible."""
+    return round((home_price + park_price) / 2, 2)
 
 
 def _request_eia(params: dict[str, Any]) -> requests.Response:
@@ -55,89 +91,119 @@ def _request_eia(params: dict[str, Any]) -> requests.Response:
     raise RuntimeError("EIA request exhausted retries")
 
 
-def fetch_eia(region: str, key: str) -> tuple[float, str]:
-    cache = RAW / f"eia-{region}-gas.json"
+def _gas_from_api(code: str, key: str) -> list[tuple[str, float]]:
+    cache = RAW / f"eia-{code}-gas.json"
     if cache.exists():
         data = read_json(cache)
     else:
-        r = _request_eia({"api_key": key, "frequency": "weekly", "facets[duoarea][]": region,
-                          "facets[product][]": "EPMR", "data[]": "value", "length": 52, "sort[0][column]": "period",
+        r = _request_eia({"api_key": key, "frequency": "weekly", "facets[duoarea][]": code,
+                          "facets[product][]": "EPMR", "data[]": "value", "length": GAS_WEEKS, "sort[0][column]": "period",
                           "sort[0][direction]": "desc"})
         if r.status_code >= 400:
             raise RuntimeError(f"EIA request failed ({r.status_code}): {r.text[:300]}")
         data = r.json()
         if not data.get("response", {}).get("data"):
-            raise RuntimeError(f"EIA returned no weekly gasoline values for {region}: {data}")
+            raise RuntimeError(f"EIA returned no weekly gasoline values for {code}: {data}")
         RAW.mkdir(parents=True, exist_ok=True)
         write_json(cache, data)
-    entries = data["response"]["data"]
-    values = [float(row["value"]) for row in entries if row.get("value") not in (None, "", "-")]
-    if not values:
-        raise ValueError(f"No usable EIA gasoline values for {region}")
-    latest = str(entries[0].get("period", "past 52 available weeks"))
-    earliest = str(entries[-1].get("period", ""))
-    return round(sum(values) / len(values), 2), f"average of {len(values)} weekly values, {earliest} through {latest}"
+    rows = data["response"]["data"]
+    return [(str(row["period"]), float(row["value"])) for row in rows if row.get("value") not in (None, "", "-")]
 
 
-def fetch_gsa() -> Any:
-    cache = RAW / "gsa-fy2026.json"
-    if cache.exists():
-        return read_json(cache)
-    key = require_key("GSA_API_KEY")
-    r = requests.get(GSA_RATES, params={"api_key": key}, timeout=90)
-    if r.status_code >= 400:
-        raise RuntimeError(f"GSA FY2026 rates request failed ({r.status_code}): {r.text[:300]}")
-    data = r.json()
-    RAW.mkdir(parents=True, exist_ok=True)
-    write_json(cache, data)
-    return data
+def read_eia_sheet(path: Path, code: str) -> list[tuple[str, float]]:
+    import xlrd
+
+    book = xlrd.open_workbook(str(path))
+    sheet = book.sheet_by_name("Data 1")
+    wanted = f"EMM_EPMR_PTE_{code}_DPG"  # regular grade, all formulations
+    column = next((c for c in range(sheet.ncols) if sheet.cell_value(1, c) == wanted), None)
+    if column is None:
+        raise ValueError(f"{path.name} has no {wanted} column")
+    entries = []
+    for r in range(sheet.nrows - 1, 2, -1):
+        value = sheet.cell_value(r, column)
+        if isinstance(value, float):
+            when = xlrd.xldate_as_datetime(sheet.cell_value(r, 0), book.datemode)
+            entries.append((when.date().isoformat(), value))
+    return entries
 
 
-def _flatten_gsa(data: Any) -> list[dict[str, Any]]:
-    if isinstance(data, list):
-        return data
-    if isinstance(data, dict):
-        for key in ("rates", "perdiem", "data", "items"):
-            if isinstance(data.get(key), list):
-                return data[key]
-    raise ValueError("Unrecognized GSA response: expected a list of locality rates")
+def _gas_from_download(code: str) -> list[tuple[str, float]]:
+    path = EIA_DIR / f"PET_PRI_GND_DCUS_{code}_W.xls"
+    if not path.exists():
+        r = requests.get(EIA_FILE_URL.format(code=code), timeout=90)
+        r.raise_for_status()
+        EIA_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(r.content)
+    return read_eia_sheet(path, code)
 
 
-def gsa_rates_for_hike(hike: dict[str, Any], rows: list[dict[str, Any]], quarter: int) -> tuple[float, float, str]:
-    county = str(hike.get("aqi_county", {}).get("name", "")).split(",", 1)[0].lower().replace(" county", "").strip()
-    state = hike.get("state", "").lower()
-    park = str(hike.get("park_name", "")).lower()
-    candidates = []
-    for r in rows:
-        text = " ".join(str(v) for v in r.values()).lower()
-        if state and state not in text:
+def fetch_gas(code: str) -> list[tuple[str, float]]:
+    """Weekly regular gasoline, newest first. Keyless spreadsheet unless a cached download is absent and EIA_API_KEY is set."""
+    key = os.environ.get("EIA_API_KEY", "").strip()
+    if key and not (EIA_DIR / f"PET_PRI_GND_DCUS_{code}_W.xls").exists():
+        return _gas_from_api(code, key)
+    return _gas_from_download(code)
+
+
+def _season_months(begin: Any, end: Any) -> frozenset[int]:
+    if not begin or not end:
+        return frozenset(range(1, 13))
+    first = MONTH_NUMBER[str(begin).split()[0].lower()]
+    last = MONTH_NUMBER[str(end).split()[0].lower()]
+    if first <= last:
+        return frozenset(range(first, last + 1))
+    return frozenset(list(range(first, 13)) + list(range(1, last + 1)))
+
+
+def parse_gsa_rows(rows: list[Any]) -> dict[str, Any]:
+    """Rows of the GSA FY2026 master rates sheet: ID, STATE, DESTINATION, COUNTY, SEASON BEGIN, SEASON END, lodging, M&IE."""
+    standard = None
+    places = []
+    for row in rows:
+        if len(row) < 8:
             continue
-        if county and county in text:
-            candidates.append(r)
-    if not candidates:
-        candidates = [r for r in rows if state and state in " ".join(str(v) for v in r.values()).lower() and park.split()[0] in " ".join(str(v) for v in r.values()).lower()]
-    if not candidates:
-        # GSA lists only localities with a special rate; every other place gets that state's Standard Rate row
-        candidates = [r for r in rows if str(r.get("City", "")).lower() == "standard rate" and str(r.get("State", "")).lower() == state]
-    if not candidates:
-        raise ValueError(f"No GSA FY2026 locality rate for {hike['id']} ({county}, {state})")
-    row = candidates[0]
-    month_names = {1: "Jan", 2: "Feb", 3: "Mar", 4: "Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep", 10: "Oct", 11: "Nov", 12: "Dec"}
-    month_values = []
+        destination = str(row[2] or "")
+        if destination.startswith("Standard CONUS"):
+            standard = {"lodging": float(row[6]), "mie": float(row[7])}
+        elif row[1] and isinstance(row[6], (int, float)):
+            counties = [part.split(" less ")[0].strip().lower() for part in str(row[3]).split("/")]
+            places.append({"state": str(row[1]), "destination": destination, "counties": counties,
+                           "months": _season_months(row[4], row[5]), "lodging": float(row[6]), "mie": float(row[7])})
+    if standard is None:
+        raise ValueError("GSA master rates file has no Standard CONUS rate row")
+    return {"standard": standard, "places": places}
+
+
+def load_gsa_master() -> dict[str, Any]:
+    if not GSA_MASTER.exists():
+        r = requests.get(GSA_MASTER_URL, timeout=90)
+        r.raise_for_status()
+        RAW.mkdir(parents=True, exist_ok=True)
+        GSA_MASTER.write_bytes(r.content)
+    import openpyxl
+
+    sheet = openpyxl.load_workbook(GSA_MASTER, read_only=True)["Master"]
+    return parse_gsa_rows(list(sheet.iter_rows(values_only=True)))
+
+
+def gsa_rates_for_hike(hike: dict[str, Any], table: dict[str, Any], quarter: int) -> tuple[float, float, str]:
+    """Mean nightly lodging and M&IE over the quarter's months for the hike's county, else the federal standard rate."""
+    county = str(hike["aqi_county"]["name"]).split(",", 1)[0].lower().replace(" county", "").replace(" parish", "").strip()
+    matches = [p for p in table["places"] if p["state"] == hike["state"] and county in p["counties"]]
+    if not matches:
+        standard = table["standard"]
+        return standard["lodging"], standard["mie"], STANDARD_PLACE
+    place = matches[0]["destination"]
+    rows = [p for p in matches if p["destination"] == place]
+    lodging, mie = [], []
     for month in MONTHS_BY_QUARTER[quarter]:
-        value = next((row[k] for k in row if k.lower() == month_names[month].lower()), None)
-        if value is not None:
-            month_values.append(float(value))
-    lodging = sum(month_values) / len(month_values) if month_values else next((row[k] for k in row if k.lower() in ("lodging", "lodgingrate", "lodging_rate")), None)
-    mie = next((row[k] for k in row if k.lower() in ("meals", "mie", "mealsrate", "meals_rate", "mealsandincidentals")), None)
-    if lodging is None:
-        raise ValueError(f"GSA response has no lodging amount for {hike['id']}: {row}")
-    try:
-        lodging_value = float(lodging)
-        mie_value = float(mie) if mie is not None else MEAL_ASSUMPTION
-    except (TypeError, ValueError):
-        raise ValueError(f"Invalid GSA rates for {hike['id']}: {row}")
-    return lodging_value, mie_value, str(row.get("city", row.get("county", county)))
+        row = next((p for p in rows if month in p["months"]), None)
+        if row is None:
+            raise ValueError(f"GSA has no rate for {place} in month {month} ({hike['id']})")
+        lodging.append(row["lodging"])
+        mie.append(row["mie"])
+    return sum(lodging) / len(lodging), sum(mie) / len(mie), place
 
 
 def permit_fee_for_quarter(config: Any, quarter: int) -> float:
@@ -157,130 +223,115 @@ def lookup_fare_or_drive(dot: list[dict[str, Any]], origin: str, destination: st
         return 0.0, 0
 
 
-def read_manual_fees() -> dict[str, Any]:
-    path = RAW / "nps-fees.json"
-    if not path.exists():
-        raise RuntimeError("Missing data/raw/lane2/nps-fees.json. Add manually verified NPS entrance and permit fees; do not substitute fake values.")
-    return read_json(path)
+def cached_date(path: Path) -> str:
+    return date.fromtimestamp(path.stat().st_mtime).isoformat()
 
 
 def build_cost(hike_rows: list[dict[str, Any]], travel_rows: list[dict[str, Any]], dot: list[dict[str, Any]],
-               gsa_rows: list[dict[str, Any]], gas: dict[str, tuple[float, str]], fees: dict[str, Any],
-               missing_fares: list[str] | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    by_hike = {h["id"]: h for h in hike_rows}
+               gsa: dict[str, Any], gas: dict[str, float], fees: dict[str, Any], inputs: dict[str, Any],
+               missing_fares: list[str] | None = None) -> tuple[list[dict[str, Any]], set[int]]:
+    """One cost row per hike, city and quarter. Returns the rows and the DOT years the fares came from."""
     travel = {(r["hike_id"], r["city"]): r for r in travel_rows}
+    mpg = float(inputs["fuel_economy"]["mpg"])
+    missing_fares = missing_fares if missing_fares is not None else []
     costs = []
-    fare_periods: set[int] = set()
-    gsa_localities: set[str] = set()
+    fare_years: set[int] = set()
+    fares: dict[tuple[str, str, int], tuple[float, int]] = {}  # the scan is slow; hikes share airport pairs
     for hike in hike_rows:
         hid = hike["id"]
         fee = fees.get("parks", {}).get(hike.get("park_code"), {})
         if "entry_fee_vehicle" not in fee:
-            raise ValueError(f"No verified entry_fee_vehicle for {hike.get('park_code')} in nps-fees.json")
+            raise ValueError(f"No verified entry_fee_vehicle for {hike.get('park_code')} in nps_fees.json")
         permit = fees.get("permits", {}).get(hid, 0)
+        park_gas = gas[eia_code(hike["state"])]
         for city in CITY_AIRPORT:
             t = travel.get((hid, city))
             if not t:
                 raise ValueError(f"Missing travel row for {hid}/{city}; run travel.py first")
             origin, destination = CITY_AIRPORT[city], t["airport"]
-            fare_rows: dict[int, tuple[float, int]] = {}
+            gas_value = gas_for_trip(gas[eia_code(CITY_STATE[city])], park_gas)
             for quarter in range(1, 5):
-                fare_rows[quarter] = lookup_fare_or_drive(dot, origin, destination, quarter, hid, city,
-                                                          missing_fares if missing_fares is not None else [])
-                if fare_rows[quarter][1]:
-                    fare_periods.add(fare_rows[quarter][1])
-            # GSA lodging may change by month; average the three calendar months in this quarter.
-            lodging, meals, locality = gsa_rates_for_hike(hike, gsa_rows, 3)
-            gsa_localities.add(locality)
-            gas_value, _ = gas[CITY_PADD[city]]
-            for quarter in range(1, 5):
-                fare, _ = fare_rows[quarter]
-                quarter_months = MONTHS_FY2026[quarter]
-                # If the locality has date-sensitive months, use the mean of its listed month rates.
-                quarter_lodging, meals, locality = gsa_rates_for_hike(hike, gsa_rows, quarter)
-                if isinstance(fee.get("quarter_lodging"), dict) and str(quarter) in fee["quarter_lodging"]:
-                    quarter_lodging = float(fee["quarter_lodging"][str(quarter)])
+                pair = (origin, destination, quarter)
+                if pair not in fares:
+                    fares[pair] = lookup_fare_or_drive(dot, origin, destination, quarter, hid, city, missing_fares)
+                fare, year = fares[pair]
+                if year:
+                    fare_years.add(year)
+                lodging, meals, _ = gsa_rates_for_hike(hike, gsa, quarter)
                 costs.append({"hike_id": hid, "city": city, "quarter": quarter,
-                              "fare_one_way": fare, "car_per_day": CAR_PER_DAY, "drive_mi": float(t["drive_mi"]),
-                              "gas_per_gal": gas_value, "mpg": MPG, "lodging_per_night": round(quarter_lodging),
+                              "fare_one_way": fare, "car_per_day": rental_car_per_day(inputs, quarter), "drive_mi": float(t["drive_mi"]),
+                              "gas_per_gal": gas_value, "mpg": mpg, "lodging_per_night": round(lodging),
                               "meals_per_day": meals, "entry_fee_vehicle": float(fee["entry_fee_vehicle"]),
                               "permit_fee": permit_fee_for_quarter(permit, quarter)})
     ensure_finite(costs, ("fare_one_way", "car_per_day", "drive_mi", "gas_per_gal", "mpg", "lodging_per_night", "meals_per_day", "entry_fee_vehicle", "permit_fee"))
-    period_detail = (f"Latest available annual quarter-pair averages; years {min(fare_periods)}–{max(fare_periods)}. "
-                     "Average one-way city-pair fare." if fare_periods else "No DOT quarter-pair fare was available for these rows.")
-    fare_detail = period_detail
-    if missing_fares:
-        fare_detail += " A value of $0 means DOT has no fare for that airport-pair quarter; those trips default to driving."
-    sources = {
+    return costs, fare_years
+
+
+def describe_sources(fare_years: set[int], missing_fares: list[str], gas_span: tuple[str, str], inputs: dict[str, Any],
+                     fees: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    """The cost_sources block for meta.json, and the matching entries for meta.sources."""
+    dot_date = cached_date(RAW / "dot-table6.json")
+    gsa_date = cached_date(GSA_MASTER)
+    companies = list(inputs["rental_car"].values())
+    filed = max(q["filed"] for c in companies for q in c["quarters"].values())
+    mpg = inputs["fuel_economy"]
+    fare_detail = (f"Average one-way fare of the airport pair, latest DOT year for each quarter (years {min(fare_years)} to {max(fare_years)}), as of {dot_date}. "
+                   "A value of $0 means DOT has no fare for that airport-pair quarter; those trips default to driving.")
+    cost_sources = {
         "fare": {"label": "U.S. DOT Consumer Airfare Report, Table 6", "detail": fare_detail, "url": "https://data.transportation.gov/d/yj5y-b2ir"},
-        "lodging": {"label": "GSA per diem, FY2026", "detail": "County/locality lodging and meals rates; nightly lodging and M&IE are typical unit inputs.", "url": "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates"},
-        "gas": {"label": "EIA weekly retail gasoline prices", "detail": "Mean of the latest 52 available weekly regular-gasoline observations by PADD region; 25 mpg assumed.", "url": "https://www.eia.gov/petroleum/gasdiesel/"},
-        "fees": {"label": "National Park Service entrance and permit fees", "detail": "Manually verified park entrance and permit amounts; source notes are in pipeline/nps_fees.json. Rocky Mountain timed-entry processing is included in Q2/Q3 when required. Smokies parking tags are separate from entrance fees and excluded. Award-only Angels Landing and Half Dome per-person fees are excluded; application fees remain included.", "url": "https://www.nps.gov/planyourvisit/fees.htm"},
-        "assumed": {"label": "Team assumption", "detail": "Rental car $60 per day, one car for a fly trip; fuel economy 25 mpg.", "url": ""},
+        "lodging": {"label": "GSA per diem rates, FY2026 master file",
+                    "detail": (f"Nightly lodging and meals (M&IE) of the hike's county, the mean of the quarter's three months because the rate changes by season, as of {gsa_date}. "
+                               f"Where GSA lists no rate for the county, the federal Standard CONUS rate (lodging $110, M&IE $68) applies. These are government per diem rates, not hotel prices."),
+                    "url": "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates/per-diem-files"},
+        "gas": {"label": "EIA weekly retail gasoline prices, regular grade",
+                "detail": (f"Mean of the latest {GAS_WEEKS} weekly prices ({gas_span[0]} to {gas_span[1]}) for the home city's region and the park's region, then the simple mean of the two, as of {gas_span[1]}. "
+                           "A region is the state where EIA publishes one, else its PADD."),
+                "url": "https://www.eia.gov/petroleum/gasdiesel/"},
+        "mpg": {"label": mpg["label"], "detail": f"{mpg['mpg']} mpg: {mpg['detail']}, as of {mpg['checked']}.", "url": mpg["url"]},
+        "car": {"label": "Avis Budget Group and Hertz quarterly results, Americas",
+                "detail": ("Rental car per day: the mean of the two companies' Americas revenue per rental day for the same calendar quarter "
+                           f"(Q1 to Q3 2026 and Q4 2025), as of {filed}. A national company figure, not a city or airport price; sales tax and airport fees are not added."),
+                "url": companies[0]["quarters"]["3"]["url"]},
+        "fees": {"label": "National Park Service entrance and permit fees",
+                 "detail": f"Park entrance fee per vehicle and day-hike permit fees from each park's NPS page, as of {fees['_checked']}; the notes per park are in pipeline/nps_fees.json. {fees['_scope']}",
+                 "url": "https://www.nps.gov/planyourvisit/fees.htm"},
     }
-    return costs, sources
-
-
-def build_partial(ids: set[str], fees: dict[str, Any]) -> list[dict[str, Any]]:
-    """Keyless run: real DOT fares and NPS fees for `ids`, every other field and row kept as it is (ORS, GSA, EIA keys missing)."""
-    hike_rows = {h["id"]: h for h in hikes()}
-    old = read_json(DATA / "cost.json")
-    travel = {(r["hike_id"], r["city"]): r["airport"] for r in read_json(DATA / "travel.json")}
-    wanted = {normalize(AIRPORT_CITY[c]) for c in AIRPORT_CITY}
-    dot = [r for r in dot_rows() if int(r.get("year", 0)) >= 2025
-           and any(w in normalize(r.get("city1", "")) for w in wanted) and any(w in normalize(r.get("city2", "")) for w in wanted)]
-    out, missing = [], []
-    for row in old:
-        hid = row["hike_id"]
-        if hid not in ids:
-            out.append(row)
-            continue
-        fee = fees["parks"].get(hike_rows[hid]["park_code"])
-        if fee is None:
-            raise ValueError(f"No verified entry_fee_vehicle for {hike_rows[hid].get('park_code')} in nps-fees.json")
-        row = dict(row, entry_fee_vehicle=float(fee["entry_fee_vehicle"]),
-                   permit_fee=permit_fee_for_quarter(fees.get("permits", {}).get(hid, 0), row["quarter"]))
-        row["fare_one_way"] = lookup_fare_or_drive(
-            dot, CITY_AIRPORT[row["city"]], travel[(hid, row["city"])], row["quarter"], hid, row["city"], missing
-        )[0]
-        out.append(row)
-    print(f"{len(missing)} fare rows have no DOT market value; those rows are drive-only:", *sorted(set(missing)), sep="\n  ")
-    return out
+    sources = [
+        {"name": "DOT Consumer Airfare Report, Table 6", "url": "https://www.transportation.gov/policy/aviation-policy/domestic-airline-consumer-airfare-report", "as_of": dot_date},
+        {"name": "GSA per diem", "url": "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates/per-diem-files", "as_of": gsa_date},
+        {"name": "EIA gasoline prices", "url": "https://www.eia.gov/petroleum/gasdiesel/", "as_of": gas_span[1]},
+        {"name": "EPA Automotive Trends Report (fuel economy)", "url": mpg["url"], "as_of": mpg["checked"]},
+        {"name": "Avis Budget Group quarterly results (rental car revenue per day)", "url": companies[0]["quarters"]["3"]["url"], "as_of": max(q["filed"] for q in companies[0]["quarters"].values())},
+        {"name": "Hertz quarterly results (rental car revenue per day)", "url": companies[1]["quarters"]["3"]["url"], "as_of": max(q["filed"] for q in companies[1]["quarters"].values())},
+    ]
+    return cost_sources, sources
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fees", type=Path, default=Path(__file__).with_name("nps_fees.json"))
-    parser.add_argument("--only", type=Path, help="CSV with an id column: full run (GSA and EIA keys) for those hikes only; other hikes' rows are kept")
-    parser.add_argument("--partial", type=Path, help="CSV with an id column: update only those hikes (no keys needed)")
     args = parser.parse_args()
-    if args.partial:
-        ids = {r["id"].strip() for r in csv.DictReader(args.partial.open()) if r.get("id", "").strip()}
-        if not ids:
-            raise ValueError(f"{args.partial} must contain at least one hike id in an 'id' column")
-        write_json(DATA / "cost.json", build_partial(ids, read_json(args.fees)))
-        return
     hikes_rows = hikes()
-    only = {r["id"] for r in csv.DictReader(args.only.open())} if args.only else None
-    if only is not None:
-        hikes_rows = [h for h in hikes_rows if h["id"] in only]
-    old_rows = read_json(DATA / "cost.json")
     travel_rows = read_json(DATA / "travel.json")
     wanted = {normalize(AIRPORT_CITY[c]) for c in AIRPORT_CITY}  # keep only rows between airports we use: a full scan per lookup is far too slow
-    dot = [r for r in dot_rows() if any(w in normalize(r.get("city1", "")) for w in wanted) and any(w in normalize(r.get("city2", "")) for w in wanted)]
-    gsa = _flatten_gsa(fetch_gsa())
-    key = require_key("EIA_API_KEY")
-    gas = {region: fetch_eia(region, key) for region in sorted(set(CITY_PADD.values()))}
+    dot = [{key: r[key] for key in ("year", "quarter", "fare", "city1", "city2")} for r in dot_rows()
+           if any(w in normalize(r.get("city1", "")) for w in wanted) and any(w in normalize(r.get("city2", "")) for w in wanted)]
+    gsa = load_gsa_master()
+    codes = sorted({eia_code(CITY_STATE[c]) for c in CITY_AIRPORT} | {eia_code(h["state"]) for h in hikes_rows})
+    averages = {code: mean_of_latest(fetch_gas(code), GAS_WEEKS) for code in codes}
+    gas = {code: average[0] for code, average in averages.items()}
+    gas_span = (min(a[1] for a in averages.values()), max(a[2] for a in averages.values()))
     fees = read_json(args.fees)
+    inputs = load_cost_inputs()
     missing: list[str] = []
-    costs, sources = build_cost(hikes_rows, travel_rows, dot, gsa, gas, fees, missing)
-    if only is not None:  # keep every other hike's rows exactly as they are
-        new_keys = {(r["hike_id"], r["city"], r["quarter"]) for r in costs}
-        costs = [r for r in old_rows if (r["hike_id"], r["city"], r["quarter"]) not in new_keys] + costs
+    costs, fare_years = build_cost(hikes_rows, travel_rows, dot, gsa, gas, fees, inputs, missing)
+    cost_sources, sources = describe_sources(fare_years, missing, gas_span, inputs, fees)
     print(f"{len(missing)} fare rows have no DOT market value; those rows are drive-only:", *sorted(set(missing)), sep="\n  ")
     write_json(DATA / "cost.json", costs)
-    write_json(ROOT / "data" / "processed" / "lane2" / "cost_sources.json", sources)
-    print(f"Wrote {len(costs)} cost rows; lane 1 should merge cost_sources.json into meta.json")
+    processed = ROOT / "data" / "processed" / "lane2"
+    write_json(processed / "cost_sources.json", cost_sources)
+    write_json(processed / "price_sources.json", sources)
+    print(f"Wrote {len(costs)} cost rows; run pipeline/meta.py --publish to merge the sources into meta.json")
 
 
 if __name__ == "__main__":

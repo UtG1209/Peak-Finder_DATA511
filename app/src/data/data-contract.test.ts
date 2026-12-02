@@ -85,7 +85,7 @@ describe('data contract', () => {
   })
 
   it('has a source note for every cost input', () => {
-    for (const k of ['fare', 'lodging', 'gas', 'fees', 'assumed']) expect(meta.cost_sources[k]?.label, k).toBeTruthy()
+    for (const k of ['fare', 'lodging', 'gas', 'mpg', 'car', 'fees']) expect(meta.cost_sources[k]?.label, k).toBeTruthy()
   })
 
   it('has between 5 and 10 advice cards', () => {

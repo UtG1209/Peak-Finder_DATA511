@@ -31,9 +31,7 @@ Everything marked **Decision** needs the team's answer before work starts.
   - Moro Rock summit is USGS (6,711 ft): the NPS trailhead page's "6,275 ft" is a digit swap of its own 2,050 m.
   - Moro Rock and General Sherman use the Lemon Cove station, about 30 km away and about 6,000 ft lower, so the typical high (102°F in July) is a foothills value. **Decision.**
   - Zion Narrows has no closed months: NPS closes it when the river runs over 150 CFS, with no fixed dates.
-- **Fees:**
-  - Five permit fees are marked UNVERIFIED in `pipeline/nps_fees.json` (Grinnell Glacier, Mesa Arch, Alum Cave, Inspiration Point, Ryan Mountain).
-  - Permit extras charged only when awarded (Angels Landing $3 per person, Half Dome $10) are not modelled.
+- **Fees:** the five fees marked UNVERIFIED were checked on the NPS pages on 2026-12-02 (all $0 day-hike permit; notes in `pipeline/nps_fees.json`). Not in the cost: the Smokies parking tag ($5 a day) and the permit extras charged only when awarded (Angels Landing $3 per person, Half Dome $10 per person).
 - **Profiles:** Cadillac North Ridge (scale 1.30) and Glacier Highline (scale 1.21) use a documented scale because the OSM route is far from the NPS length. Fairy Falls and Grinnell still start at the old walk start, not the new trailheads.
 - **Advice cards:** 7 real cards; the Las Vegas fare card is hard-coded in `pipeline/advice.py`, not computed.
 
@@ -43,7 +41,7 @@ Everything marked **Decision** needs the team's answer before work starts.
 - The e2e test "with reduced motion the bubbles jump straight to the new size" is timing-sensitive: it passes alone and sometimes fails in the full run.
 - The cloud transition's reverse plays on browser Back and when the walk's own Back button returns; an unused saved scroll entry (2 h) can replay it once if a hike is reopened without a walk. Minor.
 - CI `pipeline` job: weather tests use committed fixtures (`pipeline/checks/fixtures/ghcn/`, Springdale only) so NOAA outages no longer fail CI. EPA and NPS tests still download their raw files on a cold cache.
-- `pipeline/build.py` now takes closed months from `pipeline/catalogue/closed_months.csv` and copies `advice.json`. `pipeline/cost.py --only <csv>` runs the full GSA and EIA cost build for a list of hikes and keeps every other hike's rows. `pipeline/meta.py` merges `data/processed/lane2/cost_sources.json`.
+- `pipeline/build.py` now takes closed months from `pipeline/catalogue/closed_months.csv` and copies `advice.json`. `pipeline/cost.py` builds every cost row from keyless sources (GSA and EIA spreadsheets, `pipeline/cost_inputs.json`); no key is needed. `pipeline/meta.py` merges `data/processed/lane2/cost_sources.json`.
 
 ## Walks
 

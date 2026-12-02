@@ -1,5 +1,7 @@
 {
-  "_note": "Entrance fees from NPS pages, checked 2026-11-25. Vehicle entrance amounts use the standard 7-day pass when available. `quarterly_permit_fee` records seasonal booking fees in cost rows. Smokies parking tags are recorded separately because their daily/weekly/annual duration cannot be represented by the current entry-fee input. Award-only Angels Landing and Half Dome per-person fees are not modeled.",
+  "_checked": "2026-12-02",
+  "_scope": "The Smokies parking tag (a daily, weekly or annual fee per vehicle) and the Angels Landing and Half Dome fees charged only when a lottery is won are not included.",
+  "_note": "Entrance fees from NPS pages, checked 2026-11-25; the five day-hike permit checks below were made 2026-12-02. Vehicle entrance amounts use the standard 7-day pass when available. `quarterly_permit_fee` records seasonal booking fees in cost rows. Smokies parking tags are recorded separately because their daily/weekly/annual duration cannot be represented by the current entry-fee input. Award-only Angels Landing and Half Dome per-person fees are not modeled.",
   "parks": {
     "ZION": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/zion/planyourvisit/fees.htm"},
     "GRCA": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/grca/planyourvisit/fees.htm"},
@@ -38,10 +40,10 @@
     "cadillac-north-ridge": {"permit_fee": 0, "url": "https://www.nps.gov/acad/planyourvisit/fees.htm"},
     "delicate-arch": {"permit_fee": 0, "url": "https://www.nps.gov/arch/planyourvisit/index.htm", "note": "Advanced timed-entry reservations are not required at Arches in 2026; no reservation fee is included."},
     "glacier-highline": {"permit_fee": 0, "url": "https://www.nps.gov/glac/planyourvisit/vehicle-reservations2026.htm", "note": "Vehicle reservations are not required in Glacier in 2026; no vehicle reservation fee is included."},
-    "grinnell-glacier": {"permit_fee": 0, "url": "https://www.nps.gov/glac/planyourvisit/fees.htm", "note": "UNVERIFIED: no day-hike permit is named on the NPS pages read; the optional Many Glacier boat fare is not modelled."},
-    "mesa-arch": {"permit_fee": 0, "url": "https://www.nps.gov/cany/planyourvisit/fees.htm", "note": "UNVERIFIED: no day-hike permit is named on the NPS pages read."},
-    "alum-cave-leconte": {"permit_fee": 0, "url": "https://www.nps.gov/grsm/planyourvisit/fees.htm", "note": "UNVERIFIED: no day-hike permit is named on the NPS pages read; the parking tag price is not included."},
-    "inspiration-point": {"permit_fee": 0, "url": "https://www.nps.gov/grte/planyourvisit/fees.htm", "note": "UNVERIFIED: no day-hike permit is named on the NPS pages read; the optional Jenny Lake shuttle boat fare is not modelled."},
-    "ryan-mountain": {"permit_fee": 0, "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm", "note": "UNVERIFIED: no day-hike permit is named on the NPS pages read."}
+    "grinnell-glacier": {"permit_fee": 0, "url": "https://www.nps.gov/glac/planyourvisit/fees.htm", "note": "No day-hike permit. Checked 2026-12-02: the NPS Grinnell Glacier trailhead page (updated 2026-02-26) names no permit or fee, and the Glacier fees page (updated 2026-02-24) says no vehicle reservations are needed in 2026. The optional Many Glacier concessioner boat is not modelled."},
+    "mesa-arch": {"permit_fee": 0, "url": "https://www.nps.gov/cany/planyourvisit/fees.htm", "note": "No day-hike permit. Checked 2026-12-02: the Canyonlands permits page (updated 2025-04-01) lists day-use permits only for White Rim Road vehicles and overnight trips, and the Mesa Arch page (updated 2024-01-12) names none."},
+    "alum-cave-leconte": {"permit_fee": 0, "url": "https://www.nps.gov/grsm/planyourvisit/fees.htm", "note": "No hiking permit. Checked 2026-12-02: the NPS hike page (updated 2024-12-11) says Reservations: No. Its Activity Fee: Yes is the Smokies parking tag ($5 daily, $15 weekly, $40 annual per the fees page updated 2026-11-19), which is not included."},
+    "inspiration-point": {"permit_fee": 0, "url": "https://www.nps.gov/grte/planyourvisit/fees.htm", "note": "No day-hike permit. Checked 2026-12-02: the NPS Jenny Lake hikes page (updated 2025-06-13) says Activity Fee: No and Reservations: No, and the fees page (updated 2026-06-30) lists permits only for overnight and special uses. The optional Jenny Lake shuttle boat fare is on no NPS page read and is not modelled."},
+    "ryan-mountain": {"permit_fee": 0, "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm", "note": "No day-hike permit. Checked 2026-12-02: the NPS hike page (updated 2021-06-28) says Reservations: No and Activity Fee: No, and the fees page (updated 2026-09-29) lists no day-hike permit."}
   }
 }
