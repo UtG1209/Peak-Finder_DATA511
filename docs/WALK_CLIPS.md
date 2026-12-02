@@ -145,7 +145,7 @@ Which walk is which shape: `pipeline/walks/specs/<folder>.json` (`route_via` = l
 Copy, fill in `<hike-id>`, and send:
 
 ```
-Make the 3D-walk hero clip for hike <hike-id> in the repo at /Users/utg1209/vs code/Peak Findr.
+Make the 3D-walk hero clip for hike <hike-id> in the repo at <REPO_ROOT> (the folder that contains walks/ and pipeline/).
 Follow docs/WALK_CLIPS.md exactly (read all of it first). Run:
   python3 pipeline/walks/make_clip.py <hike-id> --keep-frames
 Then eyeball it as in section 5 (contact sheet + loop strip; look at both images) and fix problems with

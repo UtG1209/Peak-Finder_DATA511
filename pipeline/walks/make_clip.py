@@ -200,17 +200,27 @@ def ffmpeg(*args: str) -> None:
         die(f"ffmpeg failed: {' '.join(args[:6])} ...\n{r.stderr[-1500:]}")
 
 
-def crossfade_loop(src: Path, dst: Path, n_out: int, n_fade: int) -> None:
-    """dst frame k = src[k] for k >= n_fade; for k < n_fade, src[n_out+k] fading into src[k].
+def loop_plan(n_out: int, n_fade: int) -> list[tuple]:
+    """How each output frame k is made from the n_out + n_fade rendered frames.
+    ("copy", k) for k >= n_fade; ("blend", n_out + k, k, w) for k < n_fade: rendered frame n_out + k
+    fading into rendered frame k, w = weight of the true start frame k.
     The last output frame (src[n_out-1]) is followed on loop by a frame that is mostly src[n_out]: seamless."""
+    return [("copy", k) if k >= n_fade else ("blend", n_out + k, k, (k + 0.5) / n_fade) for k in range(n_out)]
+
+
+def output_paths(out_dir: Path, hike_id: str) -> dict[str, Path]:
+    return {kind: out_dir / f"{hike_id}.{kind}" for kind in ("webm", "mp4", "jpg")}
+
+
+def crossfade_loop(src: Path, dst: Path, n_out: int, n_fade: int) -> None:
     dst.mkdir(parents=True, exist_ok=True)
-    for k in range(n_out):
+    for k, step in enumerate(loop_plan(n_out, n_fade)):
         out = dst / f"{k:04d}.png"
-        if k >= n_fade:
+        if step[0] == "copy":
             shutil.copyfile(src / f"{k:04d}.png", out)
             continue
-        w = (k + 0.5) / n_fade  # weight of the true start frame
-        ffmpeg("-i", str(src / f"{n_out + k:04d}.png"), "-i", str(src / f"{k:04d}.png"),
+        _, a, b, w = step
+        ffmpeg("-i", str(src / f"{a:04d}.png"), "-i", str(src / f"{b:04d}.png"),
                "-filter_complex", f"[0][1]blend=all_expr='A*{1 - w:.4f}+B*{w:.4f}'", "-frames:v", "1", str(out))
 
 
@@ -309,9 +319,10 @@ def main() -> None:
         crossfade_loop(frames, looped, n_out, n_fade)
 
         max_bytes = int(a.max_mb * 1_000_000)
-        sizes = {kind: encode(looped, out_dir / f"{a.hike_id}.{kind}", kind, max_bytes) for kind in ("webm", "mp4")}
+        paths = output_paths(out_dir, a.hike_id)
+        sizes = {kind: encode(looped, paths[kind], kind, max_bytes) for kind in ("webm", "mp4")}
 
-        poster = out_dir / f"{a.hike_id}.jpg"
+        poster = paths["jpg"]
         photo = hero_photo(a.hike_id)
         src = photo if photo else looped / "0000.png"
         ffmpeg("-i", str(src), "-vf", "scale='min(900,iw)':-2", "-q:v", "3", "-frames:v", "1", str(poster))
