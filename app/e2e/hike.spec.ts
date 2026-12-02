@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { withoutWalk } from './helpers'
 
 // The hike page and About, in a real browser against the production build (lane 4).
 const URL = './#/hike/angels-landing?from=SEA&q=3&temp=60-85&smoke=3&go=1'
@@ -24,6 +25,7 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
 })
 
 test('a hike without a 3D walk has no 3D button', async ({ page }) => {
+  await withoutWalk(page, 'anhinga-trail')
   await page.goto('./#/hike/anhinga-trail?q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.getByRole('link', { name: /Walk it in 3D/ }).first()).toHaveCount(0)

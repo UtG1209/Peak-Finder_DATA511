@@ -1,0 +1,29 @@
+{
+  "walk": "anhinga_trail",
+  "before_bytes": 1933811,
+  "types": {
+    "dem": {
+      "files": 15,
+      "before": 614597,
+      "after": 411740,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 4,
+      "before": 4384,
+      "after": 208,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 3,
+      "before": 458321,
+      "after": 458321,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 4
+  },
+  "page_replacements": 9,
+  "after_bytes": 1726847
+}
