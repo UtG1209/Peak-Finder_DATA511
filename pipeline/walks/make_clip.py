@@ -18,7 +18,8 @@ What it does:
      or the first clip frame when there is no photo.
   9. Stops the server and deletes the temporary frames (unless --keep-frames).
 
-Outputs: <out>/<hike-id>.webm, <out>/<hike-id>.mp4, <out>/<hike-id>.jpg (default out: app/public/clips).
+Outputs: <out>/<hike-id>.webm, <out>/<hike-id>.mp4, <out>/<hike-id>.jpg (default out: app/public/clips),
+and it refreshes <out>/clips.json. `make_clip.py --index-only` rebuilds clips.json without filming anything.
 It never edits walks/.
 """
 from __future__ import annotations
@@ -212,6 +213,20 @@ def output_paths(out_dir: Path, hike_id: str) -> dict[str, Path]:
     return {kind: out_dir / f"{hike_id}.{kind}" for kind in ("webm", "mp4", "jpg")}
 
 
+def build_index(clips_dir: Path) -> dict[str, dict[str, int]]:
+    """{hike_id: {"webm": bytes, "mp4": bytes}} for every hike that has both videos in clips_dir."""
+    index: dict[str, dict[str, int]] = {}
+    for f in sorted(clips_dir.iterdir()):
+        if f.suffix in (".webm", ".mp4"):
+            index.setdefault(f.stem, {})[f.suffix[1:]] = f.stat().st_size
+    return {h: {"webm": v["webm"], "mp4": v["mp4"]} for h, v in index.items() if "webm" in v and "mp4" in v}
+
+
+def write_index(clips_dir: Path) -> None:
+    """Write clips.json (the list the Hike page reads, and scripts/clips-check.mjs verifies)."""
+    (clips_dir / "clips.json").write_text(json.dumps(build_index(clips_dir), indent=2) + "\n")
+
+
 def crossfade_loop(src: Path, dst: Path, n_out: int, n_fade: int) -> None:
     dst.mkdir(parents=True, exist_ok=True)
     for k, step in enumerate(loop_plan(n_out, n_fade)):
@@ -255,7 +270,8 @@ def hero_photo(hike_id: str) -> Path | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Make the looping hero clip of one hike's 3D walk.")
-    ap.add_argument("hike_id")
+    ap.add_argument("hike_id", nargs="?", help="hike id from walks/manifest.json (not needed with --index-only)")
+    ap.add_argument("--index-only", action="store_true", help="only rebuild clips.json from the files in --out, then exit")
     ap.add_argument("--out", default=str(ROOT / "app" / "public" / "clips"), help="output folder (default app/public/clips)")
     ap.add_argument("--port", type=int, default=None, help="local port for the walk server (default: any free port, never 4173)")
     ap.add_argument("--seconds", type=float, default=8.0, help="clip length, 6 to 10 (default 8)")
@@ -268,6 +284,13 @@ def main() -> None:
     ap.add_argument("--keep-frames", action="store_true", help="keep the PNG frames (path printed) for inspection")
     a = ap.parse_args()
 
+    if a.index_only:
+        out = Path(a.out).resolve()
+        write_index(out)
+        print(f"make_clip: wrote {out / 'clips.json'} ({len(build_index(out))} clips)")
+        return
+    if not a.hike_id:
+        die("give a hike id, or --index-only")
     if not 6 <= a.seconds <= 10:
         die("--seconds must be between 6 and 10")
     for tool in ("node", "ffmpeg"):
@@ -334,6 +357,7 @@ def main() -> None:
             "poster_from": "hero photo" if photo else "first clip frame",
             "minutes": round((time.time() - started) / 60, 1),
         }
+        write_index(out_dir)
         print("make_clip: done " + json.dumps(summary))
         if a.keep_frames:
             print(f"  frames kept in {tmp}")

@@ -79,3 +79,29 @@ def test_pick_stretch_prefers_the_climb_and_respects_from_m():
 def test_heading_smoothing_handles_north_wraparound():
     out = mc.smooth_headings([358, 359, 0, 1, 2], window=2)
     assert all(b > 350 or b < 10 for b in out)
+
+
+def test_build_index_lists_every_clip_with_byte_sizes(tmp_path):
+    (tmp_path / "a.webm").write_bytes(b"x" * 10)
+    (tmp_path / "a.mp4").write_bytes(b"x" * 20)
+    (tmp_path / "a.jpg").write_bytes(b"x" * 5)
+    (tmp_path / "b.webm").write_bytes(b"x" * 1)
+    (tmp_path / "b.mp4").write_bytes(b"x" * 2)
+    (tmp_path / "notes.txt").write_text("ignored")
+    assert mc.build_index(tmp_path) == {"a": {"webm": 10, "mp4": 20}, "b": {"webm": 1, "mp4": 2}}
+
+
+def test_build_index_skips_a_clip_that_is_missing_one_video(tmp_path):
+    (tmp_path / "a.webm").write_bytes(b"x")
+    assert mc.build_index(tmp_path) == {}
+
+
+def test_write_index_is_sorted_and_stable(tmp_path):
+    for h in ("zeta", "alpha"):
+        (tmp_path / f"{h}.webm").write_bytes(b"x")
+        (tmp_path / f"{h}.mp4").write_bytes(b"xx")
+    mc.write_index(tmp_path)
+    first = (tmp_path / "clips.json").read_text()
+    assert list(json.loads(first)) == ["alpha", "zeta"]
+    mc.write_index(tmp_path)
+    assert (tmp_path / "clips.json").read_text() == first
