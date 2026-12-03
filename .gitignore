@@ -33,8 +33,9 @@ dummy-non-existing-folder/
 playwright-report/
 test-results/
 
-# local design screenshots (large; regenerate with the screens spec)
+# local design screenshots (large; regenerate with the screens spec); only the hike-page design is tracked
 docs/design/*/
+!docs/design/hike-page/
 
 # graphify: keep the report, graph and picture; ignore its cache and working files
 graphify-out/cache/

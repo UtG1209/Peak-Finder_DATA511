@@ -289,7 +289,7 @@ app/                 Vite app: src/screens/ (Explore, Hike, About), src/componen
 walks/<id>/          finished trail-walk sites (angels_landing, grand_canyon, north_cascades); served at /walks/<id>/, copied into the build,
                      loaded only when a walk is opened (~35 MB each as built, ~27 MB after lossless optimization; new walks must be <= 30 MB, see docs/DECISIONS.md)
 scripts/             check-budget.mjs, check-claude-md.mjs, check-design-rules.mjs, verify-final-23.mjs, doctor.sh
-docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open plans; finished ones in `Old Plans/`), plan PDF, paper prototype, reference/
+docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open plans; finished ones in `Old Plans/`), plan PDF, paper prototype
 .github/             workflows/ci.yml (lint, tests, build, budgets, CLAUDE.md check), deploy.yml (Pages), pull_request_template.md, CODEOWNERS
 ```
 

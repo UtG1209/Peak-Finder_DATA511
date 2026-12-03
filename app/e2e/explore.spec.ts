@@ -214,11 +214,26 @@ test('with reduced motion the bubbles jump straight to the new size', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#/?q=1&temp=60-80&go=1')
   await firstBubble(page)
-  const start = await radiusSum(page)
-  const seen = await recordSizesAfterQuarterChange(page)
+  // Record the radii the app hands to the map. Reading them back from the rendered tiles lags behind and shows half-built values.
+  const start = await page.evaluate(async () => {
+    type Data = { features: { properties: { r: number } }[] }
+    const sum = (d: Data) => d.features.reduce((total, f) => total + Number(f.properties.r), 0)
+    const w = window as unknown as { __map: { getSource: (s: string) => { setData: (d: Data) => unknown; getData: () => Promise<Data> } }; __pushed: number[] }
+    const src = w.__map.getSource('hikes')
+    const setData = src.setData.bind(src)
+    w.__pushed = []
+    src.setData = (d) => {
+      w.__pushed.push(sum(d))
+      return setData(d)
+    }
+    return sum(await src.getData())
+  })
+  await page.locator('.qrow').getByRole('button', { name: /Q3/ }).click()
+  const pushed = () => page.evaluate(() => (window as unknown as { __pushed: number[] }).__pushed)
+  await expect.poll(async () => Math.abs((await pushed()).at(-1)! - start) > 0.01).toBe(true) // the new size has been handed over
+  const seen = await pushed()
   const end = seen[seen.length - 1]
-  expect(end).not.toBeCloseTo(start, 1) // it did change
-  // the only sizes ever seen are the old one (before the worker caught up) and the final one: nothing in between
+  // the only sizes ever handed over are the old one and the final one: nothing in between
   const other = new Set(seen.filter((v) => Math.abs(v - start) > 0.01 && Math.abs(v - end) > 0.01).map((v) => v.toFixed(2)))
-  expect(other.size, 'in-between sizes seen (there should be none)').toBe(0)
+  expect(other.size, 'in-between sizes handed to the map (there should be none)').toBe(0)
 })
