@@ -397,6 +397,31 @@ function tick() {
 })();
 </script>
 
+<!-- walk text fix -->
+<style id="walkTextFix">
+#backToHike{gap:.35em;box-sizing:border-box;white-space:nowrap}
+#backToHike span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#profile .lab{gap:12px}
+#profile .lab span{white-space:nowrap}
+#scoutLab[data-hidden]{visibility:hidden}
+@media(max-width:640px){#backToHike{max-width:calc(100vw - 232px)}}
+</style>
+<script id="walkTextFixJs">
+(function(){
+  var s=document.getElementById('scoutLab'); if(!s||!s.parentElement) return;
+  var lab=s.parentElement, a=lab.children[0], b=lab.children[2]; if(!a||!b) return;
+  function hit(x,y){return x.left<y.right+8&&x.right+8>y.left}
+  function fix(){
+    s.removeAttribute('data-hidden');
+    var r=s.getBoundingClientRect(), ra=a.getBoundingClientRect(), rb=b.getBoundingClientRect();
+    var endName=(b.firstChild&&b.firstChild.textContent||'').replace(/\s*\u00b7\s*$/,'').trim();
+    if(hit(r,ra)||hit(r,rb)||(endName&&s.textContent.trim()===endName)) s.setAttribute('data-hidden','');
+  }
+  fix(); addEventListener('resize',fix); addEventListener('load',fix);
+  new MutationObserver(fix).observe(lab,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style']});
+})();
+</script>
+<!-- /walk text fix -->
 </body></html>
 <!-- lane2 walk navigation -->
 <script>
