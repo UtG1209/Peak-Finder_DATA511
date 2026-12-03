@@ -199,9 +199,6 @@ class OptimizePatch(unittest.TestCase):
             ow.patch_page(self.PAGE + "<img src=\"photos/x.jpg\"><i style=\"x:url('clouds/other.webp')\">")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class WalkTextFix(unittest.TestCase):
     """The Back label space, the strip label overlap and the phone Back/HUD overlap (Plan 3 task 4)."""
@@ -259,3 +256,7 @@ class WalkTextFix(unittest.TestCase):
     def test_the_trail_kit_template_has_the_fix_for_future_walks(self):
         t = (bw.ROOT / "pipeline" / "trail_kit" / "template" / "template.html").read_text(encoding="utf-8")
         self.assertIn('id="walkTextFix"', t)
+
+
+if __name__ == "__main__":
+    unittest.main()

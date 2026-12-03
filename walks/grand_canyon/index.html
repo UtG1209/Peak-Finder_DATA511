@@ -2,7 +2,7 @@
 #backToHike{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 64px);left:max(16px,env(safe-area-inset-left,0px));min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);font:600 14px var(--body);text-decoration:none;backdrop-filter:blur(6px)}
 #backToHike:hover{border-color:var(--sand)}#backToHike:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 #timeMarkers line{stroke:rgba(242,239,233,.86);stroke-width:1;vector-effect:non-scaling-stroke}#timeMarkers circle{fill:var(--sand);stroke:var(--text);stroke-width:1;vector-effect:non-scaling-stroke}#timeMarkers text{fill:var(--text);stroke:rgba(16,20,24,.8);stroke-width:2px;paint-order:stroke;font:700 10px var(--body);text-anchor:middle}
-#backTransition{position:fixed;z-index:20;inset:0;display:none;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#3a82d4 0%,#78b0ea 52%,#cfe5fa 100%)}#backTransition.active{display:block}#backTransition>div{position:absolute;inset:-10%;opacity:0;background-repeat:repeat-x;background-position:center;will-change:transform,opacity}#backFar{background-image:url(clouds/wisps.webp);background-size:auto 110%}#backMid{background-image:url(clouds/cumulus.webp);background-size:auto 125%}#backNear{background-image:url(clouds/mass.webp);background-size:auto 150%}#backVeil{inset:0!important;background:#edf4fb}#backTitle{inset:0!important;display:flex;justify-content:center;align-items:center;color:#15222d;font:800 clamp(24px,4vw,48px) var(--display);text-align:center}
+#backTransition{position:fixed;z-index:20;inset:0;display:none;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#3a82d4 0%,#78b0ea 52%,#cfe5fa 100%)}#backTransition.active{display:block}#backTransition>div{position:absolute;inset:-10%;opacity:0;background-repeat:repeat-x;background-position:center;will-change:transform,opacity}#backFar{background-image:url(../_shared/clouds/wisps.webp);background-size:auto 110%}#backMid{background-image:url(../_shared/clouds/cumulus.webp);background-size:auto 125%}#backNear{background-image:url(../_shared/clouds/mass.webp);background-size:auto 150%}#backVeil{inset:0!important;background:#edf4fb}#backTitle{inset:0!important;display:flex;justify-content:center;align-items:center;color:#15222d;font:800 clamp(24px,4vw,48px) var(--display);text-align:center}
 #backTransition.active #backFar{opacity:.68;transform:scale(1.5);transition:transform 1.7s ease,opacity 1.7s ease}#backTransition.active #backMid{opacity:.86;transform:scale(2);transition:transform 1.5s ease .12s,opacity 1.5s ease .12s}#backTransition.active #backNear{opacity:1;transform:scale(3.2);transition:transform 1.3s ease .24s,opacity 1.3s ease .24s}#backTransition.active #backVeil{opacity:.9;transition:opacity .5s ease .8s}#backTransition.active #backTitle{opacity:1;transition:opacity .4s ease .8s}
 @media(max-width:640px){#backToHike{top:calc(env(safe-area-inset-top,0px) + 12px)}}@media(prefers-reduced-motion:reduce){#backTransition *,#backTransition.active *{transition-duration:.01ms!important}}
 </style></head><body>
@@ -95,9 +95,9 @@ body { margin: 0; }
 .ciL{inset:-10%;opacity:1;will-change:transform,opacity}
 .ciL>div{position:absolute;inset:0;background-repeat:repeat}
 #ciFar{transform:scale(1.5)}#ciMid{transform:scale(2)}#ciNear{transform:scale(3.2)}
-#ciFar>div{background-image:url(clouds/wisps.webp);background-size:1800px 900px;animation:ciDriftFar 140s linear infinite}
-#ciMid>div{background-image:url(clouds/cumulus.webp);background-size:1500px 750px;animation:ciDriftMid 90s linear infinite}
-#ciNear>div{background-image:url(clouds/mass.webp);background-size:2200px 1100px;animation:ciDriftNear 55s linear infinite}
+#ciFar>div{background-image:url(../_shared/clouds/wisps.webp);background-size:1800px 900px;animation:ciDriftFar 140s linear infinite}
+#ciMid>div{background-image:url(../_shared/clouds/cumulus.webp);background-size:1500px 750px;animation:ciDriftMid 90s linear infinite}
+#ciNear>div{background-image:url(../_shared/clouds/mass.webp);background-size:2200px 1100px;animation:ciDriftNear 55s linear infinite}
 @keyframes ciDriftFar{from{background-position:0 0}to{background-position:-1800px 0}}
 @keyframes ciDriftMid{from{background-position:0 0}to{background-position:-1500px 0}}
 @keyframes ciDriftNear{from{background-position:0 0}to{background-position:-2200px 0}}
@@ -384,7 +384,7 @@ function tick() {
   }
   var imgsOk = 0, terrainOk = false;
   ['wisps', 'cumulus', 'mass'].forEach(function (n) {
-    var im = new Image(); im.onload = im.onerror = function () { imgsOk++; check(); }; im.src = 'clouds/' + n + '.webp';
+    var im = new Image(); im.onload = im.onerror = function () { imgsOk++; check(); }; im.src = '../_shared/clouds/' + n + '.webp';
   });
   var st = document.getElementById('status');
   function statusHidden() { return !st || st.hidden || getComputedStyle(st).display === 'none'; }

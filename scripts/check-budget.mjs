@@ -7,11 +7,13 @@
 //   - dist/index.html and entry chunks must not reference walks/
 //   - the hero loop clips (app/public/clips): every walk has one, none without a walk, each video <= 1.5 MB,
 //     clips.json matches the files (rules in scripts/clips-check.mjs)
+//   - dist/walks (when the build copied it) holds no BUILD_REPORT.md or .optimized.json (scripts/dist-walks-check.mjs)
 // Usage: node scripts/check-budget.mjs   (from the repo root)
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { checkClips } from './clips-check.mjs'
+import { checkDistWalks } from './dist-walks-check.mjs'
 
 const dist = join(process.cwd(), 'app', 'dist')
 const assets = join(dist, 'assets')
@@ -69,6 +71,7 @@ for (const f of [join(dist, 'index.html'), ...[entry, explore].filter(Boolean).m
 const clipErrors = checkClips({ clipsDir: join(process.cwd(), 'app', 'public', 'clips'), manifestPath: join(process.cwd(), 'walks', 'manifest.json') })
 console.log(`hero clips: ${clipErrors.length ? clipErrors.length + ' problem(s)' : 'all present, within 1.5 MB, clips.json matches'}`)
 clipErrors.forEach((e) => fail('clips: ' + e))
+checkDistWalks(join(dist, 'walks')).forEach((e) => fail('dist/walks: ' + e))
 const dataDir = join(dist, 'data')
 let data = 0
 for (const f of readdirSync(dataDir)) { const p = join(dataDir, f); if (statSync(p).isFile() && f !== 'us-states.topo.json') data += statSync(p).size }
