@@ -24,7 +24,7 @@
   },
   "fuel_economy": {
     "mpg": 25.6,
-    "label": "EPA Automotive Trends Report 2025 (EPA-420-R-26-001, February 2026)",
+    "label": "EPA Automotive Trends Report 2025, Executive Summary (EPA-420-S-26-001, February 2026)",
     "detail": "Real-world fuel economy of model year 2024 new vehicles without battery-electric and plug-in hybrid vehicles (27.2 mpg with them)",
     "url": "https://www.epa.gov/system/files/documents/2026-02/420s26001.pdf",
     "checked": "2026-12-02"
