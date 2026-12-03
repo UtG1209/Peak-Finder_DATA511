@@ -19,7 +19,7 @@ The user's rule (2026-11-30): no mock values. Today the assumptions are rental c
 
 ## Task 2: the remaining data decisions (4 h)
 - [ ] Apply the team's answers to section G of `whats-left.md`: the one zero-fare row, Cadillac North Ridge from Seattle (C1), drive distance for Navajo Loop and Clingmans Dome (C3), Moro Rock and General Sherman station (C4), glacier closed months and weak figures as accepted limits (C5, C6), sources for the four hikes without a `data/processed/lane2/profiles` file (C7).
-- [x] Each accepted limit is listed in `docs/work/follow-ups.md` and marked in `whats-left.md` section C, which Plan 2's About reads; `meta.json` stays as it is (no data shape change, team decision 2026-12-02). Each fixed one gets a pipeline test.
+- [ ] Each accepted limit becomes one line in `app/public/data` meta (through the pipeline) that About prints; each fixed one gets a pipeline test.
 - [ ] Verify: `verify-final-23.mjs` all plan 1 and plan 2 checks PASS; `docs/work/follow-ups.md` loses every item that is done and keeps only what is accepted or open.
 
 ## Task 3: flip `meta.fake` and fix the wording (3 h)
