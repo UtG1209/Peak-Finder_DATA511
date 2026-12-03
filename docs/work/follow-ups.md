@@ -39,6 +39,7 @@ The team accepted these as they are (2026-12-02). Nothing is stored in `meta.jso
 
 ## Code and tests
 
+- **Decision (team): 5 walks fail the walk check, so CI `walks` is red on the Plan 4 PR (#28).** `build_walk.py --verify-all` checks that each walk starts within 300 m of the hike's trailhead and ends within 300 m of its end point. While `meta.fake` was true the limit was 3 km and only a warning; Plan 4 task 4 kept only the strict rule, and the data is now real. Off: Mount Washburn start 1,204 m, Fairy Falls start 1,074 m, Grinnell start 874 m, Highline end 1,651 m (Granite Park Chalet), Delicate Arch end 448 m. Options: (a) keep 300 m but warn instead of fail, as before (about 2 lines in `build_walk.py` and a test); (b) a looser fixed limit, e.g. 2 km; (c) fix the trailheads, end points or routes of the 5 walks (with overflow O4).
 - Labels "Start" and "Back" overlap under the daylight bar of the trail chart on short hikes (cosmetic).
 - CI `pipeline` job: weather tests use committed fixtures (`pipeline/checks/fixtures/ghcn/`, Springdale only) so NOAA outages no longer fail CI. EPA and NPS tests still download their raw files on a cold cache.
 - `pipeline/build.py` now takes closed months from `pipeline/catalogue/closed_months.csv` and copies `advice.json`. `pipeline/cost.py` builds every cost row from keyless sources (GSA and EIA spreadsheets, `pipeline/cost_inputs.json`); no key is needed. `pipeline/meta.py` merges `data/processed/lane2/cost_sources.json`.
