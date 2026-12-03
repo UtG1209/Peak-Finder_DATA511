@@ -8,7 +8,7 @@ Peak Finder is a static web app about 23 US national-park hikes. 21 of them have
 
 The clip is a recording of the walk, **not the walk itself**. A CI rule says nothing from `walks/` may load on the first screen, so the clip is its own small file under `app/public/clips/`, and the page loads it lazily after first paint.
 
-Hikes without a walk get no clip, on purpose: `anhinga-trail` and `zion-narrows`. Never fake one.
+Hikes without a walk get no clip. Every one of the 23 hikes has a walk now, so each can have a clip. Never fake one.
 
 ### The spec
 

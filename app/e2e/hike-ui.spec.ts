@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { withoutWalk } from './helpers'
 
 const URL = './#/hike/angels-landing?from=SEA&q=3&go=1'
 
@@ -124,6 +125,7 @@ test('hero: the frame is a link to the walk for the chosen season, with the view
 
 test('hero: a hike without a walk is a still photo with no link, badge, tag or 3D button', async ({ page }) => {
   await withClip(page)
+  await withoutWalk(page, 'anhinga-trail')
   await page.goto('./#/hike/anhinga-trail?from=SEA&q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.locator('.hero img')).toBeVisible()
