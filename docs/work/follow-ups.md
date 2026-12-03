@@ -10,6 +10,13 @@ Everything marked **Decision** needs the team's answer before work starts.
    - In `npm run dev` the map chunk is 1 MB unminified, so the map can take 10 s or more to appear; the production build is much faster.
    - Options: keep as is; move the guide card to a side so more pins show through the blur; or show the pins unblurred and keep only the card.
 
+## Hand-off from Plan 4 to Plans 1 and 2 (changes in their files, not made by Plan 4)
+
+- **Plan 1, cost line:** in `models/cost.ts` the rental car line still says "assumed" and uses source `assumed`. Change the label to drop ", assumed" and the source to `car` (`meta.cost_sources.car` exists), then update `models/cost.test.ts` and `lib/costWhatIf.test.ts`.
+- **Plan 1, cost caption:** `CostSection.tsx` builds its last sentence from `cost_sources.assumed`. Link `car` (rental car) and `mpg` (fuel economy) instead. When both are done, tell Plan 4 to drop the `assumed` key from `pipeline/cost.py`.
+- **Plan 1, cloud replay:** in `useWalkReturn.ts`, call `clearWalkReturn(window.sessionStorage)` in the `pageshow` handler when `e.persisted` is true (the function is in `lib/walkReturn.ts`, tested).
+- **Plan 2, About notice:** `meta.fake` is now false, so the "Work in progress" notice no longer shows. Delete it, `.about-notice` in `about.css` and the `--banner-*` tokens; then tell Plan 4 to drop `fake` from `schema.ts`.
+
 ## Accepted limits, how to show them on About is still open
 
 The team accepted these as they are (2026-12-02). Nothing is stored in `meta.json` and About does not print them yet; how to show them is still to be decided.

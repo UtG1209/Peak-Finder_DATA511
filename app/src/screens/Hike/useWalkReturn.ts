@@ -1,6 +1,6 @@
 // State for the "Walk it in 3D" cloud transition and for coming back from a walk (Plan 5b step 1: moved out of Hike.tsx unchanged).
 import { useEffect, useState } from 'react'
-import { clearWalkReturn, takeWalkReturn } from '../../lib/walkReturn'
+import { takeWalkReturn } from '../../lib/walkReturn'
 
 export function useWalkReturn(id: string | undefined) {
   const [openingWalk, setOpeningWalk] = useState(false)
@@ -21,7 +21,7 @@ export function useWalkReturn(id: string | undefined) {
     }
     restore()
     // the page is restored from the back/forward cache with the overlay still up: drop it and play the reverse
-    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { clearWalkReturn(window.sessionStorage); setOpeningWalk(false); setReturnY(document.querySelector('.hikepage')?.scrollTop ?? window.scrollY) } }
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setOpeningWalk(false); setReturnY(document.querySelector('.hikepage')?.scrollTop ?? window.scrollY) } }
     window.addEventListener('pageshow', onShow)
     return () => { cancelAnimationFrame(raf); window.removeEventListener('pageshow', onShow) }
   }, [returnY])

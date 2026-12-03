@@ -296,6 +296,10 @@ def describe_sources(fare_years: set[int], missing_fares: list[str], gas_span: t
                  "detail": f"Park entrance fee per vehicle and day-hike permit fees from each park's NPS page, as of {fees['_checked']}; the notes per park are in pipeline/nps_fees.json. {fees['_scope']}",
                  "url": "https://www.nps.gov/planyourvisit/fees.htm"},
     }
+    # Old key name kept until the Hike page (Plan 1) reads "car" and "mpg"; its content is sourced, not assumed.
+    cost_sources["assumed"] = {"label": "Avis Budget Group and Hertz results (rental car), EPA Automotive Trends Report (fuel economy)",
+                               "detail": f"Rental car per day and fuel economy {mpg['mpg']} mpg, both from published sources as of {filed}",
+                               "url": cost_sources["car"]["url"]}
     sources = [
         {"name": "DOT Consumer Airfare Report, Table 6", "url": "https://www.transportation.gov/policy/aviation-policy/domestic-airline-consumer-airfare-report", "as_of": dot_date},
         {"name": "GSA per diem", "url": "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates/per-diem-files", "as_of": gsa_date},
