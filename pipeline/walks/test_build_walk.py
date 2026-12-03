@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import build_walk as bw
+import patch_walk_text as pwt
 
 HTML = """<html><body>Spring Summer Autumn Winter
 <a id="backToHike" href="/">Back to Test</a><div id="backTransition"></div><svg><g id="timeMarkers"></g></svg>
@@ -30,7 +31,7 @@ def make_walk(root: Path, html=None, photos=("start.jpg", "start_winter.jpg")):
     for p in photos:
         (root / "photos" / p).write_bytes(b"x")
     (root / "clouds" / "mass.webp").write_bytes(b"x")
-    (root / "index.html").write_text(html or HTML % json.dumps(points()), encoding="utf-8")
+    (root / "index.html").write_text(html or pwt.apply_fix(HTML % json.dumps(points())), encoding="utf-8")
 
 
 HIKE = {"id": "t", "name": "Test", "park_name": "Test Park", "route_type": "out-and-back", "length_mi": 0.5, "length_type": "round-trip",
@@ -194,6 +195,75 @@ class OptimizePatch(unittest.TestCase):
     def test_a_stray_cloud_reference_is_an_error(self):
         with self.assertRaises(SystemExit):
             ow.patch_page(self.PAGE + "<img src=\"photos/x.jpg\"><i style=\"x:url('clouds/other.webp')\">")
+
+
+
+class WalkTextFix(unittest.TestCase):
+    """The Back label space, the strip label overlap and the phone Back/HUD overlap (Plan 3 task 4)."""
+
+    def real_pages(self):
+        m = bw.load_manifest()
+        return {wid: (bw.WALKS / wid / "index.html").read_text(encoding="utf-8") for wid in m["walks"]}
+
+    def test_every_real_walk_has_the_fix(self):
+        pages = self.real_pages()
+        self.assertGreaterEqual(len(pages), 21)
+        for wid, html in pages.items():
+            self.assertIn('id="walkTextFix"', html, wid)
+            # the Back button is inline-flex, so its text and name span need a gap or the space collapses
+            self.assertRegex(html, r"#backToHike\s*\{[^}]*\bgap:", wid)
+            # the strip's end label must not wrap, and the key label hides when it would collide
+            self.assertRegex(html, r"#profile \.lab span\s*\{[^}]*white-space:\s*nowrap", wid)
+            self.assertIn("#scoutLab[data-hidden]", html, wid)
+            # on a phone the Back button is limited so it cannot run under the HUD chips
+            self.assertRegex(html, r"@media\s*\(max-width:\s*640px\)\s*\{[^}]*#backToHike\s*\{[^}]*max-width", wid)
+            # max-width must count the padding and border, and the label must stay on one line
+            self.assertRegex(html, r"#backToHike\s*\{[^}]*box-sizing:\s*border-box", wid)
+            self.assertRegex(html, r"#backToHike\s*\{[^}]*white-space:\s*nowrap", wid)
+
+    def test_back_label_has_a_space_in_the_markup(self):
+        for wid, html in self.real_pages().items():
+            self.assertRegex(html, r'id="backToHike"[^>]*>[^<]*Back to <span>', wid)
+
+    def test_verify_flags_a_page_without_the_fix(self):
+        html = HTML % json.dumps(points())
+        self.assertIn("layout fix", bw.missing_walk_navigation(html))
+        self.assertNotIn("layout fix", bw.missing_walk_navigation(pwt.apply_fix(html)))
+
+    def test_patch_is_idempotent_and_changes_only_text(self):
+        html = HTML % json.dumps(points())
+        once = pwt.apply_fix(html)
+        self.assertEqual(pwt.apply_fix(once), once)
+        self.assertEqual(once.count('id="walkTextFix"'), 1)
+        # nothing else in the page changed: removing the injected blocks gives the original back
+        self.assertEqual(pwt.remove_fix(once), html)
+
+    def test_patch_works_on_a_page_with_no_closing_body_tag(self):
+        html = "<html><body><script>var a = 1;</script>\n"
+        once = pwt.apply_fix(html)
+        self.assertTrue(once.startswith(html))
+        self.assertEqual(once.count('id="walkTextFix"'), 1)
+        self.assertEqual(pwt.apply_fix(once), once)
+        self.assertEqual(pwt.remove_fix(once), html)
+
+    def test_patch_replaces_an_older_version_of_itself(self):
+        html = HTML % json.dumps(points())
+        old = pwt.apply_fix(html).replace("gap:.35em", "gap:1px")
+        self.assertEqual(pwt.apply_fix(old), pwt.apply_fix(html))
+
+    def test_the_trail_kit_template_has_the_fix_for_future_walks(self):
+        t = (bw.ROOT / "pipeline" / "trail_kit" / "template" / "template.html").read_text(encoding="utf-8")
+        self.assertIn('id="walkTextFix"', t)
+
+
+class SizeBudget(unittest.TestCase):
+    def test_every_walk_including_the_legacy_three_is_within_the_budget(self):
+        m = bw.load_manifest()
+        budget = m["size_budget_mb"] * 1024 * 1024
+        for wid in m["walks"]:
+            with self.subTest(wid):
+                size = bw.dir_stats(bw.WALKS / wid)["bytes"]
+                self.assertLessEqual(size, budget, f"{wid} is {size / 1048576:.1f} MB; budget {m['size_budget_mb']} MB (optimize_walk.py)")
 
 
 if __name__ == "__main__":

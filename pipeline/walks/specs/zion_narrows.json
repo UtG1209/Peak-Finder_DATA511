@@ -1,0 +1,60 @@
+{
+  "id": "zion_narrows",
+  "hike_id": "zion-narrows",
+  "title": "The Narrows, bottom-up",
+  "map_label": "A 3D walk up the Virgin River from the Temple of Sinawava through the Zion Narrows to Big Spring.",
+  "end_label": "Big Spring",
+  "pad_wide": 0.045,
+  "snow": {
+    "winter": 1500
+  },
+  "end_at_m": 7200,
+  "checkpoints": [
+    {
+      "name": "End of the Riverside Walk",
+      "at": 0.21
+    },
+    {
+      "name": "Orderville Canyon junction",
+      "at": 0.558
+    }
+  ],
+  "stops": [
+    {
+      "file": "Temple of Sinawava, Zion National Park.jpg",
+      "title": "Temple of Sinawava",
+      "alt": "Red sandstone cliffs rising above the Temple of Sinawava in Zion Canyon.",
+      "text": "The walk starts at the Temple of Sinawava, the last stop of the Zion Canyon shuttle. The paved Riverside Walk leads upstream."
+    },
+    {
+      "key": "riverside",
+      "at": 0.12,
+      "file": "Riverside Walk to Zion Narrows, Zion Canyon, Zion National Park, Utah (8096057571).jpg",
+      "title": "Riverside Walk",
+      "alt": "The shaded, paved Riverside Walk path beside the Virgin River.",
+      "text": "The Riverside Walk follows the river for about a mile. Where the pavement ends, the route continues in the river itself."
+    },
+    {
+      "key": "river",
+      "at": 0.465,
+      "file": "The Narrows, Virgin River, Zion NP 5-14 (32793735383).jpg",
+      "title": "In the river",
+      "alt": "The Virgin River running between steep red canyon walls in the Narrows.",
+      "text": "Beyond the Riverside Walk you wade up the Virgin River. The canyon walls close in and the river fills the floor."
+    },
+    {
+      "key": "canyon",
+      "at": 0.75,
+      "file": "Hiking the Narrows in Zion National Park.JPG",
+      "title": "Deeper in the Narrows",
+      "alt": "Two hikers on a gravel bar in the Narrows below an overhanging sandstone wall.",
+      "text": "Hikers walk on gravel bars and through the water. The depth and the current change with the season, so check the flow before you go."
+    },
+    {
+      "file": "Zion Narrows Hike 93.jpg",
+      "title": "Big Spring",
+      "alt": "Cottonwood trees on a sandy bank below tall canyon walls in the Narrows.",
+      "text": "Big Spring is the turnaround for the bottom-up day hike, about 4.7 miles from the Temple of Sinawava. The walk ends here."
+    }
+  ]
+}

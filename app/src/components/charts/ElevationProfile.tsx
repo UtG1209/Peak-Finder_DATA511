@@ -29,8 +29,9 @@ interface Props {
 // Narrow (a phone): no clock row and fewer ticks; the stop card has the time.
 const NARROW_BELOW = 560
 const DEFAULT_W = 760
-const LABEL_GAP = 22 // px: closer checkpoint labels are skipped (the table has them)
 const CLOCK_GAP = 34
+const LABEL_CHAR = 6.8 // px per character of a checkpoint label (11 px type, with room)
+const AXIS_CHAR = 6.4 // px per character of an axis label
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const short = (min: number) => formatClock(min).replace(/ (am|pm)$/, '')
 
@@ -60,15 +61,26 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
   const hasReturn = curve.some((p) => p.dir === 'down')
   const turn = events.reduce((b, e) => (e.dir === 'up' && e.walkedM >= b.walkedM ? e : b), events[0]) // the farthest point going up
 
+  const dist = (m: number) => distFromM(m, units)
+  const fmtD = (m: number) => (dist(m) >= 10 ? dist(m).toFixed(0) : dist(m).toFixed(1).replace(/\.0$/, ''))
+
   const { x, y, xTicks, yTicks, path, fill } = useMemo(() => {
     const elevs = curve.map((p) => elevFromM(p.elevM, units))
     const yScale = scaleLinear().domain(elevationDomain(Math.min(...elevs), Math.max(...elevs), units)).nice(4).range([base, M.top + 8])
     const xScale = scaleLinear().domain([0, totalM]).range([M.left, W - M.right])
     const dispMax = distFromM(totalM, units)
-    const special = [0, totalM, ...(hasReturn ? [turn.walkedM] : [])].map((m) => xScale(m))
+    // a tick number is dropped when it would touch one of the longer axis labels ("0 mi", "<n> turn back", "<total> mi")
+    const half = (txt: string) => txt.length * AXIS_CHAR / 2
+    const startTxt = `0 ${distUnit(units)}`
+    const endTxt = `${fmtD(totalM)} ${distUnit(units)}`
+    const special = [
+      { at: M.left + half(startTxt), h: half(startTxt) },
+      { at: W - M.right - half(endTxt), h: half(endTxt) },
+      ...(hasReturn ? [{ at: xScale(turn.walkedM), h: half(`${fmtD(turn.walkedM)} turn back`) }] : []),
+    ]
     const xt = ticks(0, dispMax, narrow ? 4 : 7)
       .map((d) => ({ d, m: (d / dispMax) * totalM }))
-      .filter((t) => special.every((sx) => Math.abs(xScale(t.m) - sx) > 28))
+      .filter((t) => special.every((s) => Math.abs(xScale(t.m) - s.at) > s.h + half(String(t.d)) + 6))
     const px = (p: TrailPoint): [number, number] => [xScale(p.walkedM), yScale(elevFromM(p.elevM, units))]
     return {
       x: xScale, y: yScale, xTicks: xt, yTicks: uniqueElevationTicks(yScale.ticks(4)),
@@ -84,19 +96,25 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
   }
   const hx = x(pos.walkedM)
   const hy = y(elevFromM(pos.elev, units))
-  const dist = (m: number) => distFromM(m, units)
-  const fmtD = (m: number) => (dist(m) >= 10 ? dist(m).toFixed(0) : dist(m).toFixed(1).replace(/\.0$/, ''))
-
-  // checkpoint labels above the curve, skipping any that would collide (the turnaround always wins); then the clock row:
-  // two staggered lines, a time too close to the one before it on the same line is left to the table
-  const labelled: boolean[] = []
+  // checkpoint labels above the curve: the turnaround is placed first and always wins, then the rest left to right, each only where it
+  // clears every label already placed (its real width, not a fixed gap); then the clock row: two staggered lines, a time too close
+  // to the one before it on the same line is left out (the stop card has it)
+  const labelled: boolean[] = events.map(() => false)
+  const placed: { x: number; h: number }[] = []
+  const place = (i: number) => {
+    const h = (checkpointLabel(events[i].checkpoint.id).length * LABEL_CHAR) / 2
+    const cx = x(events[i].walkedM)
+    // at either edge the label hangs inward (text-anchor start / end), so its middle is not the stop
+    const mid = cx < M.left + 12 ? cx + h : cx > W - M.right - 12 ? cx - h : cx
+    if (placed.every((p) => Math.abs(mid - p.x) >= p.h + h + 4)) { labelled[i] = true; placed.push({ x: mid, h }) }
+  }
+  const turnAt = events.indexOf(turn)
+  place(turnAt)
+  events.forEach((_, i) => { if (i !== turnAt) place(i) })
   const clock: number[] = []
-  let lastX = -Infinity
   const lastOnRow = [-Infinity, -Infinity]
   events.forEach((e, i) => {
     const cx = x(e.walkedM)
-    labelled.push(e === turn || cx - lastX >= LABEL_GAP)
-    if (labelled[i]) lastX = cx
     const row = i % 2
     const ok = !narrow && (cx - lastOnRow[row] >= CLOCK_GAP || i === events.length - 1)
     if (ok) lastOnRow[row] = cx
@@ -106,6 +124,8 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
   const youTag = `You, ${formatClock(nowMin)}`
   const tagW = youTag.length * 6.6 + 16
   const tagLeft = hx - tagW - 12 >= M.left ? hx - tagW - 12 : hx + 12
+  const tagY = clamp(hy - 32, M.top, base - 24)
+  const coveredByTag = (cx: number, cy: number) => !narrow && cx + 14 > tagLeft && cx - 14 < tagLeft + tagW && cy - 22 < tagY + 24 && cy - 6 > tagY
   const ghostX = ghost === null ? null : x(ghost)
   const label = `Elevation profile of ${hikeName}: Distance walked (${distUnit(units)}) against Elevation (${elevUnit(units)})${hasReturn ? ', the climb and then the return on the same trail' : ''}. You are ${fmtD(pos.walkedM)} ${distUnit(units)} along at ${formatClock(nowMin)}. Checkpoint times are in the table below.`
 
@@ -149,7 +169,7 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
             <g key={`${e.checkpoint.id}-${e.dir}-${i}`} className={`cp${i === currentEvent ? ' on' : ''}`}>
               <title>{`${checkpointLabel(e.checkpoint.id)} ${e.checkpoint.name}, ${up ? 'going up' : 'coming back'}, ${formatClock(e.time)}`}</title>
               <circle cx={cx} cy={cy} r={narrow ? 3.5 : 4} className={up ? 'cp-up' : 'cp-down'} />
-              {labelled[i] && <text className={`cp-label${e === turn ? ' turn' : ''}`} x={cx} y={cy - 10} textAnchor={anchor}>{checkpointLabel(e.checkpoint.id)}</text>}
+              {labelled[i] && !coveredByTag(cx, cy) && <text className={`cp-label${e === turn ? ' turn' : ''}`} x={cx} y={cy - 10} textAnchor={anchor}>{checkpointLabel(e.checkpoint.id)}</text>}
             </g>
           )
         })}
@@ -188,8 +208,8 @@ export function ElevationProfile({ curve, events, pos, nowMin, units, onScrub, t
           ? <text className="you" x={clamp(hx, M.left + 40, W - M.right - 40)} y={H - 6} textAnchor="middle">{youTag}</text>
           : (
             <g className="you-tag">
-              <rect x={tagLeft} y={clamp(hy - 32, M.top, base - 24)} width={tagW} height={24} rx={6} />
-              <text x={tagLeft + tagW / 2} y={clamp(hy - 32, M.top, base - 24) + 16} textAnchor="middle">{youTag}</text>
+              <rect x={tagLeft} y={tagY} width={tagW} height={24} rx={6} />
+              <text x={tagLeft + tagW / 2} y={tagY + 16} textAnchor="middle">{youTag}</text>
             </g>
           )}
       </svg>

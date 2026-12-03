@@ -33,7 +33,7 @@
 .when-hz li { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: var(--radius-2); background: var(--hazard-soft); color: var(--hazard); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
 
 /* the month chart */
-.wc-scroll { overflow-x: auto; scroll-snap-type: x proximity; }
+.wc-scroll { overflow-x: auto; } /* no scroll-snap: it pulled the phone chart 57 px in, hiding the axis labels on open */
 .wc-plot { position: relative; }
 .wc-svg { display: block; overflow: visible; }
 .wc-t { font-size: var(--fs-micro); font-family: var(--font-body); }
@@ -44,6 +44,7 @@
 .wc-hover { fill: var(--hover); }
 .wc-picked { fill: var(--selected); }
 .wc-frame { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.wc-frame-hover { stroke: var(--text-muted); stroke-dasharray: 5 4; }
 .wc-limit { fill: var(--accent-soft); }
 .wc-halo { paint-order: stroke; stroke: var(--accent-soft); stroke-width: 5px; stroke-linejoin: round; } /* the line and gridlines never strike through the label */
 .wc-hatch { stroke: var(--hazard); stroke-width: 1.5; opacity: 0.45; }
@@ -60,7 +61,7 @@
 
 /* real buttons over the 12 columns (same insets as the plot) */
 .wc-cols { position: absolute; top: 0; bottom: 0; left: 9.47%; right: 1.05%; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-.wc-col { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-2); background: transparent; cursor: pointer; scroll-snap-align: start; }
+.wc-col { min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-2); background: transparent; cursor: pointer; }
 .wc-col:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 
 .wc-tip { position: absolute; top: 18%; transform: translateX(var(--space-3)); display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: var(--surface-2); color: var(--text-body); font-size: var(--fs-small); pointer-events: none; box-shadow: var(--shadow-overlay); }

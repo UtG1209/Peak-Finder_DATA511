@@ -156,6 +156,7 @@ def missing_walk_navigation(html: str) -> list[str]:
         "time marker layer": 'id="timeMarkers"',
         "back query handling": "get('back')",
         "times query handling": "get('times')",
+        "layout fix": 'id="walkTextFix"',
     }
     return [name for name, needle in required.items() if needle not in html]
 

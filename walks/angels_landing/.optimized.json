@@ -1,0 +1,29 @@
+{
+  "walk": "angels_landing",
+  "before_bytes": 36399474,
+  "types": {
+    "dem": {
+      "files": 97,
+      "before": 12092240,
+      "after": 8824532,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 80,
+      "before": 14998553,
+      "after": 9943534,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 15,
+      "before": 2564603,
+      "after": 2564603,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 80
+  },
+  "page_replacements": 3,
+  "after_bytes": 28076750
+}

@@ -41,7 +41,9 @@ function walks(): Plugin {
     },
     closeBundle() {
       if (process.env.SKIP_WALKS === '1' || !existsSync(walksDir)) return
-      cpSync(walksDir, join(outDir, 'walks'), { recursive: true })
+      // BUILD_REPORT.md and .optimized.json are working files of pipeline/walks: they stay in git, not on the site
+      // (scripts/dist-walks-check.mjs, run by check-budget.mjs, fails if one ships)
+      cpSync(walksDir, join(outDir, 'walks'), { recursive: true, filter: (src) => !/(^|[\\/])(BUILD_REPORT\.md|\.optimized\.json)$/.test(src) })
     },
   }
 }
@@ -53,6 +55,6 @@ export default defineConfig({
   build: { manifest: true }, // scripts/check-budget.mjs reads it to size the lazy 3D chunk
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

@@ -19,7 +19,7 @@ Plan 4 made these small edits because removing the assumed price and the fake fl
 - **Plan 2, `screens/About/About.tsx`:** the "Work in progress" notice and its `StatusIcon` import are deleted (`meta.fake` left the schema). Still Plan 2's: `.about-notice` in `about.css` and the `--banner-*` tokens.
 - **Plan 2, `App.tsx`, `components/FakeBanner.tsx`, `styles/base.css`:** the banner and `.fake-banner` are deleted (Plan 4 task 3).
 - **Plan 2, `app/e2e/explore.spec.ts`:** only the test "with reduced motion the bubbles jump straight to the new size" changed (Plan 4 task 6).
-- **Plan 3, `pipeline/walks/build_walk.py` and its test:** step D4 and the loose route tolerance are removed (Plan 4 task 4). In `docs/WALKS.md` delete row D4 (line 44), change "strict when data is real, loose while fake" (line 37) to "strict" and "(strict vs fake)" (line 58) to "(strict)".
+- **Plan 3, `pipeline/walks/build_walk.py` and its test:** step D4 and the loose route tolerance are removed (Plan 4 task 4). In `docs/WALKS.md` delete row D4 (line 44), change "strict when data is real, loose while fake" (line 37) to "strict" and "(strict vs fake)" (line 59) to "(strict)".
 
 ## Accepted limits, how to show them on About is still open
 
@@ -46,7 +46,7 @@ The team accepted these as they are (2026-12-02). Nothing is stored in `meta.jso
 ## Walks
 
 - Decision made: walks stay in this repo and on GitHub Pages (15 to 20 hikes fits under the 1 GB Pages limit at 30 MB each; build each walk once and never rebuild it, because git history keeps every version).
-- 21 of the final 23 hikes have a walk (Plan 3, Tier A, B and C, 2026-11-25; each 4 to 12 MB). Anhinga and Zion Narrows get none on purpose.
+- All 23 hikes have a walk (Plan 3, Tier A, B and C, 2026-11-25; each 4 to 12 MB; Anhinga Trail 1.6 MB and The Narrows 8 MB were added 2026-12-02).
 - Tier C walks (General Sherman, Moro Rock, Clingmans Dome, Emerald Lake, Longs Peak) were built from OSM trailheads that match Plan 1's final coordinates to within about 25 m; Plan 1's geo_facts.csv rows are the ones in use. The Clingmans Dome route is 1.02 km against NPS 0.8 km one way (ratio 1.26, a warning, because the OSM path starts at the south end of the lot). The Longs Peak route is 10.4 km against NPS 12.1 km (OSM does not map the Homestretch scramble). The Emerald Lake walk ends at the lakeshore, 125 m from the lake-centre end point.
 - Walk photos: only summer photos are real for the new walks; the other seasons borrow one and the page says so. Cadillac and Alum Cave start photos are near the trailhead, not at it (the captions say so).
 - Walk page: the Back button reads "Back toHalf Dome..." (missing space) on every walk, and the end label of the elevation strip overlaps the distance on short walks. Template fix for the design track.

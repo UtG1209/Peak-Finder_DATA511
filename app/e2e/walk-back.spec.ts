@@ -16,7 +16,7 @@ test("the walk's own Back button returns to the hike page, clouds in reverse, sa
   await page.goto(HIKE)
   await expect(page.locator('.elevchart')).toBeVisible()
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 900 }) // the page scrolls inside .hikepage
-  await page.getByRole('link', { name: /Walk it in 3D/ }).evaluate((a: HTMLElement) => a.click())
+  await page.getByRole('link', { name: /Walk it in 3D/ }).first().evaluate((a: HTMLElement) => a.click())
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
   const back = page.locator('#backToHike')
   await expect(back).toBeVisible()

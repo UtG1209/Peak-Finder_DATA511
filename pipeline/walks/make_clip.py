@@ -18,7 +18,8 @@ What it does:
      or the first clip frame when there is no photo.
   9. Stops the server and deletes the temporary frames (unless --keep-frames).
 
-Outputs: <out>/<hike-id>.webm, <out>/<hike-id>.mp4, <out>/<hike-id>.jpg (default out: app/public/clips).
+Outputs: <out>/<hike-id>.webm, <out>/<hike-id>.mp4, <out>/<hike-id>.jpg (default out: app/public/clips),
+and it refreshes <out>/clips.json. `make_clip.py --index-only` rebuilds clips.json without filming anything.
 It never edits walks/.
 """
 from __future__ import annotations
@@ -200,17 +201,41 @@ def ffmpeg(*args: str) -> None:
         die(f"ffmpeg failed: {' '.join(args[:6])} ...\n{r.stderr[-1500:]}")
 
 
-def crossfade_loop(src: Path, dst: Path, n_out: int, n_fade: int) -> None:
-    """dst frame k = src[k] for k >= n_fade; for k < n_fade, src[n_out+k] fading into src[k].
+def loop_plan(n_out: int, n_fade: int) -> list[tuple]:
+    """How each output frame k is made from the n_out + n_fade rendered frames.
+    ("copy", k) for k >= n_fade; ("blend", n_out + k, k, w) for k < n_fade: rendered frame n_out + k
+    fading into rendered frame k, w = weight of the true start frame k.
     The last output frame (src[n_out-1]) is followed on loop by a frame that is mostly src[n_out]: seamless."""
+    return [("copy", k) if k >= n_fade else ("blend", n_out + k, k, (k + 0.5) / n_fade) for k in range(n_out)]
+
+
+def output_paths(out_dir: Path, hike_id: str) -> dict[str, Path]:
+    return {kind: out_dir / f"{hike_id}.{kind}" for kind in ("webm", "mp4", "jpg")}
+
+
+def build_index(clips_dir: Path) -> dict[str, dict[str, int]]:
+    """{hike_id: {"webm": bytes, "mp4": bytes}} for every hike that has both videos in clips_dir."""
+    index: dict[str, dict[str, int]] = {}
+    for f in sorted(clips_dir.iterdir()):
+        if f.suffix in (".webm", ".mp4"):
+            index.setdefault(f.stem, {})[f.suffix[1:]] = f.stat().st_size
+    return {h: {"webm": v["webm"], "mp4": v["mp4"]} for h, v in index.items() if "webm" in v and "mp4" in v}
+
+
+def write_index(clips_dir: Path) -> None:
+    """Write clips.json (the list the Hike page reads, and scripts/clips-check.mjs verifies)."""
+    (clips_dir / "clips.json").write_text(json.dumps(build_index(clips_dir), indent=2) + "\n")
+
+
+def crossfade_loop(src: Path, dst: Path, n_out: int, n_fade: int) -> None:
     dst.mkdir(parents=True, exist_ok=True)
-    for k in range(n_out):
+    for k, step in enumerate(loop_plan(n_out, n_fade)):
         out = dst / f"{k:04d}.png"
-        if k >= n_fade:
+        if step[0] == "copy":
             shutil.copyfile(src / f"{k:04d}.png", out)
             continue
-        w = (k + 0.5) / n_fade  # weight of the true start frame
-        ffmpeg("-i", str(src / f"{n_out + k:04d}.png"), "-i", str(src / f"{k:04d}.png"),
+        _, a, b, w = step
+        ffmpeg("-i", str(src / f"{a:04d}.png"), "-i", str(src / f"{b:04d}.png"),
                "-filter_complex", f"[0][1]blend=all_expr='A*{1 - w:.4f}+B*{w:.4f}'", "-frames:v", "1", str(out))
 
 
@@ -245,7 +270,8 @@ def hero_photo(hike_id: str) -> Path | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Make the looping hero clip of one hike's 3D walk.")
-    ap.add_argument("hike_id")
+    ap.add_argument("hike_id", nargs="?", help="hike id from walks/manifest.json (not needed with --index-only)")
+    ap.add_argument("--index-only", action="store_true", help="only rebuild clips.json from the files in --out, then exit")
     ap.add_argument("--out", default=str(ROOT / "app" / "public" / "clips"), help="output folder (default app/public/clips)")
     ap.add_argument("--port", type=int, default=None, help="local port for the walk server (default: any free port, never 4173)")
     ap.add_argument("--seconds", type=float, default=8.0, help="clip length, 6 to 10 (default 8)")
@@ -258,6 +284,13 @@ def main() -> None:
     ap.add_argument("--keep-frames", action="store_true", help="keep the PNG frames (path printed) for inspection")
     a = ap.parse_args()
 
+    if a.index_only:
+        out = Path(a.out).resolve()
+        write_index(out)
+        print(f"make_clip: wrote {out / 'clips.json'} ({len(build_index(out))} clips)")
+        return
+    if not a.hike_id:
+        die("give a hike id, or --index-only")
     if not 6 <= a.seconds <= 10:
         die("--seconds must be between 6 and 10")
     for tool in ("node", "ffmpeg"):
@@ -309,9 +342,10 @@ def main() -> None:
         crossfade_loop(frames, looped, n_out, n_fade)
 
         max_bytes = int(a.max_mb * 1_000_000)
-        sizes = {kind: encode(looped, out_dir / f"{a.hike_id}.{kind}", kind, max_bytes) for kind in ("webm", "mp4")}
+        paths = output_paths(out_dir, a.hike_id)
+        sizes = {kind: encode(looped, paths[kind], kind, max_bytes) for kind in ("webm", "mp4")}
 
-        poster = out_dir / f"{a.hike_id}.jpg"
+        poster = paths["jpg"]
         photo = hero_photo(a.hike_id)
         src = photo if photo else looped / "0000.png"
         ffmpeg("-i", str(src), "-vf", "scale='min(900,iw)':-2", "-q:v", "3", "-frames:v", "1", str(poster))
@@ -323,6 +357,7 @@ def main() -> None:
             "poster_from": "hero photo" if photo else "first clip frame",
             "minutes": round((time.time() - started) / 60, 1),
         }
+        write_index(out_dir)
         print("make_clip: done " + json.dumps(summary))
         if a.keep_frames:
             print(f"  frames kept in {tmp}")

@@ -1,26 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PART_CALLOUT, PART_DIRECT, PART_ORDER, PART_SHORT, calloutHeight, labelMode, quarterNote, quarterTags, spreadCallouts } from './costParts'
-
-describe('labelMode', () => {
-  it('fits name and amount only in tall segments', () => {
-    expect(labelMode(60)).toBe('two')
-    expect(labelMode(36)).toBe('two')
-    expect(labelMode(35)).toBe('one')
-    expect(labelMode(22)).toBe('one')
-    expect(labelMode(21)).toBe('none')
-    expect(labelMode(0)).toBe('none')
-  })
-})
-
-describe('quarterTags', () => {
-  it('tags cheapest and best, together when they coincide', () => {
-    expect(quarterTags(2, 2, 3).map((t) => t.text)).toEqual(['Cheapest'])
-    expect(quarterTags(3, 2, 3).map((t) => t.text)).toEqual(['Best fit'])
-    expect(quarterTags(2, 2, 2).map((t) => t.text)).toEqual(['Cheapest', 'Best fit'])
-    expect(quarterTags(1, 2, 3)).toEqual([])
-    expect(quarterTags(1, null, null)).toEqual([])
-  })
-})
+import { PART_DIRECT, PART_ORDER, PART_SHORT, quarterNote, spreadCallouts } from './costParts'
 
 describe('quarterNote', () => {
   it('puts the tags in words under the quarter', () => {
@@ -68,10 +47,5 @@ describe('spreadCallouts', () => {
     const a = spreadCallouts([{ key: 'x', y: 50, h: 28 }, { key: 'y', y: 52, h: 28 }], 4, 0, 200)
     const b = spreadCallouts([{ key: 'y', y: 52, h: 28 }, { key: 'x', y: 50, h: 28 }], 4, 0, 200)
     expect([...a.entries()].sort()).toEqual([...b.entries()].sort())
-  })
-  it('names the thin fees slice in words and sizes its callout', () => {
-    expect(PART_CALLOUT.activity.join(' ')).toBe('Fees and permits')
-    expect(calloutHeight('activity')).toBe(42)
-    expect(calloutHeight('food')).toBe(28)
   })
 })

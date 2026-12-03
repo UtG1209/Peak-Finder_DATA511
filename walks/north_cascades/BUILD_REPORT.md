@@ -41,3 +41,18 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/north_casc
 - [ ] **Hike page**: open `#/hike/cascade-pass-sahale`; "Walk it in 3D" opens this walk on the season of the chosen quarter.
 - [ ] **Size**: within the 15 MB budget (or an exemption is noted in walks/manifest.json).
 - [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit appear on the page.
+
+## Optimization (2026-12-02)
+Run with `python3 pipeline/walks/optimize_walk.py walks/north_cascades --season-lossy` (Plan 3 task 5). No tile step (s2, s3) was re-run; the original files are in git history.
+
+| Files | Count | Before | After | Worst quality score |
+|---|---|---|---|---|
+| dem | 75 | 9.4 MB | 6.6 MB | 1.0000 |
+| season | 64 | 18.5 MB | 6.6 MB | 0.9895 |
+| photos | 30 | 3.9 MB | 3.9 MB | 1.0000 |
+| **Whole walk** | | **37.9 MB** | **23.3 MB** | |
+
+- Elevation tiles and photos: pixel-identical to the originals (score 1.0000).
+- Season overlays: **lossy WebP q95**, kept only where PSNR >= 45 dB and SSIM >= 0.985 against the original (a small, slightly warmer/softer tint; this is what brings the walk under 30 MB).
+- Clouds: the walk uses the shared copy in `walks/_shared/clouds/` (Plan 3 task 6).
+- Imagery tiles (`img/`) were not touched.
