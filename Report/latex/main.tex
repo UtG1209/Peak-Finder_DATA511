@@ -1,0 +1,279 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+% !TeX spellcheck = en-GB
+% Peak Finder report. Preamble and layout follow the reference paper (see ../REPORT_FORMAT.md).
+% Build: ./build.sh
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[a4paper,top=17mm,bottom=18mm,left=15mm,right=15mm,columnsep=6.5mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{XCharter}[Extension=.otf,UprightFont=*-Roman,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=0.9]
+\usepackage[english]{babel}
+\usepackage{microtype,amsmath}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,tabularx,array,enumitem,titlesec}
+\usepackage[font=small,labelfont=bf,labelsep=period,justification=justified,singlelinecheck=false,skip=3pt]{caption}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+
+\definecolor{figborder}{HTML}{666666}
+\definecolor{rowhi}{HTML}{EEF2FB}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3.6pt plus 1pt}
+\linespread{1.02}
+\sloppy
+\hyphenpenalty=50
+\emergencystretch=2em
+
+\titleformat{\section}{\large\bfseries\scshape}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt}{2.5pt}
+\titleformat{\subsubsection}{\normalsize\bfseries\itshape}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{6pt plus 2pt}{2pt}
+
+\renewcommand{\topfraction}{.95}
+\renewcommand{\dbltopfraction}{.95}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\dblfloatpagefraction}{.8}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 2pt}
+
+% bordered figure: \bfig{width}{file} (own line); \bbox is the same without the line break, for rows
+\newcommand{\bbox}[2]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.6pt}\fcolorbox{figborder}{white}{\includegraphics[width=\dimexpr#1-1.2pt\relax]{#2}}}}
+\newcommand{\bfig}[2]{{\centering\bbox{#1}{#2}\par}}
+\graphicspath{{figures/}}
+\newcommand{\widefig}[4]{\begin{figure*}[t]\bfig{#1\textwidth}{#2}\caption{#3}\label{#4}\end{figure*}}
+\newcommand{\colfig}[3]{\begin{figure}[t]\bfig{\columnwidth}{#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\run}[1]{\textbf{#1}\enspace}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+  {\fontsize{17}{20}\selectfont\bfseries Peak Finder: Where to Hike, When to Go, and What It Costs\par}
+  \vspace{3pt}
+  {\itshape\large A visual decision tool for national-park hikes built from free, past data\par}
+  \vspace{7pt}
+  {\normalsize Utkarsh Anshu Gupta, Niru A, Vanshika Nehra, Adnan Kalim\par}
+  {\small DATA 511, University of Washington\par}
+\end{center}
+\vspace{2pt}
+\begin{minipage}{\textwidth}\small
+\textbf{Abstract.} Choosing a national-park hike means joining weather, crowds, wildfire smoke, travel time and money, which live on separate websites and are often summarised wrongly. We built Peak Finder, a static web application that answers three questions in order: where to hike, when, and how much it will cost. It covers 23 hikes in 17 parks using public data from past years. A map ranks hikes by a transparent match score against the reader's own limits; a hike page shows twelve months of conditions, a timed elevation profile, typical trip costs and official data set against common advice; and every hike has a scroll-driven 3D walk. We describe the data, the models, the designs we set aside and why, and what the result still cannot tell a reader.
+
+\smallskip
+\end{minipage}
+\par\vspace{4pt}\hrule\vspace{8pt}
+}]
+
+\section{Introduction}
+People planning a hike rarely lack information. They have too much of it, in pieces: a park page for permits, a weather site for last week, a forum that says September is quiet, a flight search for the fare. We wanted to know whether those pieces could be put on one screen, honestly, and whether the advice that travels with them still holds. Our design question is: \textbf{where should I hike, when should I go, how much will it cost, and is the travel advice I have heard still true?}
+
+The scenario we design for is a first-time visitor who picks a hike and a quarter in a few minutes and can say why it fits, for example ``cooler than my limit, few smoke days, about \$640''. The application therefore gives an answer first and the detail on request, shows the source of every number, and says \emph{typical} wherever a number appears, because it uses past years and makes no forecast.
+
+Section~\ref{sec:data} describes the data and its quality. Section~\ref{sec:explore} states the tasks, walks through the process, shows what we set aside, and presents the final design and how it answers the question. Section~\ref{sec:disc} reflects on the result, its limits and the tools.
+
+\section{Data Profile}\label{sec:data}
+\run{Provenance and size.}All sources are free and public (Table~\ref{tab:sources}). A Python pipeline downloads them ahead of time and writes static JSON files; the browser never calls a live service. The files hold 23 hikes, 276 hike--month rows, 230 travel rows (hike by home city), 920 cost rows (hike by city by quarter), seven advice cards and one elevation profile per hike. Typical values cover 2015--2024 with 2020 left out because of the Covid-19 pandemic. The hikes lie in 17 parks across 11 states; six are rated easy, seven moderate and ten hard, from 0.5 to 16.2 miles with up to 4,859~ft of gain (Figure~\ref{fig:effort}).
+
+\begin{table*}[t]
+\caption{Data sources, what each provides and how it is joined to a hike.}\label{tab:sources}
+\centering\footnotesize\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}lXll@{}}
+\toprule Factor & Source & Joined by & Caveat\\ \midrule
+Crowds & NPS Visitor Use Statistics, monthly recreation visits \cite{nps} & park & park level, not trail\\
+Temperature, rain, snow, heat & NOAA GHCN-Daily station records \cite{ghcn} & nearest station within 50 km & station, not summit\\
+Air quality and smoke & EPA AirData daily Air Quality Index \cite{epa} & trailhead county & county average\\
+Travel time & OpenRouteService routing; DOT airport pairs \cite{dot} & hike and city & ten home cities\\
+Cost & DOT fares \cite{dot}, GSA per diem, EIA gasoline, NPS fees & hike, city, quarter & typical, not quoted\\
+Daylight & computed from latitude, longitude and date & hike and month & --\\
+Trail profile & OpenStreetMap line, AWS terrain elevation tiles & hike & scaled to official length\\
+Photographs & Wikimedia Commons, open licences only & hike & credited on screen\\
+\bottomrule\end{tabularx}
+\end{table*}
+
+\run{Variables and data types.}Hike, park, state and route type are nominal. Difficulty and crowd band are ordinal, as are month and quarter, which are also cyclic. Temperatures, day counts, distances, elevations and prices are quantitative; temperature is stored as the 25th, 50th and 75th percentile of daily highs so that spread can be drawn. Trailhead position is spatial. These types decide the visual channels chosen in Section~\ref{sec:answer}.
+
+\run{Cleaning and joins.}A weather station must report highs and rain on at least 80\% of days; otherwise the next nearest is tried. A wet day has at least 0.1~in of rain. A smoky day has an Air Quality Index above 100 with fine particles (PM2.5) as the defining pollutant, and ozone days are counted separately. A month's crowd level is its median visits divided by the park's busiest month. Summit temperature is estimated at 3.5$^\circ$F cooler per 1,000~ft and labelled as an estimate.
+
+\run{Quality.}Official pages sometimes disagree: NPS pages give Emerald Lake both 605 and 771~ft of gain, and Delicate Arch both 480 and 538~ft, so we store a source address for every hike field. Two candidates were removed because they failed the completeness test: Guadalupe Peak had no adequate weather station and Alkali Flat no county air monitor. Moro Rock and General Sherman Tree use a station about 30~km away and roughly 6,000~ft lower, so their temperatures describe the foothills. One city--hike pair has no airfare and is treated as drive only. At the time of writing, cost rows and profiles are fully sourced for 15 priority hikes and partly placeholder elsewhere, and rental car (\$60 a day) and fuel economy (25~mpg) are stated assumptions.
+
+\run{What the data lacks.}There are no forecasts, no trail-level or hourly crowd counts, no on-trail weather and no live prices. Figure~\ref{fig:cond} shows the three main monthly measures together.
+
+\widefig{0.99}{fig-conditions}{Typical monthly conditions for all 23 hikes. Rows are hikes grouped by park, columns are months, and colour is the value named above each panel. Crowd rows repeat within a park because visits are counted per park. Heat, crowds and smoke peak at different times, so no single month is best everywhere.}{fig:cond}
+\colfig{fig-effort}{Length ($x$) against elevation gain ($y$) for each hike; shape and colour give difficulty. Difficulty follows effort only loosely, which is why it is a filter of its own.}{fig:effort}
+
+\section{Question Exploration}\label{sec:explore}
+\subsection{Question and Hypothesis}
+\run{Question.}Where should I hike, when, and what will it cost, and does common advice agree with official data?
+
+\run{Hypothesis.}No single quarter is best: the answer depends on the hike and on the limits the reader sets, so a tool has to let both vary. We break the question into six tasks, in the order a person meets them: \emph{filter} hikes by personal limits; \emph{rank and locate} the ones that fit; \emph{compare over time} the quarters and months for one hike; \emph{plan the day} by reading arrival times against daylight; \emph{estimate cost} and see what drives it; and \emph{verify} a piece of advice.
+
+\run{What ``fits'' means.}For each limit $f$ that the reader sets, a hike scores 1 inside the limit and falls linearly to 0 at a tolerance $t_f$ beyond it, where $d_f$ is the distance past the limit. The match is the mean over the active set $F$:
+\begin{equation}
+\text{match}=\frac{100}{|F|}\sum_{f\in F}\max\Big(0,\;1-\frac{d_f}{t_f}\Big).
+\end{equation}
+The tolerances are 10$^\circ$F, 2 crowd levels, 5 smoky days, 10 wet days and 2 hours of travel. A factor left on ``Any'' or missing its data is not counted, and the interface says which. A factor at zero turns the marker into a hollow grey dot, so a hike is never silently removed. As an example, Angels Landing has typical highs of 101, 98 and 91$^\circ$F in July to September, a quarter mean of 96.7$^\circ$F. Against a 60--85$^\circ$F band it is 11.7$^\circ$F too hot, beyond the tolerance, so it is greyed in summer.
+
+\subsection{Process}
+\subsubsection{Workflow}
+The work ran in six stages (Figure~\ref{fig:flow}). Agreeing the data shapes early, with placeholder values, let the interface and the pipeline move in parallel; real sources then replaced placeholders one at a time.
+
+\begin{figure*}[p]\bfig{0.97\textwidth}{fig-workflow}
+\caption{The workflow, one row per stage. Each row shows the stage and its question (blue), what was done (white), what was set aside or fixed (red) and the outcome carried forward (orange).}\label{fig:flow}\end{figure*}
+
+\subsubsection{Checking the Advice First}
+Before designing, we asked eight factual questions of two GPT runs, Gemini and Gemini Deep Research and compared the answers with official data (Table~\ref{tab:ai}). Many answers were wrong or declined. This is a small spot check, not a benchmark, but it shaped the project: it told us that the numbers had to come from primary sources and had to be shown with them.
+
+\begin{table*}[t]
+\caption{Eight questions put to AI assistants in October 2026, against official data.}\label{tab:ai}
+\centering\footnotesize\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}XXllll@{}}
+\toprule Question & Official answer & GPT 1 & GPT 2 & Gemini & Deep Research\\ \midrule
+Zion's busiest month, 2023 & June, 564,036 visits & wrong & right & partly & partly\\
+Acadia September--October share & 28.8\% (2010), 30.5\% (2023) & declined & declined & wrong & partly\\
+Glacier July--September 2023 & 722,535; 652,866; 553,565 & declined & partly & wrong & declined\\
+Mariposa August days with AQI $>$ 100 & 71 of 310; 33 from PM2.5 & declined & declined & close & declined\\
+Flathead August days with AQI $>$ 100 & 4, then 38 & declined & declined & wrong & declined\\
+Springdale August days $\ge$ 100$^\circ$F & 13.0 (2015--24) & declined & declined & close & declined\\
+Springdale lodging rate & \$110 in July and October & right & right & right & right\\
+Seattle--Las Vegas fare, Q3 2025 & \$169.78 & declined & declined & wrong & declined\\
+\bottomrule\end{tabularx}
+\end{table*}
+
+Two findings changed the data design. A modelled weather product reported only 1.5 days at or above 100$^\circ$F per August at Springdale, against 13.0 at the NOAA station (Figure~\ref{fig:heat}), so we use station records. The 13.0 includes 2020; excluding it, as the application does, gives 11.2. And in Mariposa County fewer than half of the unhealthy August days were smoke, so smoke and ozone are separated.
+\colfig{fig-heat-source}{Days at or above 100$^\circ$F per August at Springdale from three sources. Bar length is the count; blue marks the source we use. The modelled products miss most of the canyon heat.}{fig:heat}
+
+\subsubsection{First Attempts}
+Our first view of temperature put all 23 hikes on one pair of axes (Figure~\ref{fig:spag}). It is accurate but unreadable: twenty-three hues cannot be told apart, and the reader's question is about one hike or a few. We kept position for temperature but moved the many-hike comparison into the filter and ranked list, and drew only one hike's months at a time on its own page.
+\colfig{fig-spaghetti}{A set-aside first attempt: typical daily high ($y$) by month ($x$), one line per hike. Individual lines cannot be followed.}{fig:spag}
+
+On paper we fixed the two screens: a filter rail beside a map of peaks with a ``spin the wheel'' picker (Figure~\ref{fig:p1}), and a peak page with an elevation sketch, a 3D walk button and a cost comparison by quarter (Figure~\ref{fig:p2}). Two cost designs were tried on sticky notes. We rejected the pie (Figure~\ref{fig:p3}): it shows one quarter at a time and asks the reader to compare angles, whereas stacked bars place four totals on a common scale, the most accurately read channel \cite{cm84}.
+\colfig{1-explore}{Paper sketch of the Explore screen.}{fig:p1}
+\colfig{2-hike-page-cost-bars}{Paper sketch of the hike page with the chosen cost design, one stacked bar per quarter.}{fig:p2}
+\colfig{3-hike-page-cost-pie-rejected}{The set-aside cost design: a pie for a single quarter.}{fig:p3}
+
+\subsubsection{Iterating the Hike Page}
+The hike page went through six versions. Version 2 introduced one linked selection, so that quarter, month and checkpoint drive every chart. Later mock-ups explored how strongly the first screen should sell the hike (Figures~\ref{fig:v3} and \ref{fig:v6}). Version 3 filled the screen with a softened photograph and a very large verdict; it read as a poster and pushed the evidence below the fold, and its blue palette broke with the rest of the application. A variant, 3b, pinned a photograph that wiped between stops. Versions 4 and 5 returned to the warm palette with the photograph dissolving into the page. Version 6 replaced the still photograph with a short recording of the real 3D walk, which makes the hero the doorway to the walk. We also refused any mock-up that redrew a chart or invented a number.
+
+\begin{figure*}[t]\centering
+\bbox{0.49\textwidth}{mock-v3}\hfill\bbox{0.49\textwidth}{mock-v3b}
+\caption{Two set-aside hero designs: version 3 (left), a full-bleed photograph with an oversized verdict, and version 3b (right), a pinned photograph beside the verdict. Numbers in these mock-ups are illustrative.}\label{fig:v3}\end{figure*}
+\begin{figure*}[t]\centering
+\bbox{0.49\textwidth}{mock-v5}\hfill\bbox{0.49\textwidth}{mock-v6}
+\caption{Version 5 (left) uses a still photograph with a label on the summit; version 6 (right), the chosen design, shows the walk itself and says that it can be opened.}\label{fig:v6}\end{figure*}
+
+\subsubsection{Candidate Designs}
+Table~\ref{tab:cand} records the main alternatives.
+\begin{table*}[t]
+\caption{Main design decisions, the alternative considered and the reason for the choice.}\label{tab:cand}
+\centering\footnotesize\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\toprule Decision & Chosen & Set aside & Reason\\ \midrule
+Cost by quarter & stacked bars & pie chart & common scale; four quarters at once\\
+First screen & guided start over a blurred map & open map on arrival & tells a first-time reader what to do\\
+\rowcolor{rowhi}\bfseries Hero of a hike & \bfseries recording of the 3D walk & \bfseries full-bleed photograph & \bfseries shows what is distinctive and keeps the evidence near\\
+Home location & list of ten cities & free text & travel and fare data exist only for these\\
+Temperature source & station records & modelled weather & modelled values miss canyon heat\\
+Air quality & smoke and ozone apart & one ``bad air'' count & the two have different causes and seasons\\
+3D overview map & optional, 2D default & 3D by default & perspective distorts size; needs graphics support\\
+\bottomrule\end{tabularx}
+\end{table*}
+
+\subsubsection{Models for Time and Cost}
+Walking time follows Tobler's hiking function \cite{tobler} with slope $S$ on each 10~m step,
+\begin{equation}
+v = 6\,e^{-3.5\,|S+0.05|}\ \text{km/h}.
+\end{equation}
+Distances are scaled to the official length because mapped lines cut switchbacks (3.3~km against about 4.3~km at Angels Landing). Elevation is smoothed over about 50~m and slope capped at $\pm0.6$, after one noisy step with a 4:1 slope produced a walk of 90 hours. Ten minutes are added at each checkpoint.
+
+With $p$ travellers and $n$ nights, flying costs $2p\cdot\text{fare} + \text{car}\cdot(n+1)$; driving costs $(2\,\text{miles}/\text{mpg})\cdot\text{gas}\cdot\lceil p/4\rceil$; lodging is $1.12\cdot\text{rate}\cdot n\cdot\lceil p/2\rceil$; food is $\text{meals}\cdot(n+0.5)\cdot p$. Entry (capped at the \$80 annual pass) and permits are added, then a 15\% buffer. Similar hikes are the three nearest in standardised length, gain, highest point and monthly highs, with at least one from another park.
+
+\subsubsection{Cross-Testing the Match Score}
+The tolerances are a choice, so we recomputed the result with them halved and enlarged by half, using a 55--80$^\circ$F band and at most three smoky days (Figure~\ref{fig:rob}). The number of hikes still shown moves, most in winter (5, 11 and 12 of 23), but spring is always the most generous quarter. A hike's best quarter, taking the earlier quarter in a tie and ignoring cost, is unchanged for 21 of 23 hikes with halved tolerances and for all 23 with larger ones. The ranking of seasons is therefore much steadier than the exact count of hikes that pass.
+\widefig{0.9}{fig-robustness}{Hikes still shown ($y$) in each quarter under three tolerance settings (colour). Limits: typical high 55--80$^\circ$F and at most three smoky days.}{fig:rob}
+
+\run{Engineering checks.}Known official answers must reproduce exactly, no typical value may use 2020, photograph licences must be open, and walk files may not load on the first screen. Browser tests cover accessibility, keyboard-only use, reduced motion, phone layout and every hike page at each quarter.
+
+\subsection{Final Visualization}
+\subsubsection{Explore}
+The first screen asks for a home city, a quarter and limits, with the map blurred behind (Figure~\ref{fig:guide}). Every limit starts wide open and any step may be skipped, so the guide teaches the controls without hiding any hike by accident.
+
+\run{Map.}After ``Show hikes'', each hike appears as a triangle at its trailhead (Figure~\ref{fig:map}): area shows match, colour shows difficulty and a hollow grey mark means a limit is badly missed. Hikes with a walk carry an outer ring. Trailheads a few pixels apart are nudged for display only. Zoom controls can frame the matching hikes or the whole country.
+
+\run{Filters.}Temperature is a two-handled range in degrees; crowds, smoky days, wet days and travel time are maxima in real units; difficulty and ``has a 3D walk'' are switches. Each slider carries a histogram of the hikes, so the effect of a limit is visible before it is moved. Travel time is disabled, with an explanation, until a home city is chosen.
+
+\run{List and tile.}A ranked list repeats the map as text with match percentages. Hovering either highlights the other, and a click pins a tile with a photograph, three reasons in words and a typical cost. The hike page opens only from the tile's button, so exploring the map never throws the reader onto another page.
+
+\run{Never a dead end.}If no hike passes, the screen names the single change that would bring hikes back. A wheel picks at random among the best matches, weighted by score. All state is kept in the address, so a view can be shared and the Back button works. An optional 3D view draws the same results as cones on an extruded map.
+
+\widefig{0.88}{explore-guide}{Guided start: three steps over a blurred map.}{fig:guide}
+\widefig{0.88}{explore-map}{Explore with limits set. Triangle position is the trailhead, area the match score and colour the difficulty; hollow marks fail a limit. The tile explains one hike.}{fig:map}
+
+\subsubsection{Hike Page}
+The page follows the reader's questions down one scroll, in five numbered sections, and one selection drives all of them. A bar that stays at the top holds the quarter, the month and the checkpoint, so changing the quarter in one chart changes it everywhere. The quarter is also kept in the address; the month and checkpoint reset when another hike is opened.
+
+\run{Hero.}The first screen names the hike and gives one answer sentence (Figure~\ref{fig:hero}). When one quarter fits best the sentence names it and its score; when several tie it names them and says which is cheapest; with no limits set it says so, and never announces ``100\%'' as a finding. Three ruled figures follow: best quarter, how well it fits and the typical trip cost. A band below gives length, gain, summit elevation and typical pace, with permit and gear notes. The photograph fades into the page and links to the walk.
+
+\run{When.}Four quarter cards give a match score and one reason in words, and sit above one chart of twelve months (Figure~\ref{fig:when}). The chart shows the typical high with its middle half against the reader's comfort band, then crowds, smoky days, wet days and daylight on the same month axis. Heat and snow appear as labelled chips. The same numbers can be shown as a table, and the arrow keys step through months.
+
+\run{Advice versus data.}For hikes with a card, the claim is quoted, followed by what the data says and, when the two numbers are comparable, a two-bar chart with its source. Examples include the claim that September at Glacier is quiet: September visits were 44.6\% of July's in 2010 and 76.6\% in 2023.
+
+\run{On the trail.}The profile plots elevation against distance walked, so an out-and-back route shows both the climb and the return (Figure~\ref{fig:trail}). The reader sets a start time, by default one hour after sunrise in the quarter's middle month. Each checkpoint carries the clock time of arrival in both directions. Dragging along the profile moves a hiker marker and reports elapsed time, distance and elevation; Back and Forward step between checkpoints. A daylight band shows whether the walk ends before dark, and warns in words if it does not.
+
+\run{How much.}Four bars, one per quarter, stack lodging, food, transport, activity and a hatched 15\% buffer, with the cheapest quarter labelled (Figure~\ref{fig:cost}). The reader sets home city, party size, nights and whether to drive or fly. Short ``what if'' lines state the change for one more night, a different mode or more travellers. Selecting a segment lists its line items and source, and the page states that the figure is typical and not a price quote.
+
+\run{Similar hikes.}Three further hikes close the page, each with one line saying why it is similar and at least one from a different park, so a reader who rejects this hike has somewhere to go next.
+
+\widefig{0.88}{hike-hero}{Hike page hero: name, one answer sentence, three figures and the photograph that opens the walk.}{fig:hero}
+\widefig{0.74}{hike-when}{Quarter cards above one month chart: typical high with its middle half (line and band), crowds (bars), smoky days, wet days and daylight. The selected quarter is framed.}{fig:when}
+\widefig{0.74}{hike-trail}{Elevation ($y$) against distance walked ($x$), out and back, with the clock time at each checkpoint, a time slider and sunrise-to-sunset band.}{fig:trail}
+\widefig{0.82}{hike-cost}{Typical trip cost by quarter as stacked bars with a hatched 15\% buffer, direct labels and ``what if'' lines.}{fig:cost}
+
+\subsubsection{3D Trail Walk}
+Every hike has a walk in which scrolling moves along the real route over terrain and imagery, with a progress profile, photographs at stops and a season switch (Figure~\ref{fig:walk}). The season follows the chosen quarter, and the page states that seasonal appearance is illustrative.
+\begin{figure*}[t]\centering
+\bbox{0.325\textwidth}{walk-1}\hfill\bbox{0.325\textwidth}{walk-2}\hfill\bbox{0.325\textwidth}{walk-3}
+\caption{The Angels Landing walk near the start, halfway and approaching the summit. The orange line is the distance covered; the strip below is the elevation profile.}\label{fig:walk}\end{figure*}
+
+\subsection{How the Visualization Answers the Question}\label{sec:answer}
+\run{Where.}The location of a hike is spatial, so it takes map position. Match is an ordered quantity and takes marker area. Area is a weak channel for reading values \cite{cm84,munzner}, so it is only a first glance: the ranked list states each match as a number and also serves screen-reader users. Difficulty is ordinal with three classes and takes colour, always repeated in words, in hues that stay distinct under common colour-vision deficiencies.
+
+\run{When.}Monthly highs are quantitative over an ordered axis, so they take vertical position on one shared horizontal axis, with a band for spread. Crowds take bar height from a common baseline. Day counts are small integers and are printed as numbers. Aligning the quarter cards over their months lets the verdict and its evidence be read in one vertical glance, an overview followed by detail on demand \cite{shneiderman}. Heat and snow warnings use an icon and words, never colour alone.
+
+\run{How much.}Totals and their parts take stacked length. The buffer is hatched to mark it as an addition and not a price. Controls for city, party size, nights and mode change the bars directly, so the reader sees what drives the cost.
+
+\run{Is the advice true.}The claim is quoted, the official figures are compared on one baseline and the source is linked.
+
+\run{About the data.}A final page lists sources and dates, works one match score through by hand and states the limits (Figure~\ref{fig:about}).
+\widefig{0.7}{about}{The About page: sources with dates, methods and limits.}{fig:about}
+
+\section{Discussion/Conclusion}\label{sec:disc}
+\subsection{Reflection}
+The most useful early step was checking the advice before drawing anything. It decided where temperatures come from, separated smoke from ozone and set the habit of showing the source beside the number. The largest changes in the interface were subtractions: a pie chart, a poster-like hero and a map that asked a newcomer to guess where to start. Agreeing the data shapes early was also worth its cost, since it let four people work at once, though it left placeholder values visible for longer than we would have liked and required a banner that says so.
+
+\subsection{Limitations}
+Crowds describe a park rather than a trail, air quality a county, and temperature a station that can be far below the summit. Costs are typical values from past data and include assumptions that we label. Walking times come from a general model that we have not validated against official estimates trail by trail. Routing cannot reach the last stretch of road for a few trailheads, so their drive distances are short. A hike with a missing factor can score higher than one with complete data. This draft reports no user study, so claims about ease of use are design intentions rather than findings. Next we would source every price, validate times, and test the three-minute scenario with first-time visitors.
+
+\subsection{Tools: Description and Critique}
+The interface is written in TypeScript with React and Vite; maps and terrain use MapLibre GL JS, charts are D3 scales and shapes drawn as SVG, and the optional 3D overview uses three.js. The pipeline is Python with pandas, tests use Vitest and Playwright, and GitHub Actions publishes to GitHub Pages. D3 with React gave full control of marks, but axes, labels and collisions were our own work and needed a sweep across all hikes. Static files made the site fast and cheap, at the price of data that ages until the pipeline is rerun. Terrain walks are visually persuasive but heavy, so they load only on request.
+
+\run{AI use.}We used Claude Code to help write application code and to draft this report from the project's data and notes; the team is responsible for checking and editing both. AI assistants were also the subject of the check in Table~\ref{tab:ai}.
+
+\begin{thebibliography}{9}
+\bibitem{nps} National Park Service. \textit{Visitor Use Statistics}. irma.nps.gov/STATS.
+\bibitem{ghcn} NOAA National Centers for Environmental Information. \textit{Global Historical Climatology Network Daily}. ncei.noaa.gov.
+\bibitem{epa} US Environmental Protection Agency. \textit{AirData: daily AQI by county}. aqs.epa.gov.
+\bibitem{dot} US Department of Transportation. \textit{Consumer Airfare Report}, Table 6. data.transportation.gov.
+\bibitem{cm84} W.\,S. Cleveland and R. McGill. Graphical perception: theory, experimentation, and application to the development of graphical methods. \textit{Journal of the American Statistical Association}, 79(387):531--554, 1984.
+\bibitem{munzner} T. Munzner. \textit{Visualization Analysis and Design}. CRC Press, 2014.
+\bibitem{shneiderman} B. Shneiderman. The eyes have it: a task by data type taxonomy for information visualizations. In \textit{Proc.\ IEEE Symposium on Visual Languages}, 336--343, 1996.
+\bibitem{tobler} W. Tobler. \textit{Three presentations on geographical analysis and modeling}. NCGIA Technical Report 93-1, 1993.
+\end{thebibliography}
+\end{document}

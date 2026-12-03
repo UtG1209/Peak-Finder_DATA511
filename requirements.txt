@@ -1,0 +1,13 @@
+# Python packages for making the report's figures (screenshots, charts, the graph SVG -> PNG).
+# Install: pip install -r requirements.txt   (the repo's .venv works)
+# Not pip packages, install separately:
+#   TeX Live with XeLaTeX and latexmk (macOS: MacTeX or `brew install --cask mactex-no-gui`);
+#     LaTeX packages used: fontspec xcharter microtype geometry titlesec caption xcolor soul setspace
+#     booktabs tabularx array float placeins enumitem babel hyperref (all in the full TeX Live)
+#   poppler for pdftotext word counts (`brew install poppler`)
+#   Playwright browsers for app screenshots: `npx playwright install chromium` (app/ already has @playwright/test)
+matplotlib>=3.9   # charts and flowcharts
+pillow>=11.0      # crop and resize screenshots
+cairosvg>=2.7     # convert docs/img/repo-graph.svg to PNG or PDF
+pandas>=2.2       # read app/public/data/*.json for numbers quoted in the report
+markitdown[all]>=0.0.2  # the markitdown skill (.claude/skills/markitdown): documents to Markdown
