@@ -7,6 +7,11 @@ export const saveWalkReturn = (store: Store, hikeId: string, scrollY: number, no
   try { store.setItem(KEY, JSON.stringify({ hikeId, scrollY, at: now })) } catch { /* private mode: no restore, nothing else breaks */ }
 }
 
+/** Drops the saved entry without reading it: a page restored from the back/forward cache never mounts again, so nothing else would take it. */
+export const clearWalkReturn = (store: Store) => {
+  try { store.removeItem(KEY) } catch { /* private mode: nothing was saved */ }
+}
+
 /** The scroll position saved for this hike, once: null if none, for another hike, or older than two hours. */
 export const takeWalkReturn = (store: Store, hikeId: string, now = Date.now()): number | null => {
   try {

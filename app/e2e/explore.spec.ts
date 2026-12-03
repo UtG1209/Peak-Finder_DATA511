@@ -214,8 +214,30 @@ test('with reduced motion the bubbles jump straight to the new size', async ({ p
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#/?q=1&temp=60-80&go=1')
   await firstBubble(page)
-  const start = await radiusSum(page)
-  const seen = await recordSizesAfterQuarterChange(page)
+  // Reads the radii the app last set on the source (not the map's tiles, which can briefly hold duplicates while it re-tiles).
+  const setRadii = () => page.evaluate(() => {
+    const m = (window as unknown as { __map: { getSource: (s: string) => { serialize: () => { data: { features: { properties: { r: number } }[] } } } } }).__map
+    return m.getSource('hikes').serialize().data.features.reduce((s, f) => s + Number(f.properties.r), 0)
+  })
+  const start = await setRadii()
+  await page.locator('.qrow').getByRole('button', { name: /Q3/ }).click()
+  // Record every size until the markers have changed and then held still for 300 ms: waits on the state, not a fixed time.
+  const seen = await page.evaluate(
+    (before) => new Promise<number[]>((resolve) => {
+      const m = (window as unknown as { __map: { getSource: (s: string) => { serialize: () => { data: { features: { properties: { r: number } }[] } } } } }).__map
+      const sizes: number[] = []
+      let stableSince = 0
+      const id = setInterval(() => {
+        const now = m.getSource('hikes').serialize().data.features.reduce((s, f) => s + Number(f.properties.r), 0)
+        const last = sizes[sizes.length - 1]
+        sizes.push(now)
+        const changed = Math.abs(now - before) > 0.01
+        if (!changed || last === undefined || Math.abs(now - last) > 0.01) stableSince = performance.now()
+        if (changed && performance.now() - stableSince > 300) { clearInterval(id); resolve(sizes) }
+      }, 10)
+    }),
+    start,
+  )
   const end = seen[seen.length - 1]
   expect(end).not.toBeCloseTo(start, 1) // it did change
   // the only sizes ever seen are the old one (before the worker caught up) and the final one: nothing in between
