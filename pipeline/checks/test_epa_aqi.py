@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -50,7 +51,10 @@ def test_typical_smoky_days_are_a_yearly_average_without_2020(table):
 
 
 def test_hike_county_comes_from_the_trailhead_not_the_park_name():
-    zion = epa_aqi.county_for(37.25897, -112.95097)
+    try:  # the one check that needs a live server; geo.fcc.gov often times out from CI runners
+        zion = epa_aqi.county_for(37.25897, -112.95097)
+    except (requests.ConnectionError, requests.Timeout) as error:
+        pytest.skip(f"FCC area API unreachable: {type(error).__name__}")
     assert zion == {"fips": "49053", "name": "Washington County, UT"}
 
 

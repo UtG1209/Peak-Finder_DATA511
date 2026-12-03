@@ -1,0 +1,252 @@
+{
+  "id": "zion_narrows",
+  "title": "The Narrows, bottom-up Walk",
+  "hike_name": "The Narrows, bottom-up",
+  "brand": "Peak Finder · Trail walk",
+  "map_label": "A 3D walk up the Virgin River from the Temple of Sinawava through the Zion Narrows to Big Spring.",
+  "park": "Zion National Park, UT",
+  "start": {
+    "name": "Temple of Sinawava",
+    "lat": 37.285275,
+    "lon": -112.947501
+  },
+  "end": {
+    "name": "Big Spring",
+    "lat": 37.331053,
+    "lon": -112.957098
+  },
+  "gap_bridge_m": 80,
+  "osm_bbox": [
+    -112.9751,
+    37.27327,
+    -112.9295,
+    37.34305
+  ],
+  "bounds": {
+    "wide": [
+      -113.0021,
+      37.24927,
+      -112.9025,
+      37.36705
+    ],
+    "mid": [
+      -112.9931,
+      37.25627,
+      -112.9115,
+      37.36005
+    ],
+    "core": [
+      -112.9831,
+      37.26527,
+      -112.9215,
+      37.35105
+    ],
+    "corridor_m": 850
+  },
+  "camera": {
+    "pitch": 50,
+    "zoom": 15.2,
+    "scroll_vh": 3400.0
+  },
+  "profile_labels": {
+    "start": "Trailhead",
+    "end": "Big Spring",
+    "key_stop": {
+      "label": "Big Spring",
+      "at_m": 7200
+    }
+  },
+  "profile_checkpoints": [
+    {
+      "name": "End of the Riverside Walk",
+      "at": 0.21
+    },
+    {
+      "name": "Orderville Canyon junction",
+      "at": 0.558
+    }
+  ],
+  "stops": [
+    {
+      "at": 0.01,
+      "photo": "trailhead",
+      "commons_file": "Temple of Sinawava, Zion National Park.jpg",
+      "alt": "Red sandstone cliffs rising above the Temple of Sinawava in Zion Canyon.",
+      "eyebrow": "Start · Temple of Sinawava",
+      "title": "Temple of Sinawava",
+      "text": "The walk starts at the Temple of Sinawava, the last stop of the Zion Canyon shuttle. The paved Riverside Walk leads upstream.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "trailhead"
+      }
+    },
+    {
+      "at": 0.12,
+      "photo": "riverside",
+      "commons_file": "Riverside Walk to Zion Narrows, Zion Canyon, Zion National Park, Utah (8096057571).jpg",
+      "alt": "The shaded, paved Riverside Walk path beside the Virgin River.",
+      "eyebrow": "Riverside Walk",
+      "title": "Riverside Walk",
+      "text": "The Riverside Walk follows the river for about a mile. Where the pavement ends, the route continues in the river itself.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "riverside"
+      }
+    },
+    {
+      "at": 0.465,
+      "photo": "river",
+      "commons_file": "The Narrows, Virgin River, Zion NP 5-14 (32793735383).jpg",
+      "alt": "The Virgin River running between steep red canyon walls in the Narrows.",
+      "eyebrow": "In the river",
+      "title": "In the river",
+      "text": "Beyond the Riverside Walk you wade up the Virgin River. The canyon walls close in and the river fills the floor.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "river"
+      }
+    },
+    {
+      "at": 0.75,
+      "photo": "canyon",
+      "commons_file": "Hiking the Narrows in Zion National Park.JPG",
+      "alt": "Two hikers on a gravel bar in the Narrows below an overhanging sandstone wall.",
+      "eyebrow": "Deeper in the Narrows",
+      "title": "Deeper in the Narrows",
+      "text": "Hikers walk on gravel bars and through the water. The depth and the current change with the season, so check the flow before you go.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "canyon"
+      }
+    },
+    {
+      "at": 0.99,
+      "photo": "destination",
+      "commons_file": "Zion Narrows Hike 93.jpg",
+      "alt": "Cottonwood trees on a sandy bank below tall canyon walls in the Narrows.",
+      "eyebrow": "End · Big Spring",
+      "title": "Big Spring",
+      "text": "Big Spring is the turnaround for the bottom-up day hike, about 4.7 miles from the Temple of Sinawava. The walk ends here.",
+      "elev_at_m": "end",
+      "season_photos": {
+        "summer": "destination"
+      }
+    }
+  ],
+  "look": {
+    "contrast": 0.0
+  },
+  "seasons": {
+    "default": "by_month",
+    "labels": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "fallback": {
+      "winter": [
+        "spring",
+        "autumn",
+        "summer"
+      ],
+      "spring": [
+        "winter",
+        "summer",
+        "autumn"
+      ],
+      "summer": [
+        "autumn",
+        "spring",
+        "winter"
+      ],
+      "autumn": [
+        "summer",
+        "spring",
+        "winter"
+      ]
+    },
+    "note": "Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real.",
+    "map": {
+      "winter": {
+        "snowline_m": 1500,
+        "soft_m": 250,
+        "noise_m": 150,
+        "north_m": 200,
+        "steep_from": 45,
+        "steep_to": 66,
+        "patchy": 0.12,
+        "alpha": 0.82,
+        "paint": {
+          "saturation": -0.2,
+          "contrast": 0.0,
+          "brightness_min": 0.0,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#8aa3bd",
+          "horizon-color": "#dfe6ec",
+          "fog-color": "#dfe6ec"
+        },
+        "shade": {
+          "exaggeration": 0.55,
+          "shadow": "rgba(40,62,110,0.50)",
+          "highlight": "rgba(255,255,255,0.45)",
+          "accent": "rgba(40,62,110,0.25)"
+        }
+      },
+      "spring": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.55,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 6
+        },
+        "sky": {
+          "sky-color": "#4a8fdc",
+          "horizon-color": "#eadfce",
+          "fog-color": "#e6d9c6"
+        },
+        "shade": {
+          "exaggeration": 0.45,
+          "shadow": "rgba(40,50,80,0.45)",
+          "highlight": "rgba(255,240,220,0.40)",
+          "accent": "rgba(50,40,60,0.25)"
+        }
+      },
+      "summer": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.12,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 8
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      },
+      "autumn": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.18,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "anhinga_trail",
+  "hike_id": "anhinga-trail",
+  "title": "Anhinga Trail",
+  "map_label": "A 3D walk along the Anhinga Trail boardwalk through the sawgrass marsh at Royal Palm in Everglades National Park.",
+  "end_label": "Far end of the boardwalk",
+  "pad_wide": 0.04,
+  "scroll_vh": 300,
+  "zoom": 16,
+  "snow": {
+    "winter": 9000
+  },
+  "checkpoints": [
+    {
+      "name": "Boardwalk over the marsh",
+      "at": 0.5
+    }
+  ],
+  "stops": [
+    {
+      "file": "Visit Royal Palm (53556899147).jpg",
+      "title": "Royal Palm trailhead",
+      "alt": "The Royal Palm sign of Everglades National Park in front of the visitor area.",
+      "text": "The walk starts at Royal Palm, the trailhead of the Anhinga Trail. The trail is flat, paved and boardwalk, about 0.8 miles round trip."
+    },
+    {
+      "key": "boardwalk",
+      "at": 0.5,
+      "file": "Anhinga Trail (53575297921).jpg",
+      "title": "On the boardwalk",
+      "alt": "Visitors on the Anhinga Trail boardwalk beside an information sign about the anhinga bird.",
+      "text": "The boardwalk crosses open water and sawgrass. Anhingas dry their wings on the railings and in the trees."
+    },
+    {
+      "file": "Alligator along Anhinga Trail (3f0a005d-1dd8-b71c-07fa-273c21625a7a).JPG",
+      "title": "Far end of the boardwalk",
+      "alt": "An alligator resting on the bank beside the Anhinga Trail.",
+      "text": "At the far end you can turn back the way you came. Alligators rest along the water here, so keep your distance."
+    }
+  ],
+  "end_at_m": 465
+}

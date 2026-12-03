@@ -1,0 +1,29 @@
+{
+  "walk": "zion_narrows",
+  "before_bytes": 9692206,
+  "types": {
+    "dem": {
+      "files": 19,
+      "before": 2510931,
+      "after": 1906594,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 4,
+      "before": 1829332,
+      "after": 1389888,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 5,
+      "before": 888862,
+      "after": 888862,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 4
+  },
+  "page_replacements": 9,
+  "after_bytes": 8648494
+}
