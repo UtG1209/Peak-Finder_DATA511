@@ -7,41 +7,12 @@ export const PART_ORDER: Part[] = ['transport', 'lodging', 'food', 'activity', '
 /** Words for the direct labels beside the selected bar (v2). */
 export const PART_DIRECT: Record<Part, string> = { transport: 'Transport', lodging: 'Lodging', food: 'Food', activity: 'Entry and permit', buffer: 'Buffer, 15%:' }
 
-/** Words under a quarter label: "best and cheapest", "cheapest", "best fit" or nothing. */
+/** Words under a quarter label: "best and cheapest", "cheapest", "best fit" or nothing (shown with words, never colour alone). */
 export function quarterNote(q: number, cheapest: number | null, best: number | null): string {
-  const t = quarterTags(q, cheapest, best).map((x) => x.kind)
-  return t.length === 2 ? 'best and cheapest' : t[0] === 'cheapest' ? 'cheapest' : t[0] === 'best' ? 'best fit' : ''
+  const c = q === cheapest
+  const b = q === best
+  return c && b ? 'best and cheapest' : c ? 'cheapest' : b ? 'best fit' : ''
 }
-
-/** Text height in px (12 px type), and the padding a label needs above and below. */
-const LINE = 14
-const PAD = 4
-/** How much of a label fits inside a segment that is `h` px tall: name and amount, amount only, or nothing. */
-export function labelMode(h: number): 'two' | 'one' | 'none' {
-  if (h >= LINE * 2 + PAD * 2) return 'two'
-  if (h >= LINE + PAD * 2) return 'one'
-  return 'none'
-}
-
-export interface QuarterTag { kind: 'cheapest' | 'best'; text: string }
-/** The direct annotations above a bar (each is shown with an icon and a word, never colour alone). */
-export function quarterTags(q: number, cheapest: number | null, best: number | null): QuarterTag[] {
-  const tags: QuarterTag[] = []
-  if (q === cheapest) tags.push({ kind: 'cheapest', text: 'Cheapest' })
-  if (q === best) tags.push({ kind: 'best', text: 'Best fit' })
-  return tags
-}
-
-/** Words for the leader-line label of a slice too thin to hold its own text (one entry per line; the amount follows as the last line). */
-export const PART_CALLOUT: Record<Part, string[]> = {
-  lodging: ['Lodging'],
-  food: ['Food'],
-  transport: ['Transport'],
-  activity: ['Fees and', 'permits'],
-  buffer: ['Buffer'],
-}
-/** Height in px of a callout: one 14 px line per entry plus the amount. */
-export const calloutHeight = (part: Part): number => (PART_CALLOUT[part].length + 1) * LINE
 
 export interface CalloutIn { key: string; y: number; h: number }
 /**

@@ -65,3 +65,10 @@
   .costsec .cost-card, .costsec .cost-panel { padding: var(--space-4); }
   .costsec .wi-mode .seg2 { width: 100%; }
 }
+
+/* with Drive chosen: distance, hours, average speed, fuel inputs and each fuel line, every one with its source */
+.costsec .drive-facts { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding-top: var(--space-4); border-top: 1px solid var(--line); font-size: var(--fs-small); }
+.costsec .drive-facts > div { display: grid; grid-template-columns: minmax(0, 7.5rem) 1fr; gap: var(--space-2); }
+.costsec .drive-facts dt { color: var(--text-muted); }
+.costsec .drive-facts dd { margin: 0; color: var(--text-body); }
+.costsec .drive-facts a { color: var(--text-body); }

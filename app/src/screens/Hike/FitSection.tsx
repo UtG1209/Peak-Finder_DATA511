@@ -33,6 +33,7 @@ interface Props {
 export function FitSection({ matches, best, months, filters, onQuarter, hike, year, costs }: Props) {
   const { month, setMonth } = useSelection()
   const [table, setTable] = useState(false)
+  const [hoverQ, setHoverQ] = useState<Quarter | null>(null) // the card under the pointer or focus: its three months are framed on the chart
   const cards = useRef<(HTMLButtonElement | null)[]>([])
   // a month in another quarter: move the quarter first, then pick the month once the new quarter is in place
   const pending = useRef<number | null>(null)
@@ -78,6 +79,10 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
                 tabIndex={on ? 0 : -1}
                 onClick={() => onQuarter(q)}
                 onKeyDown={(e) => onCardKey(e, i)}
+                onMouseEnter={() => setHoverQ(q)}
+                onMouseLeave={() => setHoverQ(null)}
+                onFocus={() => setHoverQ(q)}
+                onBlur={() => setHoverQ(null)}
               >
                 <span className="wq-top">
                   <b>{label} {m.replace('–', ' to ')}</b>
@@ -101,7 +106,7 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
 
         {hike && year && (table
           ? <MonthStrip columns={stripColumns(year, filters, filters.units)} chosenLabel={QUARTERS[filters.q - 1].label} />
-          : <MonthChart year={year} q={filters.q} limit={filters.temp} units={filters.units} heatMonths={chips.find((c) => c.key === 'heat')?.months ?? []} month={month} onMonth={onMonth} hikeName={hike.name} />)}
+          : <MonthChart year={year} q={filters.q} limit={filters.temp} units={filters.units} heatMonths={chips.find((c) => c.key === 'heat')?.months ?? []} month={month} onMonth={onMonth} hoverQ={hoverQ} hikeName={hike.name} />)}
 
         {hike && year && (
           <div className="when-foot">
