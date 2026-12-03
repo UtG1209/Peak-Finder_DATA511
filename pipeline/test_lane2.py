@@ -272,6 +272,27 @@ class PublishedPriceTests(unittest.TestCase):
         self.assertNotIn("UNVERIFIED", json.dumps(fees))
 
 
+class SmokiesParkingTagTests(unittest.TestCase):
+    """The one-day Smokies parking tag ($5) is a real per-vehicle fee on both Smokies hikes, kept in permit_fee."""
+
+    def test_both_smokies_hikes_carry_the_five_dollar_daily_tag_with_its_page_and_date(self):
+        fees = json.loads((ROOT / "pipeline" / "nps_fees.json").read_text(encoding="utf-8"))
+        for hike_id in ("alum-cave-leconte", "clingmans-dome"):
+            permit = fees["permits"][hike_id]
+            self.assertEqual(permit["permit_fee"], 5, hike_id)
+            self.assertEqual(permit["url"], "https://www.nps.gov/grsm/planyourvisit/fees.htm")
+            self.assertIn("parking tag", permit["note"])
+            self.assertRegex(permit["note"], r"Checked 2026-\d{2}-\d{2}")
+
+    def test_published_cost_rows_for_the_smokies_hikes_have_the_tag_and_no_other_hike_gets_it(self):
+        for row in read_data("cost.json"):
+            expected = 5 if row["hike_id"] in ("alum-cave-leconte", "clingmans-dome") else None
+            if expected is not None:
+                self.assertEqual(row["permit_fee"], expected, row["hike_id"])
+            elif row["hike_id"] not in ("angels-landing", "half-dome", "emerald-lake", "longs-peak"):
+                self.assertEqual(row["permit_fee"], 0, row["hike_id"])
+
+
 class ProfileTests(unittest.TestCase):
     def test_profile_scale_uses_one_way_nps_length_for_round_trip(self):
         hike = {"id": "angels-landing", "length_mi": 5.4, "length_type": "round-trip", "route_type": "out-and-back",
