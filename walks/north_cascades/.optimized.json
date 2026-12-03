@@ -1,0 +1,29 @@
+{
+  "walk": "north_cascades",
+  "before_bytes": 39765133,
+  "types": {
+    "dem": {
+      "files": 75,
+      "before": 9827971,
+      "after": 6953956,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 64,
+      "before": 19417523,
+      "after": 6928872,
+      "worst": 0.9895383572090912
+    },
+    "photos": {
+      "files": 30,
+      "before": 4063332,
+      "after": 4063332,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "q95": 64
+  },
+  "page_replacements": 3,
+  "after_bytes": 24402470
+}

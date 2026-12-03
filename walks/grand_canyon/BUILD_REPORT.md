@@ -41,3 +41,18 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/grand_cany
 - [ ] **Hike page**: open `#/hike/bright-angel-trail`; "Walk it in 3D" opens this walk on the season of the chosen quarter.
 - [ ] **Size**: within the 15 MB budget (or an exemption is noted in walks/manifest.json).
 - [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit appear on the page.
+
+## Optimization (2026-12-02)
+Run with `python3 pipeline/walks/optimize_walk.py walks/grand_canyon` (Plan 3 task 5). No tile step (s2, s3) was re-run; the original files are in git history.
+
+| Files | Count | Before | After | Worst quality score |
+|---|---|---|---|---|
+| dem | 89 | 10.6 MB | 7.9 MB | 1.0000 |
+| season | 40 | 7.4 MB | 5.5 MB | 1.0000 |
+| photos | 39 | 6.7 MB | 6.7 MB | 1.0000 |
+| **Whole walk** | | **31.0 MB** | **26.3 MB** | |
+
+- Elevation tiles and photos: pixel-identical to the originals (score 1.0000).
+- Season overlays: lossless WebP, pixel-identical to the originals.
+- Clouds: the walk uses the shared copy in `walks/_shared/clouds/` (Plan 3 task 6).
+- Imagery tiles (`img/`) were not touched.
