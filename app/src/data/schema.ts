@@ -124,8 +124,7 @@ export const CostSourceSchema = z.object({ label: z.string(), detail: z.string()
 
 export const MetaSchema = z
   .object({
-    fake: z.boolean().optional(),
-    // keys: fare, lodging, gas, mpg, car, fees, assumed (CostLine.source uses fare, lodging, gas, fees, assumed)
+    // keys: fare, lodging, gas, mpg, car, fees (CostLine.source uses fare, lodging, gas, car, fees)
     cost_sources: z.record(z.string(), CostSourceSchema),
     pipeline_version: z.string(),
     generated: z.string(),

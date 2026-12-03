@@ -63,7 +63,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, best, trav
             <>
               <CostBars costs={costs} selectedQuarter={filters.q} bestQuarter={best} onSelectQuarter={(q) => update({ q })} onSelectPart={(q, part) => setActive({ q, part })} onClear={() => setActive(null)} active={active} />
               <p className="cost-cap">
-                Click a segment for its line items and source. Fares: {srcLink('fare')}. Lodging and meals: {srcLink('lodging')}. Gas: {srcLink('gas')}. Fees: {srcLink('fees')}. {src.assumed.detail.replace(/\.$/, '')}: {src.assumed.label.toLowerCase()}.
+                Click a segment for its line items and source. Fares: {srcLink('fare')}. Lodging and meals: {srcLink('lodging')}. Gas: {srcLink('gas')}. Fees: {srcLink('fees')}. Rental car: {srcLink('car')}. Fuel economy: {srcLink('mpg')}.
               </p>
               <aside className="costdetail" aria-live="polite" onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
                 {active && costs[active.q - 1] ? (

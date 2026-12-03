@@ -204,7 +204,7 @@ Total except profiles < 1 MB. The app never calls a live API.
 // meta.json — source names, links, as-of dates, pipeline version, and where each cost input comes from
 { "fake": false, "pipeline_version": "1.0.0", "generated": "2026-11-20",
   "sources": [{"name": "NOAA GHCN-Daily", "url": "…", "as_of": "2026-11-12"}],
-  "cost_sources": {                       // keys: fare, lodging, gas, mpg, car, fees, assumed (old name kept for the Hike page until Plan 1 reads car and mpg)
+  "cost_sources": {                       // keys: fare, lodging, gas, mpg, car, fees
     "fare": {"label": "DOT Consumer Airfare Report, Table 6", "detail": "Average one-way fare, Q3 2025", "url": "…"},
     "lodging": {"label": "GSA per diem, FY2026", "detail": "…", "url": "…"},
     "gas": {"label": "EIA weekly retail gasoline prices", "detail": "…", "url": "…"},

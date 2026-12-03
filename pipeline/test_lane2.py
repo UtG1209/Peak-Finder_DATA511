@@ -259,9 +259,7 @@ class PublishedPriceTests(unittest.TestCase):
                 self.assertEqual(row["lodging_per_night"], round(lodging))
 
     def test_cost_sources_have_no_assumption_and_each_is_complete_and_dated(self):
-        legacy = self.sources["assumed"]
-        self.assertNotIn("assumption", json.dumps(legacy).lower())
-        self.assertEqual(legacy["url"], self.sources["car"]["url"])
+        self.assertNotIn("assumed", self.sources)
         for key in ("fare", "lodging", "gas", "mpg", "car", "fees"):
             source = self.sources[key]
             with self.subTest(source=key):

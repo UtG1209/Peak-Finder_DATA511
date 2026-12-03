@@ -29,7 +29,7 @@ describe('tripCost', () => {
 
   it('exposes line items for the popover', () => {
     const c = tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1, mode: 'fly' })
-    expect(c.lines.transport.map((l) => l.source)).toEqual(['fare', 'assumed'])
+    expect(c.lines.transport.map((l) => l.source)).toEqual(['fare', 'car'])
     expect(c.lines.activity.map((l) => l.source)).toEqual(['fees', 'fees'])
   })
 
