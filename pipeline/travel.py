@@ -2,7 +2,9 @@
 """Build travel.json from HeiGIT routing and DOT Consumer Airfare data.
 
 Usage: python3 pipeline/travel.py [--hikes app/public/data/hikes.json] [--only ids.csv]
-The matrix responses and DOT source rows are cached in data/raw/lane2/.
+       python3 pipeline/travel.py --extras-only   (no key: re-apply catalogue/drive_extras.csv to the routed rows)
+The matrix responses and DOT source rows are cached in data/raw/lane2/. The routed rows (before extras)
+are kept in data/processed/lane2/travel_routed.json.
 """
 from __future__ import annotations
 
@@ -19,15 +21,17 @@ from typing import Any
 
 import requests
 
-from lane2_common import DATA, RAW, ensure_finite, hikes, read_json, require_key, write_json
+from lane2_common import DATA, RAW, ROOT, ensure_finite, hikes, read_json, require_key, write_json
 
 ORS_MATRIX = "https://api.heigit.org/openrouteservice/v2/matrix/driving-car"
 DOT_TABLE6 = "https://data.transportation.gov/resource/yj5y-b2ir.json"
 ORS_CALLS = 0
+ROUTED = ROOT / "data" / "processed" / "lane2" / "travel_routed.json"
+DRIVE_EXTRAS = Path(__file__).parent / "catalogue" / "drive_extras.csv"
 MAX_ALT_KM = 400  # how much farther than the nearest airport we will go to find one with a real fare
 
 # Coordinates are airport reference points (WGS84). City airports are the consistent fare origins;
-# the destination set includes the commercial airports commonly serving the 40 selected parks.
+# the destination set includes the commercial airports serving the parks of the 23 hikes.
 AIRPORTS: dict[str, tuple[float, float]] = {
     "SEA": (47.4502, -122.3088), "PDX": (45.5898, -122.5951), "SFO": (37.6213, -122.3790),
     "SJC": (37.3639, -121.9289), "LAX": (33.9416, -118.4085), "LAS": (36.0840, -115.1537),
@@ -199,6 +203,24 @@ def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, An
     return [r for r in existing if (r["hike_id"], r["city"]) not in keys] + updated
 
 
+def read_drive_extras(path: Path = DRIVE_EXTRAS) -> dict[str, tuple[float, float]]:
+    with path.open(newline="", encoding="utf-8") as handle:
+        return {r["id"]: (float(r["extra_mi"]), float(r["extra_hr"])) for r in csv.DictReader(handle)}
+
+
+def apply_drive_extras(rows: list[dict[str, Any]], extras: dict[str, tuple[float, float]]) -> list[dict[str, Any]]:
+    """Add the park-road stretch ORS cannot route. It is driven on both the drive and the fly trip,
+    so the fly-or-drive default does not change."""
+    out = []
+    for row in rows:
+        if row["hike_id"] in extras:
+            miles, hours = extras[row["hike_id"]]
+            row = dict(row, drive_mi=round(row["drive_mi"] + miles), drive_hr=round(row["drive_hr"] + hours, 1),
+                       fly_drive_hr=round(row["fly_drive_hr"] + hours, 1))
+        out.append(row)
+    return out
+
+
 def build_travel(hike_rows: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[tuple[str, str], float], dict[str, str]]:
     city_codes = list(CITY_COORDS)
     hikes_local = [h for h in hike_rows if h.get("trailhead")]
@@ -272,9 +294,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hikes", type=Path, default=DATA / "hikes.json")
     parser.add_argument("--only", type=Path, help="CSV with an id column: rebuild those hikes and preserve all other travel rows")
+    parser.add_argument("--extras-only", action="store_true", help="no routing: apply drive_extras.csv to the routed rows")
     args = parser.parse_args()
+    if args.extras_only:
+        rows = apply_drive_extras(read_json(ROUTED), read_drive_extras())
+        write_json(DATA / "travel.json", rows)
+        print(f"Wrote {len(rows)} travel rows with drive extras")
+        return
     hike_rows = read_json(args.hikes)
-    old_rows = read_json(DATA / "travel.json") if args.only else []
+    old_rows = read_json(ROUTED) if args.only else []
     if args.only:
         ids = read_hike_ids(args.only)
         known = {h["id"] for h in hike_rows}
@@ -285,6 +313,8 @@ def main() -> None:
     rows, _, _ = build_travel(hike_rows)
     if args.only:
         rows = merge_travel_rows(old_rows, rows)
+    write_json(ROUTED, rows)
+    rows = apply_drive_extras(rows, read_drive_extras())
     write_json(DATA / "travel.json", rows)
     print(f"Wrote {len(rows)} travel rows to {DATA / 'travel.json'}")
 

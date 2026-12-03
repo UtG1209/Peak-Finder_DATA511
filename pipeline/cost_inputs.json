@@ -1,0 +1,28 @@
+{
+  "_note": "Price inputs with no download to fetch, copied by hand from the source named next to each value. Checked 2026-12-02.",
+  "car": {
+    "label": "Avis Budget Group and Hertz quarterly results",
+    "url": "https://www.sec.gov/Archives/edgar/data/0000723612/000072361226000042/a03-pressreleasexq3f26.htm",
+    "metric": "Avis Budget Group Americas revenue per day and Hertz Americas RAC total RPD (revenue per transaction day)",
+    "quarters": {
+      "1": {"period": "Q1 2026", "avis": 66.62, "hertz": 57.00,
+            "avis_url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000025/a03-pressreleasexq1f26.htm",
+            "hertz_url": "https://www.sec.gov/Archives/edgar/data/0001657853/000165785326000021/q12026earningsrelease.htm"},
+      "2": {"period": "Q2 2026", "avis": 70.20, "hertz": 62.11,
+            "avis_url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000037/a03-pressreleasexq2f26.htm",
+            "hertz_url": "https://www.sec.gov/Archives/edgar/data/0001657853/000165785326000045/q22026earningsrelease.htm"},
+      "3": {"period": "Q3 2026", "avis": 73.30, "hertz": 64.21,
+            "avis_url": "https://www.sec.gov/Archives/edgar/data/0000723612/000072361226000042/a03-pressreleasexq3f26.htm",
+            "hertz_url": "https://www.sec.gov/Archives/edgar/data/0001657853/000165785326000085/q32026earningsrelease.htm"},
+      "4": {"period": "Q4 2025", "avis": 66.01, "hertz": 56.11,
+            "avis_url": "https://www.sec.gov/Archives/edgar/data/723612/000072361226000010/a03-prxpressreleasexq4f25.htm",
+            "hertz_url": "https://www.sec.gov/Archives/edgar/data/47129/000165785326000010/q42025earningsrelease.htm"}
+    }
+  },
+  "mpg": {
+    "value": 25.6,
+    "label": "EPA Automotive Trends Report 2025",
+    "detail": "Real-world fuel economy of model year 2024 new vehicles without battery-electric and plug-in hybrid vehicles: 25.6 mpg (Executive Summary EPA-420-S-26-001, February 2026, Figure ES-4).",
+    "url": "https://www.epa.gov/system/files/documents/2026-02/420s26001.pdf"
+  }
+}

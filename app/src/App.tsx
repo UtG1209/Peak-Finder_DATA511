@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { HashRouter, Link, Route, Routes } from 'react-router-dom'
 import { DataContext } from './data/DataContext'
 import { useDataset } from './data/useDataset'
-import { FakeBanner } from './components/FakeBanner'
 // Each screen is its own chunk: the hike page (charts) and About load only when visited.
 const Explore = lazy(() => import('./screens/Explore/Explore'))
 const Hike = lazy(() => import('./screens/Hike/Hike'))
@@ -34,7 +33,6 @@ export default function App() {
     <DataContext.Provider value={{ data: state.data, index: state.index }}>
       <HashRouter>
         <div className="shell">
-        <FakeBanner meta={state.data.meta} />
         <Suspense fallback={<div className="boot" aria-busy="true"><div className="skeleton" /></div>}>
         <Routes>
           <Route path="/" element={<Explore />} />

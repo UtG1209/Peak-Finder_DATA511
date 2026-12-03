@@ -1,8 +1,9 @@
-# Python dependencies for the data pipeline (lanes 1 and 2). Python 3.13 recommended.
-# scripts/make_fake_data.py needs none of these (standard library only).
+# Python dependencies for the data pipeline. Python 3.13 recommended.
 pandas>=2.2
 requests>=2.32
 python-dotenv>=1.0
 pytest>=8.0
 tzdata>=2024.1  # time zones on Windows, which has no system tz database
 pillow>=11.0
+openpyxl>=3.1  # GSA per diem spreadsheet
+xlrd>=2.0  # EIA gasoline spreadsheets (.xls)

@@ -1,6 +1,6 @@
 // The data contract test. Run it on any data you produce: `npm run validate:data`.
 // It reads app/public/data/*.json from disk and checks every file against the schemas, plus
-// the cross-file rules from CLAUDE.md section 4. The fake data and the real pipeline output must both pass.
+// the cross-file rules from CLAUDE.md section 4.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -85,7 +85,7 @@ describe('data contract', () => {
   })
 
   it('has a source note for every cost input', () => {
-    for (const k of ['fare', 'lodging', 'gas', 'fees', 'assumed']) expect(meta.cost_sources[k]?.label, k).toBeTruthy()
+    for (const k of ['fare', 'lodging', 'gas', 'mpg', 'car', 'fees']) expect(meta.cost_sources[k]?.label, k).toBeTruthy()
   })
 
   it('has between 5 and 10 advice cards', () => {
@@ -96,10 +96,7 @@ describe('data contract', () => {
   it('keeps the small files under the 1 MB budget (profiles excluded)', () => {
     const bytes = ['hikes', 'hike_month', 'travel', 'cost', 'advice', 'meta'].reduce((s, f) => s + readFileSync(join(dir, `${f}.json`)).length, 0)
     expect(bytes / 1024).toBeLessThan(1024)
-  })
-
-  it('declares itself fake while it is fake', () => expect(typeof (meta.fake ?? false)).toBe('boolean'))
-})
+  })})
 
 describe('known answers', () => {
   it('Angels Landing, Q3, limit 60-85°F: temperature scores ~0 and the dot goes grey', () => {

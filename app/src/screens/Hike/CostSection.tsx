@@ -21,14 +21,12 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 function DriveFacts({ travel, row, metric, lines, src }: { travel: Travel; row: CostRow; metric: boolean; lines: CostLine[]; src: Meta['cost_sources'] }) {
   const f = driveFacts(travel, row)
   const link = (s?: CostSource) => (s ? (s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a> : s.label) : null)
-  // the fuel-economy source is its own entry once the real figure is sourced; until then it is the team assumption
-  const mpgSrc = src.mpg ?? src.assumed
   return (
     <dl className="drive-facts" aria-label="Driving facts">
       <div><dt>Drive</dt><dd>{distanceLine(f, metric)}</dd></div>
       <div><dt>Average speed</dt><dd>{speedLine(f, metric)}</dd></div>
       <div><dt>Fuel price</dt><dd>${f.gasPerGal.toFixed(2)} a gallon, {link(src.gas)}</dd></div>
-      <div><dt>Fuel economy</dt><dd>{f.mpg} mpg, {link(mpgSrc)}</dd></div>
+      <div><dt>Fuel economy</dt><dd>{f.mpg} mpg, {link(src.mpg)}</dd></div>
       {lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{usd(l.amount)}, {link(src[l.source])}</dd></div>)}
     </dl>
   )
@@ -81,7 +79,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, best, trav
             <>
               <CostBars costs={costs} selectedQuarter={filters.q} bestQuarter={best} onSelectQuarter={(q) => update({ q })} onSelectPart={(q, part) => setActive({ q, part })} onClear={() => setActive(null)} active={active} />
               <p className="cost-cap">
-                Click a segment for its line items and source. Fares: {srcLink('fare')}. Lodging and meals: {srcLink('lodging')}. Gas: {srcLink('gas')}. Fees: {srcLink('fees')}. {src.assumed.detail.replace(/\.$/, '')}: {src.assumed.label.toLowerCase()}.
+                Click a segment for its line items and source. Fares: {srcLink('fare')}. Lodging and meals: {srcLink('lodging')}. Gas: {srcLink('gas')}. Rental car: {srcLink('car')}. Fuel economy: {srcLink('mpg')}. Fees: {srcLink('fees')}.
               </p>
               <aside className="costdetail" aria-live="polite" onKeyDown={(e) => { if (e.key === 'Escape') close() }}>
                 {active && costs[active.q - 1] ? (
