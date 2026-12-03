@@ -127,6 +127,7 @@ One static web app that helps a hiker answer three questions in order:
   the existing walk page at `walks/<id>/index.html?season=<season>`.
 - Season follows the quarter: Q1 winter, Q2 spring, Q3 summer, Q4 autumn. User can still switch.
 - Checkpoint times from the hike page appear on the walk's bottom elevation strip.
+- Each walk also has an 8 s silent **hero loop clip** (`app/public/clips/<hike-id>.webm`, `.mp4`, poster `.jpg`, listed in `clips.json`), recorded from the real walk by `pipeline/walks/make_clip.py`. The Hike page hero is to play it as the doorway to the walk (built by Plan 1, `docs/work/plan-1-hike-page.md`; until then the still photo shows); it is its own small file, loaded after first paint, and never from `walks/`.
 - Back plays the clouds in reverse and returns to where the user came from, scrolled where they left it (the hike page saves its scroll in sessionStorage before leaving; the walk files are not touched, so the browser Back button is the way back). With reduced motion the transition is a short fade.
 
 ### About the data
@@ -297,7 +298,8 @@ docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the four lan
   verifies (structure, credits, four seasons, route vs the hike's NPS numbers, size <= 30 MB after lossless optimization), copies into `walks/`, updates `walks/manifest.json` (the single source of truth: `featured` and
   `walk_path` in app data come from it), writes the hike-page profile from the walk's own route and a `BUILD_REPORT.md` with a checklist to tick by hand. Re-check any time:
   `python3 pipeline/walks/build_walk.py --verify-all`. A walk not in the manifest does not exist for the app. Every walk needs a Back button to the hike page (`docs/work/Old Plans/design-track.md`).
-
+- **Hero clips** (`docs/WALK_CLIPS.md`): `python3 pipeline/walks/make_clip.py <hike-id>` makes the 8 s loop (WebM, MP4, poster, each video file at most 1.5 MB, no audio) and refreshes `app/public/clips/clips.json`. `npm run check` fails (`scripts/clips-check.mjs`) if a walk has no clip, a clip has no walk, a file is too big or `clips.json` is out of step. All 21 walks have one.
+- **Text patches on finished walks** (no tile step): `pipeline/walks/patch_walk_text.py` (Back label gap, strip labels, phone Back button) and `pipeline/walks/share_clouds.py` (one shared `walks/_shared/clouds/`); `build_walk.py --verify-all` fails a page missing the first. All walks, the original three included, are within 30 MB (`optimize_walk.py`; North Cascades uses the gated `--season-lossy`, see `walks/north_cascades/BUILD_REPORT.md`). `BUILD_REPORT.md` and `.optimized.json` stay in git and are not copied into `dist/walks`.
 - Kit docs (in `pipeline/trail_kit/docs/` once copied): `START_HERE_NEW_TRAIL.md`, `NEW_TRAIL_RUNBOOK.md`,
   `LESSONS_LEARNED.md`, `BUILD_LOG.md`. Read them before running the kit.
 - Never re-run s2/s3 on a finished trail; rebuild from its cache (a fresh download can change the route).

@@ -20,7 +20,7 @@ Hikes without a walk get no clip, on purpose: `anhinga-trail` and `zion-narrows`
 | Loop | seamless: the last second is cross-faded into the start |
 | Files | `<hike-id>.webm` (VP9), `<hike-id>.mp4` (H.264, faststart), `<hike-id>.jpg` (poster, at most 900 px wide) |
 | Size | each video file **at most 1.5 MB**; the script fails loudly if it can't get there |
-| Where | `app/public/clips/` (default `--out`) |
+| Where | `app/public/clips/` (default `--out`). The script also refreshes `app/public/clips/clips.json` (`{"<hike-id>": {"webm": bytes, "mp4": bytes}}`); `--index-only` rebuilds it without filming |
 | Poster | the hike's hero photo (`app/public/photos/<hike-id>.jpg`) scaled to at most 900 px wide, or the first clip frame if there is no photo |
 
 ## 2. Prerequisites (check each one)
@@ -38,6 +38,7 @@ ls app/node_modules/@playwright/test/index.mjs                # Node Playwright,
 - **Playwright missing:** run `npm install` inside `app/`.
 - **Chromium missing for Playwright:** run `cd app && npx playwright install chromium`.
 - **ffmpeg missing:** on macOS, `brew install ffmpeg`.
+- **No Homebrew / no sudo?** An ffmpeg from npm works: `npm i ffmpeg-static ffprobe-static` in a scratch folder, symlink both binaries into a folder, and put that folder first on `PATH` for the clip commands. Check that `ffmpeg -encoders` lists `libvpx-vp9` and `libx264`.
 - **Ports:** the script picks a free local port by itself. **Never use port 4173**: it belongs to another project on this machine. The script refuses `--port 4173`, and never kill whatever is running there.
 - **No network needed,** except that the walk page loads MapLibre from cdn.jsdelivr.net and fonts from Google. Terrain and imagery tiles are local files in `walks/<folder>/`.
 
@@ -65,6 +66,7 @@ python3 pipeline/walks/make_clip.py navajo-loop-queens-garden
 | `--tile-timeout 5000` | Milliseconds to wait for tiles per frame. |
 | `--keep-frames` | Keep the PNG frames and print where, for inspection. |
 | `--max-mb 1.5` | Size limit per video file. Do not raise it. |
+| `--index-only` | Rebuild `clips.json` from the files in `--out`, then exit (no hike id needed). |
 
 **Hike ids and walk folders:** `walks/manifest.json`, key `walks`, each entry's `hike_id`. Those are the only hikes that may get a clip.
 
@@ -160,17 +162,25 @@ If something failed, report the exact error and what you tried.
 ## 9. Batching all walks (for the parent agent)
 
 1. List the hikes: `python3 -c "import json;print('\n'.join(w['hike_id'] for w in json.load(open('walks/manifest.json'))['walks'].values()))"`. That gives 21 ids; skip any that already have a reviewed clip.
-2. Run **4 at a time, no more**: SwiftShader uses about 6 cores per clip. Each subagent gets the prompt template above with one hike id. Ports are picked automatically, so parallel runs don't collide.
-3. Expect about 2.5 minutes per clip alone, and roughly 5 to 8 minutes each when 4 run together on a laptop.
+2. Run **at most 4 at a time, and 2 is the practical number on a laptop**: SwiftShader uses about 6 cores per clip. Each subagent (or each shell lane) gets one hike id. Ports are picked automatically, so parallel runs don't collide.
+3. Measured on an Apple Silicon laptop (2026-12-02): about 3.5 minutes per clip alone, 7 to 8 minutes each with 2 running together; all 21 took about 1.5 hours in two lanes.
+   If you drive the batch from a shell, use one script per lane with the hike ids as arguments, **not `xargs -L 1` on a file whose lines end in a space** (it joins the next line onto the argument list and the runs fail with "unrecognized arguments").
+   Never stop a stuck batch with `pkill -f http.server`: it matches other projects' servers too. Stop only the process ids you started.
 4. Results are named by hike id: `app/public/clips/<hike-id>.webm`, `.mp4` and `.jpg`. Nothing else goes in that folder.
 5. **After each batch:**
    - Check every report has three paths and both sizes at or under 1500 KB.
    - Open two or three contact sheets yourself.
    - Rerun any hike whose report mentions missing tiles, UI chrome or a boring stretch, with `--from-m` or `--speed` as needed.
 6. **At the end:**
-   - Run `ls -la app/public/clips/`: there should be 63 files (21 x 3) and no others.
+   - Run `ls -la app/public/clips/`: there should be 63 files (21 x 3) plus `clips.json`, and no others. `npm run check` runs `scripts/clips-check.mjs`, which fails on a missing or extra clip, a video over 1.5 MB, or a `clips.json` that does not match.
    - Run `du -ch app/public/clips/*.webm app/public/clips/*.mp4 | tail -1` for the total.
    - Remember the app must lazy-load these, never on the first paint.
+
+## 9b. What we learned making the first 21 (2026-12-02)
+- Auto-pick was good for most hikes. Three needed a second stretch with `--from-m`: **Bright Angel** (the auto-pick sat on the rim village: `--from-m 4400` films the switchbacks), **Skyline** (`--from-m 1600`, the sustained climb) and **Mesa Arch** (flat, 545 m; `--speed 25 --from-m 0 --season autumn`).
+- Some clips stay modest because the source imagery is coarse or washed out, not because of the script: Mesa Arch (blocky tiles), General Sherman Tree (dark canopy), Cascade Pass (snow-bright terrain). Do not chase them with more reruns.
+- Write reruns to a scratch `--out` folder and copy them over only if the contact sheet is better.
+- Short walks (under about 1 km) need `--speed 25` to 30.
 
 ## 10. Rules
 
