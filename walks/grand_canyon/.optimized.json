@@ -1,0 +1,29 @@
+{
+  "walk": "grand_canyon",
+  "before_bytes": 32465648,
+  "types": {
+    "dem": {
+      "files": 89,
+      "before": 11100071,
+      "after": 8278284,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 40,
+      "before": 7808208,
+      "after": 5778530,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 39,
+      "before": 6979068,
+      "after": 6979068,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 40
+  },
+  "page_replacements": 3,
+  "after_bytes": 27614186
+}

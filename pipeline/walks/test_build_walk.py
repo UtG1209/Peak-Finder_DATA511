@@ -258,5 +258,15 @@ class WalkTextFix(unittest.TestCase):
         self.assertIn('id="walkTextFix"', t)
 
 
+class SizeBudget(unittest.TestCase):
+    def test_every_walk_including_the_legacy_three_is_within_the_budget(self):
+        m = bw.load_manifest()
+        budget = m["size_budget_mb"] * 1024 * 1024
+        for wid in m["walks"]:
+            with self.subTest(wid):
+                size = bw.dir_stats(bw.WALKS / wid)["bytes"]
+                self.assertLessEqual(size, budget, f"{wid} is {size / 1048576:.1f} MB; budget {m['size_budget_mb']} MB (optimize_walk.py)")
+
+
 if __name__ == "__main__":
     unittest.main()
