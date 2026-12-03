@@ -7,6 +7,10 @@
     "webm": 1128673,
     "mp4": 1074189
   },
+  "anhinga-trail": {
+    "webm": 95549,
+    "mp4": 241335
+  },
   "bright-angel-trail": {
     "webm": 1121537,
     "mp4": 1433101
@@ -82,5 +86,9 @@
   "skyline-trail": {
     "webm": 347242,
     "mp4": 517133
+  },
+  "zion-narrows": {
+    "webm": 456650,
+    "mp4": 576651
   }
 }

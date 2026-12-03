@@ -46,8 +46,8 @@ test('a hike in the manifest with a missing clip file fails', () => {
 })
 
 test('a clip for a hike with no walk fails', () => {
-  const errs = checkClips(build({ extra: ['anhinga-trail'] }))
-  assert.ok(errs.some((e) => /anhinga-trail/.test(e) && /no walk/.test(e)), errs.join('\n'))
+  const errs = checkClips(build({ extra: ['no-walk-hike'] }))
+  assert.ok(errs.some((e) => /no-walk-hike/.test(e) && /no walk/.test(e)), errs.join('\n'))
 })
 
 test('clips.json out of step with the folder fails', () => {

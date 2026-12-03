@@ -4,7 +4,7 @@ This runbook is written so that someone (or an agent) who has never seen this re
 
 ## 1. What a clip is for
 
-Peak Finder is a static web app about 23 US national-park hikes. 21 of them have a finished **3D trail walk**: a MapLibre page in `walks/<folder>/index.html` that flies a camera along the real trail over real terrain. On the hike page, the hero photo frame plays a short silent loop **recorded from that walk**. The loop is the doorway to the walk: clicking it opens the walk.
+Peak Finder is a static web app about 23 US national-park hikes. All 23 have a finished **3D trail walk**: a MapLibre page in `walks/<folder>/index.html` that flies a camera along the real trail over real terrain. On the hike page, the hero photo frame plays a short silent loop **recorded from that walk**. The loop is the doorway to the walk: clicking it opens the walk.
 
 The clip is a recording of the walk, **not the walk itself**. A CI rule says nothing from `walks/` may load on the first screen, so the clip is its own small file under `app/public/clips/`, and the page loads it lazily after first paint.
 
@@ -131,7 +131,7 @@ Open both images. **What bad looks like:**
 
 ## 7. Per walk type
 
-All 21 walks use the same page template (`PROFILE`, `pointAt`, `headingAt`, `PITCH`, `ZOOM`), so the same command works for every walk type.
+All 23 walks use the same page template (`PROFILE`, `pointAt`, `headingAt`, `PITCH`, `ZOOM`), so the same command works for every walk type.
 
 Which walk is which shape: `pipeline/walks/specs/<folder>.json` (`route_via` = loop, `osm_steps` = stairs); route length = last row of `walks/<folder>/profile.json`.
 
@@ -161,7 +161,7 @@ If something failed, report the exact error and what you tried.
 
 ## 9. Batching all walks (for the parent agent)
 
-1. List the hikes: `python3 -c "import json;print('\n'.join(w['hike_id'] for w in json.load(open('walks/manifest.json'))['walks'].values()))"`. That gives 21 ids; skip any that already have a reviewed clip.
+1. List the hikes: `python3 -c "import json;print('\n'.join(w['hike_id'] for w in json.load(open('walks/manifest.json'))['walks'].values()))"`. That gives 23 ids; skip any that already have a reviewed clip.
 2. Run **at most 4 at a time, and 2 is the practical number on a laptop**: SwiftShader uses about 6 cores per clip. Each subagent (or each shell lane) gets one hike id. Ports are picked automatically, so parallel runs don't collide.
 3. Measured on an Apple Silicon laptop (2026-12-02): about 3.5 minutes per clip alone, 7 to 8 minutes each with 2 running together; all 21 took about 1.5 hours in two lanes.
    If you drive the batch from a shell, use one script per lane with the hike ids as arguments, **not `xargs -L 1` on a file whose lines end in a space** (it joins the next line onto the argument list and the runs fail with "unrecognized arguments").
@@ -172,7 +172,7 @@ If something failed, report the exact error and what you tried.
    - Open two or three contact sheets yourself.
    - Rerun any hike whose report mentions missing tiles, UI chrome or a boring stretch, with `--from-m` or `--speed` as needed.
 6. **At the end:**
-   - Run `ls -la app/public/clips/`: there should be 63 files (21 x 3) plus `clips.json`, and no others. `npm run check` runs `scripts/clips-check.mjs`, which fails on a missing or extra clip, a video over 1.5 MB, or a `clips.json` that does not match.
+   - Run `ls -la app/public/clips/`: there should be 69 files (23 x 3) plus `clips.json`, and no others. `npm run check` runs `scripts/clips-check.mjs`, which fails on a missing or extra clip, a video over 1.5 MB, or a `clips.json` that does not match.
    - Run `du -ch app/public/clips/*.webm app/public/clips/*.mp4 | tail -1` for the total.
    - Remember the app must lazy-load these, never on the first paint.
 

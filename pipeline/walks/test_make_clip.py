@@ -16,7 +16,11 @@ class Lookup(unittest.TestCase):
             self.assertEqual(mc.walk_dir_for(entry["hike_id"]), mc.WALKS / folder)
 
     def test_hike_without_a_walk_is_refused(self):
-        for hike_id in ("anhinga-trail", "zion-narrows", "no-such-hike"):
+        # every hike has a walk since PR #25, so the "no walk" case is an id that is not in the manifest
+        manifest = json.loads((mc.WALKS / "manifest.json").read_text())
+        known = {w["hike_id"] for w in manifest["walks"].values()}
+        for hike_id in ("no-such-hike", "not-a-hike-either"):
+            self.assertNotIn(hike_id, known)
             with self.subTest(hike_id), self.assertRaises(SystemExit):
                 mc.walk_dir_for(hike_id)
 
