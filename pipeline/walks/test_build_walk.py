@@ -106,6 +106,13 @@ class Compare(unittest.TestCase):
         self.assertEqual(strict["start near trailhead"], "FAIL")
         self.assertEqual(loose["start near trailhead"], "WARN")
 
+    def test_recorded_offset_warns_only_up_to_its_limit(self):
+        s = bw.route_summary(points())
+        far = {**HIKE, "trailhead": {"name": "TH", "lat": 38.0, "lon": -112.0}}
+        for max_m, want in ((10_000_000, "WARN"), (301, "FAIL")):
+            r = bw.compare_with_hike(s, far, False, {"start": {"max_m": max_m, "reason": "x"}})
+            self.assertEqual(r[0][1], want)
+
     def test_length_ratio_warns_when_far_off(self):
         s = bw.route_summary(points())
         r = {c[0]: c[1] for c in bw.compare_with_hike(s, {**HIKE, "length_mi": 10}, fake=False)}

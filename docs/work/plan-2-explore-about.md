@@ -25,7 +25,7 @@
 - [ ] Verify: `view3d.spec.ts` and `node scripts/check-budget.mjs` green.
 
 ## Task 5: About (3 h, last; after Plan 4 task 1)
-- [ ] Build the chosen About. Content: sources with links and dates, the worked match example, costs with every real price source (rental, fuel economy, gas, fares, lodging, fees) as written by Plan 4 into `meta.cost_sources`, times, honest limits including the accepted data limits from `whats-left.md` section C.
+- [ ] Build the chosen About. Content: sources with links and dates, the worked match example, costs with every real price source (rental, fuel economy, gas, fares, lodging, fees) as written by Plan 4 into `meta.cost_sources`, times, honest limits including the accepted data limits from `whats-left.md` section C (decided 2026-12-03: written as text in About, not stored in `meta.json`; already added to the current About).
 - [ ] Remove the "Work in progress" notice and `.about-notice` CSS once `meta.fake` is false (coordinate with Plan 4 task 3: they flip the flag and delete `FakeBanner.tsx` and `.fake-banner`; you delete the About usage in the same merge window).
 - [ ] Verify: About e2e checks every source link has an `href` and a date; no word "sample" or "placeholder" remains.
 

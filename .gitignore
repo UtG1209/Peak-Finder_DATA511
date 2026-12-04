@@ -34,7 +34,7 @@ playwright-report/
 test-results/
 
 # local design screenshots (large; regenerate with the screens spec)
-docs/design/*/
+docs/design/
 
 # graphify: keep the report, graph and picture; ignore its cache and working files
 graphify-out/cache/
