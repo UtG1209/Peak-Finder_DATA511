@@ -12,7 +12,7 @@ const SIZES = [
 const THEMES = ['dark', 'light'] as const
 
 const SCREENS: { name: string; url: string; phoneOnly?: boolean; ready: (p: Page) => Promise<void> }[] = [
-  { name: 'explore before start', url: './', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
+  { name: 'explore before start', url: './#/', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
   {
     name: 'explore with a tile open',
     url: './#/?from=SEA&q=3&go=1&pick=angels-landing',
@@ -47,7 +47,7 @@ const SCREENS: { name: string; url: string; phoneOnly?: boolean; ready: (p: Page
     name: 'hike page',
     url: './#/hike/angels-landing?from=SEA&q=3&temp=60-85&smoke=3&go=1',
     ready: async (p) => {
-      await expect(p.locator('.costbars')).toBeVisible()
+      await expect(p.locator('.costspread')).toBeVisible()
       await expect(p.locator('.wc-col').first()).toBeVisible()
       await p.locator('.when-btn').click() // the month table is behind "Show as table"
       await expect(p.locator('table.strip')).toBeVisible()

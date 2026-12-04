@@ -12,6 +12,16 @@
         document.documentElement.setAttribute('data-theme', t);
       })();
     </script>
+    <!-- The bare address (no route, no filters) opens the welcome page of the entry flow, not Explore. Any route (a hash such as #/, #/hike/..., #/about
+         or #/?go=1&from=SEA), a shared link, or ?app=1 goes straight to the app. replace() keeps the empty address out of the Back history. -->
+    <script>
+      (function () {
+        var h = location.hash;
+        if ((h === '' || h === '#') && location.search.indexOf('app=1') === -1) {
+          location.replace('%BASE_URL%flow/landing/index.html');
+        }
+      })();
+    </script>
     <title>Peak Finder</title>
     <!-- terracotta mountain: same accent in both themes, readable on light and dark tab strips -->
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />

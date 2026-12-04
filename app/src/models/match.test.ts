@@ -99,3 +99,20 @@ describe('bestQuarter', () => {
   it('breaks a tie with the cheaper quarter', () => expect(bestQuarter([80, 80, 60, 50], [900, 700, 500, 500])).toBe(1))
   it('keeps the earlier quarter on a full tie without costs', () => expect(bestQuarter([80, 80, 80, 80])).toBe(0))
 })
+
+describe('budget limit', () => {
+  it('scores 1 inside the budget and falls to 0 at $500 over', () => {
+    const inside = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 2800)
+    expect(inside.factors.find((f) => f.key === 'budget')!.score).toBe(1)
+    const over = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 3250)
+    expect(over.match).toBeCloseTo(50)
+    const way = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 3600)
+    expect(way.greyed).toBe(true)
+  })
+  it('is left out without a limit or without a cost', () => {
+    expect(computeMatch(angelsQ3, null, NO_LIMITS, 5000).factors.find((f) => f.key === 'budget')!.active).toBe(false)
+    const noCost = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, null)
+    expect(noCost.factors.find((f) => f.key === 'budget')!.active).toBe(false)
+    expect(noCost.skipped).toContain('budget')
+  })
+})

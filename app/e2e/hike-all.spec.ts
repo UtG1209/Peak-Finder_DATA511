@@ -26,13 +26,13 @@ for (const [tag, width, height, scheme] of [['desktop dark', 1280, 900, 'dark'],
         await expect(page.locator('.when-q .wq'), `${id} q${q} cards`).toHaveCount(4)
         await expect(page.locator('.wq.on'), `${id} q${q} selected`).toContainText(`Q${q}`)
         await expect(page.locator('.elevchart'), `${id} q${q} profile`).toBeVisible()
-        await expect(page.locator('svg.costbars'), `${id} q${q} cost`).toBeVisible()
+        await expect(page.locator('.costspread'), `${id} q${q} cost`).toBeVisible()
         const over = await page.evaluate(() => { const box = document.querySelector('.hikepage')!; return Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth, box.scrollWidth - box.clientWidth) })
         expect(over, `${id} q${q} sideways scroll`).toBeLessThanOrEqual(1)
         // chart labels never sit on top of each other, and the phone month chart opens at its start
         const clashes = await page.evaluate(() => {
           const out: string[] = []
-          for (const sel of ['.wc-svg', 'svg.costbars', '.elevchart']) {
+          for (const sel of ['.wc-svg', '.elevchart']) {
             const ts = [...document.querySelectorAll(`${sel} text`)].filter((t) => t.textContent?.trim()).map((t) => ({ t: t.textContent!.trim(), r: t.getBoundingClientRect() })).filter((x) => x.r.width > 0)
             for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
               const a = ts[i].r, c = ts[j].r

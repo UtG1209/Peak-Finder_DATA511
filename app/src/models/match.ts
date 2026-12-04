@@ -5,7 +5,7 @@
 // are not counted; factors with missing data are left out and listed in `skipped`.
 import type { HikeMonth, Travel } from '../data/schema'
 
-export type FactorKey = 'temp' | 'crowd' | 'smoky' | 'wet' | 'travel'
+export type FactorKey = 'temp' | 'crowd' | 'smoky' | 'wet' | 'travel' | 'budget'
 
 /** Distance past the limit at which a factor scores 0. Starting values: tune after user test 1. */
 export const TOLERANCE: Record<FactorKey, number> = {
@@ -14,6 +14,7 @@ export const TOLERANCE: Record<FactorKey, number> = {
   smoky: 5, // smoky days in the quarter
   wet: 10, // wet days in the quarter
   travel: 2, // hours door to trailhead
+  budget: 500, // dollars over the budget (typical trip for 2 people, 3 nights)
 }
 
 /** Crowd bands: crowd_level < 0.4 quiet, < 0.7 moderate, else busy. */
@@ -31,9 +32,11 @@ export interface Limits {
   wet: number | null
   /** Max door-to-trailhead hours. null = Any or no home city. */
   travelHr: number | null
+  /** Max typical trip cost in dollars (2 travellers, 3 nights, default mode). null = Any or no home city. */
+  budget: number | null
 }
 
-export const NO_LIMITS: Limits = { temp: null, crowd: null, smoky: null, wet: null, travelHr: null }
+export const NO_LIMITS: Limits = { temp: null, crowd: null, smoky: null, wet: null, travelHr: null, budget: null }
 
 /**
  * Maps the 0..1 crowd ratio onto a continuous "levels" scale so that one level is one band:
@@ -112,8 +115,9 @@ const CROWD_LIMIT_LABEL = ['Quiet', 'Moderate', 'Busy']
 /**
  * @param months the three HikeMonth rows of the chosen quarter
  * @param travel the hike's travel row for the chosen home city, or null if no city is picked
+ * @param tripTotal typical trip cost in dollars for the chosen city and quarter (see lib/tripBudget.ts), or null when there is no city
  */
-export function computeMatch(months: HikeMonth[], travel: Travel | null, limits: Limits): MatchResult {
+export function computeMatch(months: HikeMonth[], travel: Travel | null, limits: Limits, tripTotal: number | null = null): MatchResult {
   const q = quarterValues(months)
   const factors: FactorResult[] = []
 
@@ -150,6 +154,8 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
 
   const hours = travel ? travelHours(travel) : null
   add('travel', hours, limits.travelHr === null ? null : `${limits.travelHr} h`, limits.travelHr !== null, (v) => v - (limits.travelHr ?? 0), limits.travelHr === null)
+
+  add('budget', tripTotal, limits.budget === null ? null : `$${limits.budget.toLocaleString('en-US')}`, limits.budget !== null, (v) => v - (limits.budget ?? 0), limits.budget === null)
 
   const active = factors.filter((f) => f.active)
   const matchValue = active.length ? (100 * sum(active.map((f) => f.score))) / active.length : 100

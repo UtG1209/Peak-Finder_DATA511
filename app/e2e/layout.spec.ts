@@ -29,7 +29,7 @@ for (const { w, h } of SIZES) {
 test('hike page on a phone: 16 px gutter, one column, 44 px controls, chart text 12 px or more', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(URLS['hike page'])
-  await expect(page.locator('.costbars')).toBeVisible()
+  await expect(page.locator('.costspread')).toBeVisible()
   const gutter = await page.locator('.hp-wrap').nth(1).evaluate((el) => parseFloat(getComputedStyle(el).paddingLeft))
   expect(gutter).toBe(16)
   // one column: the photo is as wide as the page and the title block sits under it
@@ -48,9 +48,8 @@ test('hike page on a phone: 16 px gutter, one column, 44 px controls, chart text
   })
   expect(small).toEqual([])
   const tiny = await page.evaluate(() => {
-    const svg = document.querySelector('.costbars') as SVGSVGElement
-    const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width
-    return [...svg.querySelectorAll('text')].map((t) => ({ t: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * scale })).filter((x) => x.px < 11.9)
+    const box = document.querySelector('.costspread') as HTMLElement
+    return [...box.querySelectorAll<HTMLElement>('.sp-name, .sp-nums, .sp-sd, .sp-legend li, .sp-seg span')].map((t) => ({ t: t.textContent, px: parseFloat(getComputedStyle(t).fontSize) })).filter((x) => x.px < 11.9)
   })
   expect(tiny).toEqual([])
 })

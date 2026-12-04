@@ -191,12 +191,12 @@ test('metric units reach the strip, the profile axes and the facts', async ({ pa
   await expect(page.locator('.elevchart')).toContainText('Elevation (m)')
 })
 
-test('what it costs still works: click a segment for its line items and source', async ({ page }) => {
+test('what it costs still works: click a row for its quarterly numbers, line items and source', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('#cost-h')).toBeVisible()
-  await expect(page.locator('svg.costbars')).toBeVisible()
-  await expect(page.getByText('Typical, from past data. Not a price quote.')).toBeVisible()
-  await page.locator('svg.costbars .seg').first().click()
+  await expect(page.locator('.costspread')).toBeVisible()
+  await expect(page.locator('.cost-panel .fine')).toHaveText('Typical, from past data. Not a price quote.')
+  await page.locator('.costspread .sp-row').first().click()
   await expect(page.locator('.costdetail')).toContainText('Source:')
 })
 

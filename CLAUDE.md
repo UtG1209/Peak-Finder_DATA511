@@ -54,7 +54,7 @@ One static web app that helps a hiker answer three questions in order:
 
 ### Entry flow (decided 2026-12-03; static pages in `app/public/flow/`, vanilla HTML, CSS and JS that use the design tokens)
 
-Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero, "Welcome to Peak Finder", one **Start hiking** button, no trail section and no photo-credits block; each photo carries its own Commons credit line) → **Choice** (`flow/choice/`: a trail signpost with two arms, each with a live preview) → either **Random hike selector** (`flow/random/`: a wall of the hikes' photos and a ring that spins over the user's top matches; when it lands the photo fills the screen and the ring becomes the "turn the year on one hike" dial; **Open this hike** goes to the real hike page) or **Find your own hike** (the real Explore screen below, opened with `go=1`). The selector has a Find your own hike button; Explore has a Random hike selector button in its rail and its "Peak Finder" wordmark returns to the landing. The numbers in `flow/random/data.js` are a snapshot of `app/public/data` (cost, travel and monthly values for all 23 hikes); regenerate them when the data changes. The app's root URL still opens Explore.
+Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero, "Welcome to Peak Finder", one **Start hiking** button, no trail section and no photo-credits block; each photo carries its own Commons credit line) → **Choice** (`flow/choice/`: a trail signpost with two arms, each with a live preview) → either **Random hike selector** (`flow/random/`: a wall of the hikes' photos and a ring that spins over the user's top matches; when it lands the photo fills the screen and the ring becomes the "turn the year on one hike" dial; **Open this hike** goes to the real hike page) or **Find your own hike** (the real Explore screen below, opened with `go=1`). The selector has a Find your own hike button; Explore has a Random hike selector button in its rail and its "Peak Finder" wordmark returns to the landing. The numbers in `flow/random/data.js` are a snapshot of `app/public/data` (cost, travel and monthly values for all 23 hikes); regenerate them when the data changes. The app's bare root URL (no hash) now redirects to the landing page (an inline script in `app/index.html`); any route such as `#/`, `#/hike/<id>` or `#/?go=1`, and `?app=1`, still opens the app directly, so shared links and the flow's own links work.
 
 ### Explore (one screen; it is the "Find your own hike" step of the entry flow)
 
@@ -68,11 +68,12 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     Chicago (ORD), Atlanta (ATL), New York (NYC), Washington DC (DCA). Plus "Skip".
   - Quarter chips Q1–Q4 with months under them (Q1 Jan–Mar …). Default = next quarter.
   - Filters, all starting wide open so the map is never empty on arrival, labelled in real units:
-    - Temperature: two-handle range for typical daytime high, °F.
+    - Max trip budget comes first (see below), then temperature: two-handle range for typical daytime high, °F.
     - Crowds: max level (Quiet / Moderate / Busy / Any).
     - Air quality: max smoky days in the quarter.
     - Rain: max wet days in the quarter.
     - Max travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
+    - Max trip budget: dollars, typical trip for 2 travellers and 3 nights by the hike's default way of getting there (`lib/tripBudget.ts`, the same trip the hover card quotes); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
     - Difficulty chips (Easy / Moderate / Hard) and a "Has 3D walk" switch.
     - Each slider shows a tiny histogram of how many hikes sit at each value.
   - **Ranked list** of matching peaks with match % (replaces the paper's "Filtered parks" chips; it is also
@@ -96,7 +97,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 - **"Not sure? Spin the wheel"** button opens the random picker: a wheel of the top 12 matching hikes,
   weighted by match %; lands, shows the card with Open / Spin again. Reduced motion → picks at once.
 - **Empty state**: never blank. "No hike fits all your limits. Allowing Busy crowds adds 6." with a one-click fix.
-- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate&3d=1&units=metric&go=1&pick=angels-landing&view=3d`; `view=3d` only when the 3D view is on),
+- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=angels-landing&view=3d`; `view=3d` only when the 3D view is on),
   plus a Share link button (it copies the link with `go=1`, so it opens unblurred). `units=metric` switches °F/mi/ft to °C/km/m on the card, list and sliders. Back always works.
 
 ### Hike page (one scrolling page)
@@ -110,7 +111,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 - **Advice vs data**: the claim, what the data says, a two-bar chart when the numbers are comparable, the source; steps through the hike's cards.
 - **On the trail — elevation profile with time** (the two-hump chart on the paper):
   - X = distance, Y = elevation, with axes and units. Out-and-back hikes show the climb and the return.
-  - User sets a **start time** (default: 1 hour after sunrise in the chosen quarter's middle month).
+  - User sets a **start time** (default: 1 hour after sunrise in the chosen quarter's middle month) and can enter **their own walking speed** (flat ground, mph or km/h to match the units; default is the typical Tobler pace, about 3.1 mph). The speed scales every Tobler step (`speedFactorFor` in `models/checkpoints.ts`), so the clock times, the finish, the daylight check, the scrubber and the selection bar's checkpoint time all change; the 10 minute stops do not. The chart's x axis stays distance.
   - Checkpoints C0…Cn (trailhead, named landmarks, summit/turnaround) are marked on the profile with the
     **clock time you reach each one going up and again coming back**.
   - A **time scrubber**: drag along the profile or a time slider; a hiker marker shows _where you are at that
@@ -119,11 +120,11 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     (C0 → summit → C0 for out-and-back). Arrow keys do the same.
   - A daylight band (sunrise–sunset for the quarter) shows whether you finish before dark; if not, a warning
     in words.
-- **What it costs** (stacked bars, not a pie — the pie on the orange sticky note was rejected):
-  - Four bars Q1–Q4, each stacked: lodging, food, transport, activity (entry/permit), and a hatched 15% buffer on top.
-  - Total on each bar; cheapest and best quarter labelled.
+- **What it costs** (average against variance across the four quarters, decided 2026-12-03 after the professor's feedback; no per-quarter bars, no pie):
+  - Built with the dataviz skill, colours `--viz-1..4` (validated for both themes; labels inside fills are near-black for 4.5:1). A hero figure (the average trip for the chosen way of getting there, and how much flying or driving would save), then View 1: a stacked horizontal bar chart of the average trip on a dollar axis, flying and driving (24 px bars, 2 px gaps, a label inside a segment only when it fits, one total at the bar end, hover and keyboard tooltips). View 2: how much each part moves between quarters, four dots (Q1 to Q4) per row on that row's own zoomed scale with the middle band, the average tick and the extremes named, plus the standard deviation ("± $98, 6.3%"); parts that never move say "Same in every quarter". "Show as table" gives average, variance ($²), standard deviation, spread % and the lowest and highest quarter. All maths in `lib/costSpread.ts`.
   - Controls: home city, party size, nights, drive or fly (default = shorter door to trailhead), with live "what if" lines (one more night, drive instead, more travellers) from `lib/costWhatIf.ts`. With Drive chosen, facts appear under the controls (`lib/driveFacts.ts`): distance in mi and km, hours, the average speed those two imply (`drive_mi / drive_hr`, no data field), fuel price and economy, and each fuel line with its source.
-  - Click a segment → popover with its line items and source. The selected bar is labelled directly (no detached legend), quarter labels and segments are keyboard buttons, and Esc closes the popover.
+  - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a till slip with every line item and its arithmetic, subtotal, 15% buffer, total and per traveller, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights step in halves** (1½ nights); the rental car is charged by the started day.
+  - Click (or Enter on) a row → the four quarterly numbers, its variance and the line items with their sources. Rows are keyboard buttons and Esc closes the detail.
   - Label: "Typical, from past data. Not a price quote."
 - **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length, gain, top elevation and the 12 monthly highs; at least one from another park).
 

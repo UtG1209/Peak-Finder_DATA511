@@ -6,7 +6,7 @@ import type { HikeMonth } from '../data/schema'
 import { fmtTemp, fmtTempDelta, type Units } from './units'
 
 export interface ReasonRow {
-  key: 'temp' | 'smoky' | 'crowd' | 'wet' | 'travel'
+  key: 'temp' | 'smoky' | 'crowd' | 'wet' | 'travel' | 'budget'
   label: string
   value: string
   note: string
@@ -49,5 +49,7 @@ export function reasonRows(result: MatchResult, months: HikeMonth[], units: Unit
   rows.push({ key: 'wet', label: 'Wet days', value: w === null ? '—' : plural(Math.round(w), 'day'), ...status('wet', days) })
   const tr = f('travel')
   if (tr.value !== null) rows.push({ key: 'travel', label: 'Door to trailhead', value: `${tr.value.toFixed(1)} h`, ...status('travel', (d) => `${d.toFixed(1)} h`) })
+  const b = result.factors.find((x) => x.key === 'budget')
+  if (b && b.active && b.value !== null) rows.push({ key: 'budget', label: 'Typical trip', value: `$${Math.round(b.value / 10) * 10}`.replace(/\B(?=(\d{3})+(?!\d))/g, ','), ...status('budget', (d) => `$${Math.round(d / 10) * 10}`) })
   return rows
 }

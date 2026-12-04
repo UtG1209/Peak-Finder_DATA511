@@ -12,8 +12,8 @@ import { Icon } from '../../components/Icon'
 import { StatusIcon } from '../../components/StatusIcon'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { checkpointLabel, daylightVerdict, durationLabel, latestStart, trailCurve, trailHeadline, turnaroundEvent } from '../../lib/trail'
-import { fmtDist, fmtElev, type Units } from '../../lib/units'
-import { defaultStartMin, eventIndexAt, finishTime, formatClock, parseClock, positionAt, stepTime, timeAtWalked, timeline } from '../../models/checkpoints'
+import { fmtDist, fmtElev, fmtSpeed, speedFromKmh, speedToKmh, speedUnit, type Units } from '../../lib/units'
+import { defaultStartMin, eventIndexAt, FLAT_KMH, finishTime, formatClock, parseClock, positionAt, SPEED_RANGE_KMH, speedFactorFor, stepTime, timeAtWalked, timeline } from '../../models/checkpoints'
 import { useSelection } from './selectionContext'
 import './trail.css'
 
@@ -72,14 +72,26 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
   const defaultStart = defaultStartMin(mid.sunrise)
   const selection = useSelection()
 
-  const { startOverride, setStartOverride } = selection
+  const { startOverride, setStartOverride, speedKmh, setSpeedKmh } = selection
+  const speedFactor = speedFactorFor(speedKmh)
+  // the box holds what the person is typing; the model only gets a value inside the allowed range
+  const [speedText, setSpeedText] = useState('')
+  const [typing, setTyping] = useState(false)
+  const shownSpeed = typing ? speedText : (speedFromKmh(speedKmh ?? FLAT_KMH, units)).toFixed(1)
+  const speedLo = speedFromKmh(SPEED_RANGE_KMH[0], units)
+  const speedHi = speedFromKmh(SPEED_RANGE_KMH[1], units)
   const start = startOverride ?? defaultStart
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
   const [syncedCp, setSyncedCp] = useState<number | null>(null)
   const [photoFailed, setPhotoFailed] = useState<string | null>(null)
 
   const hasCheckpoints = profile.checkpoints.length >= 2 && profile.points.length >= 2
-  const tl = useMemo(() => (hasCheckpoints ? timeline(profile, start, roundTrip) : null), [profile, start, roundTrip, hasCheckpoints])
+  const tl = useMemo(() => (hasCheckpoints ? timeline(profile, start, roundTrip, speedFactor) : null), [profile, start, roundTrip, hasCheckpoints, speedFactor])
+  const typicalMinutes = useMemo(() => {
+    if (!hasCheckpoints) return null
+    const base = timeline(profile, start, roundTrip)
+    return finishTime(base) - start
+  }, [profile, start, roundTrip, hasCheckpoints])
   const curve = useMemo(() => trailCurve(profile, roundTrip), [profile, roundTrip])
   if (!tl) {
     return (
@@ -152,7 +164,7 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
           {verdict.finishesAfterSunset
             ? <> and finish {durationLabel(-verdict.marginMin)} after the {formatClock(verdict.sunsetMin)} sunset.</>
             : <> and finish {durationLabel(verdict.marginMin)} before sunset ({formatClock(verdict.sunsetMin)}, typical for past years).</>}
-          {' '}{durationLabel(duration)} including stops.
+          {' '}{durationLabel(duration)} including stops{speedKmh === null ? '' : `, at your ${fmtSpeed(speedKmh, units)} pace`}.
         </p>
         {verdict.finishesAfterSunset
           ? <p className="tr-hz"><StatusIcon status="warn" size={20} /><span><b>After dark:</b> you would finish at {formatClock(verdict.finishMin)}, {durationLabel(-verdict.marginMin)} after sunset. Start by {formatClock(latestStart(verdict))} to be back in daylight, or carry a headlamp.</span></p>
@@ -167,7 +179,27 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
               <input type="time" step={300} value={toInput(start)} onChange={(e) => e.target.value && setStartOverride(parseClock(e.target.value))} />
             </label>
             {startOverride !== null && <button type="button" className="linkbtn" onClick={() => setStartOverride(null)}>Use sunrise + 1 h ({formatClock(defaultStart)})</button>}
-            <span className="fine">{roundTrip ? 'Out and back on the same trail. ' : ''}Tobler pace, 10 min at each stop.</span>
+            <label className="speedbox"><span>Your walking speed</span>
+              <input
+                type="number" inputMode="decimal" min={Number(speedLo.toFixed(1))} max={Number(speedHi.toFixed(1))} step={0.1} value={shownSpeed}
+                aria-describedby="speed-help"
+                onFocus={() => { setTyping(true); setSpeedText(shownSpeed) }}
+                onChange={(e) => {
+                  setSpeedText(e.target.value)
+                  const v = parseFloat(e.target.value)
+                  if (Number.isFinite(v) && v >= speedLo && v <= speedHi) setSpeedKmh(speedToKmh(v, units))
+                }}
+                onBlur={() => setTyping(false)}
+              />
+              <span aria-hidden="true">{speedUnit(units)}</span>
+            </label>
+            {speedKmh !== null && <button type="button" className="linkbtn" onClick={() => { setSpeedKmh(null); setTyping(false) }}>Use the typical pace ({fmtSpeed(FLAT_KMH, units)})</button>}
+            <span className="fine" id="speed-help">
+              {roundTrip ? 'Out and back on the same trail. ' : ''}
+              {speedKmh === null
+                ? `Typical pace (Tobler, ${fmtSpeed(FLAT_KMH, units)} on flat ground), 10 min at each stop. Enter your own speed on flat ground, ${speedLo.toFixed(1)} to ${speedHi.toFixed(1)} ${speedUnit(units)}.`
+                : `Your pace: ${fmtSpeed(speedKmh, units)} on flat ground, scaled up and down hills like the typical pace. 10 min at each stop.${typicalMinutes !== null ? ` The typical hiker takes ${durationLabel(typicalMinutes)}; you take ${durationLabel(duration)}.` : ''}`}
+            </span>
           </div>
 
           <div
@@ -245,7 +277,7 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
           </table>
         </div>
       </details>
-      <p className="fine">Typical walking times from a standard hiking-speed model (Tobler's hiking function on the elevation profile, scaled to the official trail length, plus 10 minutes at each stop), with past-years sunrise and sunset. Not a forecast; your pace will differ.</p>
+      <p className="fine">Typical walking times from a standard hiking-speed model (Tobler's hiking function on the elevation profile, scaled to the official trail length, plus 10 minutes at each stop), with past-years sunrise and sunset. Enter your own walking speed above to see the chart, the times and the daylight check change. Not a forecast.</p>
     </>
   )
 }

@@ -12,7 +12,7 @@ test('Show hikes reveals a map that has size, a canvas and bubbles', async ({ pa
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/Peak-Finder_DATA511/') && !r.url().endsWith('favicon.ico')) failed.push(`${r.status()} ${r.url()}`) })
 
-  await page.goto('./')
+  await page.goto('./#/')
   const guide = page.locator('.guide')
   await expect(guide).toBeVisible()
   await expect(page.locator('#mapPane')).toHaveClass(/blurred/) // blurred until the user presses Show hikes
@@ -47,7 +47,7 @@ test('a hike opens with its cost graph and Back returns to a visible map', async
   await page.locator('#detail').getByRole('button', { name: /Open this hike/ }).click()
   await expect(page).toHaveURL(/#\/hike\//)
   await expect(page.locator('#cost-h')).toBeVisible()
-  await expect(page.locator('svg.costbars')).toBeVisible()
+  await expect(page.locator('.costspread')).toBeVisible()
   await expect(page.locator('.when-q .wq')).toHaveCount(4)
 
   await page.getByRole('link', { name: /Back to map/ }).first().click()

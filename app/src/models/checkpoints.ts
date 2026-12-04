@@ -12,6 +12,14 @@ export const SMOOTH_WINDOW_M = 50
 export const MAX_SLOPE = 0.6
 export const toblerSpeedKmh = (slope: number) => 6 * Math.exp(-3.5 * Math.abs(slope + 0.05))
 
+/** Tobler's speed on flat ground, km/h (about 5.0, 3.1 mph). This is what "your walking speed" means: how fast you walk on level ground. */
+export const FLAT_KMH = toblerSpeedKmh(0)
+/** Slowest and fastest flat-ground speed the Hike page accepts, km/h (a slow stroll to a fast trail pace). */
+export const SPEED_RANGE_KMH = [1.5, 8] as const
+/** The multiplier on every Tobler step for a hiker whose flat-ground speed is `flatKmh`; null = the typical hiker, factor 1. */
+export const speedFactorFor = (flatKmh: number | null): number =>
+  flatKmh === null ? 1 : Math.max(SPEED_RANGE_KMH[0], Math.min(SPEED_RANGE_KMH[1], flatKmh)) / FLAT_KMH
+
 export type Direction = 'up' | 'down' // "up" = outbound from the trailhead, "down" = the return leg
 
 export interface TimelineEvent {
@@ -38,7 +46,7 @@ interface Step {
   runM: number
 }
 
-export type Timeline = TimelineEvent[] & { readonly startMin: number; readonly profile: Profile }
+export type Timeline = TimelineEvent[] & { readonly startMin: number; readonly profile: Profile; readonly speedFactor: number }
 
 /** Centered moving average of the elevations over ~SMOOTH_WINDOW_M (the ends use a shorter window). */
 export function smoothElevations(points: [number, number][], stepM: number): number[] {
@@ -52,7 +60,7 @@ export function smoothElevations(points: [number, number][], stepM: number): num
   })
 }
 
-function stepsFor(profile: Profile, reverse: boolean): Step[] {
+function stepsFor(profile: Profile, reverse: boolean, speedFactor = 1): Step[] {
   const scale = profile.nps_length_m / profile.osm_length_m
   const raw = reverse ? [...profile.points].reverse() : profile.points
   const smooth = smoothElevations(raw, profile.step_m)
@@ -64,7 +72,7 @@ function stepsFor(profile: Profile, reverse: boolean): Step[] {
     const runM = Math.abs(d1 - d0) * scale
     if (runM === 0) continue
     const slope = Math.max(-MAX_SLOPE, Math.min(MAX_SLOPE, (e1 - e0) / runM))
-    const speed = toblerSpeedKmh(slope) // km/h
+    const speed = toblerSpeedKmh(slope) * speedFactor // km/h
     steps.push({ from: d0, to: d1, elevFrom: e0, elevTo: e1, runM, minutes: (runM / 1000 / speed) * 60 })
   }
   return steps
@@ -101,12 +109,13 @@ const elevationAt = (profile: Profile, d: number): number => {
  * Arrival time at each checkpoint, going out and (for out-and-back) coming back.
  * @param startMin clock start time in minutes after midnight (e.g. 7:00 am = 420)
  * @param roundTrip true for out-and-back (return along the same profile); false for loops and one-way routes
+ * @param speedFactor 1 = the typical hiker; 1.2 = 20% faster on every step (see speedFactorFor)
  */
-export function timeline(profile: Profile, startMin: number, roundTrip = true): Timeline {
+export function timeline(profile: Profile, startMin: number, roundTrip = true, speedFactor = 1): Timeline {
   const scale = profile.nps_length_m / profile.osm_length_m
   const cps = [...profile.checkpoints].sort((a, b) => a.dist_m - b.dist_m)
-  const out = stepsFor(profile, false)
-  const back = roundTrip ? stepsFor(profile, true) : []
+  const out = stepsFor(profile, false, speedFactor)
+  const back = roundTrip ? stepsFor(profile, true, speedFactor) : []
   const events: TimelineEvent[] = []
   let t = startMin
   let walked = 0
@@ -135,7 +144,7 @@ export function timeline(profile: Profile, startMin: number, roundTrip = true): 
       t += stop
     }
   }
-  return Object.assign(events, { startMin, profile })
+  return Object.assign(events, { startMin, profile, speedFactor })
 }
 
 export interface Position {
@@ -167,7 +176,7 @@ export function positionAt(tl: Timeline, t: number): Position {
     if (t <= departs) return { dist: a.checkpoint.dist_m, elev: a.elevM, dir: a.dir, nextCheckpoint: b, elapsedMin: elapsed, walkedM: a.walkedM } // waiting at a stop
     // Walk along the profile from a to b, spending Tobler time on each step.
     const reverse = b.dir === 'down'
-    const steps = stepsFor(profile, reverse)
+    const steps = stepsFor(profile, reverse, tl.speedFactor)
     let remaining = t - departs
     let pos = a.checkpoint.dist_m
     const target = b.checkpoint.dist_m

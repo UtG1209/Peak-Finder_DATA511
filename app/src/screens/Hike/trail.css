@@ -16,8 +16,8 @@
 .trailsec .tr-panel { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-4); border-top: 1px solid var(--line); }
 
 .trailsec .tr-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
-.trailsec .starttime { display: inline-flex; flex-direction: row; align-items: center; gap: var(--space-2); font-size: var(--fs-body); font-weight: var(--fw-regular); letter-spacing: 0; text-transform: none; color: var(--text-body); }
-.trailsec .starttime input { min-height: var(--hit); padding: 0 var(--space-3); border-radius: var(--radius-3); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: var(--fw-medium) var(--fs-body) var(--font-body); }
+.trailsec .starttime, .trailsec .speedbox { display: inline-flex; flex-direction: row; align-items: center; gap: var(--space-2); font-size: var(--fs-body); font-weight: var(--fw-regular); letter-spacing: 0; text-transform: none; color: var(--text-body); }
+.trailsec .starttime input, .trailsec .speedbox input { min-height: var(--hit); padding: 0 var(--space-3); border-radius: var(--radius-3); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: var(--fw-medium) var(--fs-body) var(--font-body); }
 .trailsec .tr-controls .linkbtn { align-self: center; }
 
 /* the profile */
@@ -106,3 +106,7 @@
   .trailsec .tr-controls { justify-content: flex-start; }
   .trailsec .strip-scroll > table.cptable { min-width: 480px; }
 }
+
+/* the walking-speed box beside the start time */
+.trailsec .speedbox input { width: 5.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+.trailsec .speedbox > span:last-child { color: var(--text-muted); }

@@ -1,5 +1,5 @@
 // All Explore state lives in the URL (CLAUDE.md section 2):
-//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate&3d=1&units=metric&go=1&pick=<id>&view=3d
+//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=<id>&view=3d
 // A missing parameter means "Any" / wide open, so the map is never empty on arrival.
 import type { Quarter } from '../data/schema'
 import type { Difficulty } from './difficulty'
@@ -19,6 +19,7 @@ export interface FilterState {
   smoke: number | null
   rain: number | null
   travel: number | null // max hours
+  budget: number | null // max typical trip cost in dollars (2 travellers, 3 nights); needs a home city
   diff: Difficulty[] // empty = all
   has3d: boolean
   /** `units=metric` switches the words on screen to °C, km and m. The limits themselves stay in °F inside the model. */
@@ -37,6 +38,7 @@ export const RANGES = {
   smoke: [0, 30] as const,
   rain: [0, 30] as const,
   travel: [0, 24] as const,
+  budget: [500, 6000] as const,
 }
 
 export const defaultFilters = (today = new Date()): FilterState => ({
@@ -47,6 +49,7 @@ export const defaultFilters = (today = new Date()): FilterState => ({
   smoke: null,
   rain: null,
   travel: null,
+  budget: null,
   diff: [],
   has3d: false,
   units: 'us',
@@ -78,6 +81,7 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
     smoke: int(params.get('smoke')),
     rain: int(params.get('rain')),
     travel: int(params.get('travel')),
+    budget: int(params.get('budget')),
     diff,
     has3d: params.get('3d') === '1',
     units: params.get('units') === 'metric' ? 'metric' : 'us',
@@ -97,6 +101,7 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   if (f.smoke !== null) p.set('smoke', String(f.smoke))
   if (f.rain !== null) p.set('rain', String(f.rain))
   if (f.travel !== null) p.set('travel', String(f.travel))
+  if (f.budget !== null) p.set('budget', String(f.budget))
   if (f.diff.length) p.set('diff', f.diff.join(','))
   if (f.has3d) p.set('3d', '1')
   if (f.units === 'metric') p.set('units', 'metric')
@@ -113,4 +118,5 @@ export const toLimits = (f: FilterState): Limits => ({
   smoky: f.smoke,
   wet: f.rain,
   travelHr: f.from ? f.travel : null,
+  budget: f.from ? f.budget : null,
 })
