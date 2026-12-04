@@ -6,8 +6,12 @@
 .v3d-hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: var(--fs-small); color: var(--text-muted); white-space: nowrap; }
 .v3d-fail { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: var(--space-3) var(--space-4); border-radius: var(--radius-4); background: var(--surface-2); border: 1px solid var(--line); }
 #mapPane.v3d #legend { bottom: 214px; }
-.v3d-dash { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; z-index: 2; display: flex; align-items: flex-start; gap: var(--space-6); padding: var(--space-3) var(--space-5); overflow: hidden; background: var(--surface); border-top: 1px solid var(--line); }
-.v3d-dash h3 { flex: none; width: 150px; line-height: 1.15; text-wrap: balance; }
+#mapPane.v3d #detail { max-height: calc(100% - 220px); overflow-y: auto; }
+.v3d-dash { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; z-index: 2; display: flex; align-items: flex-start; gap: var(--space-6); padding: var(--space-3) var(--space-5); overflow: hidden; background: var(--surface); border-top: 1px solid var(--line-strong); }
+.dash-title { flex: none; width: 180px; padding-top: var(--space-1); }
+.dash-kicker { margin: 0 0 var(--space-2); color: var(--accent-text); font-size: var(--fs-micro); font-weight: var(--fw-semibold); letter-spacing: .08em; line-height: var(--lh-snug); text-transform: uppercase; }
+.v3d-dash h3 { margin: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-snug) var(--font-display); text-wrap: balance; }
+.dash-note { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: var(--fs-small); line-height: var(--lh-snug); }
 .dash-card { margin: 0; flex: 0 1 260px; min-width: 0; }
 .dash-card.wide { flex-basis: 420px; }
 .dash-card figcaption { font-size: var(--fs-small); color: var(--text-body); margin-bottom: var(--space-1); }

@@ -24,7 +24,7 @@ export function GuideOverlay({ steps, started, onStart, onWheel, onFilters }: Pr
   const next = steps.find((s) => !s.done)
   return (
     <div className="guide" role="region" aria-label="How to use Peak Finder">
-      <h2>Which national-park hike fits your trip?</h2>
+      <h2>Pick where you start, when, and how far you will go.</h2>
       <p className="lede">Say where you start, when you can go and how much heat, crowd, smoke and rain you will put up with. Peaks that fit stay bright on the map; the rest turn into small grey dots.</p>
       <ol className="steps">
         {steps.map((s, i) => (

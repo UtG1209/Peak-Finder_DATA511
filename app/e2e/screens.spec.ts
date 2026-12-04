@@ -6,8 +6,8 @@ const DIR = process.env.SHOTS_DIR
 // THEME=light|dark forces the colour scheme (the app follows the system setting by default).
 const THEME = process.env.THEME === 'light' || process.env.THEME === 'dark' ? process.env.THEME : undefined
 const SIZES = [
-  { tag: 'desktop', width: 1400, height: 850 },
-  { tag: 'mobile', width: 390, height: 844 },
+  { tag: 'desktop', width: 1440, height: 900 },
+  { tag: 'mobile', width: 390, height: 800 },
   { tag: 'tablet', width: 768, height: 1024 },
 ]
 
@@ -20,7 +20,7 @@ async function mapReady(page: Page) {
   await expect(page.locator('.ranked li').first()).toBeAttached() // hidden while the phone sheet is collapsed
 }
 
-const SHOTS: { name: string; url: string; phoneOnly?: boolean; element?: string; ready: (p: Page) => Promise<void> }[] = [
+const SHOTS: { name: string; url: string; phoneOnly?: boolean; desktopOnly?: boolean; element?: string; ready: (p: Page) => Promise<void> }[] = [
   { name: '1-guide', url: './', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
   { name: '2-explore', url: './#/?from=SEA&q=3&go=1', ready: mapReady },
   { name: '3-selected', url: './#/?from=SEA&q=3&go=1&pick=angels-landing', ready: mapReady },
@@ -42,9 +42,11 @@ const SHOTS: { name: string; url: string; phoneOnly?: boolean; element?: string;
   {
     name: '7-hike-cost', // the cost section of the hike page, with a thin slice selected (its leader-line label)
     url: './#/hike/angels-landing?from=SEA&q=3&go=1',
-    element: '.costgrid',
+    element: '.costbars',
     ready: async (p) => { await expect(p.locator('.costbars')).toBeVisible(); await p.locator('.costbars .qbar.sel').scrollIntoViewIfNeeded() },
   },
+  { name: '8-about', url: './#/about', ready: async (p) => { await expect(p.locator('.worked')).toBeVisible() } },
+  { name: '9-3d-dashboard', url: './#/?from=SEA&q=3&go=1&pick=angels-landing&view=3d', desktopOnly: true, ready: async (p) => { await expect(p.locator('.v3d-dash')).toBeVisible(); await expect(p.locator('canvas.v3d-canvas')).toHaveAttribute('data-ready', '1') } },
 ]
 
 test.describe('@visual screenshots', () => {
@@ -52,6 +54,7 @@ test.describe('@visual screenshots', () => {
   for (const size of SIZES) {
     for (const s of SHOTS) {
       if (s.phoneOnly && size.width > 860) continue
+      if (s.desktopOnly && size.width <= 860) continue
       test(`${s.name} ${size.tag}`, async ({ page }) => {
         if (THEME) await page.emulateMedia({ colorScheme: THEME })
         await page.setViewportSize({ width: size.width, height: size.height })

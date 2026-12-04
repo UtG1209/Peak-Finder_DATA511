@@ -126,7 +126,7 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 .viewtoggle .vt-note { margin-left: var(--space-3); padding: 0 var(--space-3); font-size: var(--fs-small); color: var(--text-muted); }
 
 /* guide card on the blurred map */
-.guide { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100% - 40px)); padding: var(--space-6); border-radius: var(--radius-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: var(--space-4); }
+.guide { position: absolute; z-index: 4; right: var(--space-5); top: 50%; transform: translateY(-50%); width: min(420px, calc(100% - 40px)); padding: var(--space-6); border-radius: var(--radius-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: var(--space-4); }
 .guide h2 { font: var(--fw-medium) var(--fs-h2) / var(--lh-snug) var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
 .guide .lede { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-body); }
 .guide .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
@@ -142,13 +142,12 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 /* preview tile: photo first */
 #detail { position: absolute; right: var(--space-5); top: var(--space-5); z-index: 3; width: 316px; max-width: calc(100% - 40px); overflow: hidden; border-radius: var(--radius-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); }
 #detail.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-overlay); }
-#detail .ph { position: relative; height: 208px; background: var(--surface-sunk); }
+#detail .ph { position: relative; height: 192px; background: var(--surface-sunk); }
 #detail .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-#detail .ph-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); background: var(--scrim); border-top: 1px solid var(--line); }
-#detail .photo-credit { margin: 0; font-size: var(--fs-micro); line-height: 1.4; color: var(--muted); }
-#detail .ph-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-micro); font-weight: var(--fw-semibold); color: var(--accent-text); }
+#detail .park { margin: 0; color: var(--accent-text); font-size: var(--fs-micro); font-weight: var(--fw-semibold); letter-spacing: .08em; line-height: var(--lh-snug); text-transform: uppercase; }
 #detail h3 { margin: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-tight) var(--font-display); color: var(--text); text-wrap: balance; }
-#detail .sub { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+#detail .photo-credit { margin: 0; font-size: var(--fs-micro); line-height: 1.4; color: var(--muted); }
+#detail .ph-tag { position: absolute; top: var(--space-3); left: var(--space-3); display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--scrim); color: var(--text); font-size: var(--fs-micro); font-weight: var(--fw-semibold); }
 #detail .tile-x { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1; width: var(--hit); height: var(--hit); min-height: 0; border-radius: var(--radius-3); border: 1px solid var(--line-strong); background: var(--scrim); color: var(--text); font-size: var(--fs-h2); line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
 #detail .tile-x:hover { background: var(--surface-2); }
 #detail .in { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -267,21 +266,22 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
   #legend .lg-title, #legend .lg-note, #legend .lg-hint { display: none; }
   #legend div { gap: var(--space-1); }
 
-  /* the tile: only a pinned hike, only while the list is tucked away; a small photo beside the name, then fit, reasons, cost and the button */
-  #detail { top: auto; right: auto; left: var(--space-3); bottom: calc(var(--sheet-bar) + var(--space-2)); width: min(440px, calc(100% - var(--space-3) * 2)); max-height: calc(100% - var(--hit) * 2 - var(--space-3) * 4 - var(--sheet-bar)); overflow-y: auto; }
+  /* The pinned tile mirrors the photo-led desktop card, with the photo as a full-height side panel. */
+  #detail { display: grid; grid-template-columns: 96px minmax(0, 1fr); top: auto; right: auto; left: var(--space-3); bottom: calc(var(--sheet-bar) + var(--space-2)); width: min(440px, calc(100% - var(--space-3) * 2)); max-height: calc(100% - var(--hit) * 2 - var(--space-3) * 4 - var(--sheet-bar)); overflow-y: auto; }
   #detail:not(.selected), .sheet-peek #detail, .sheet-expanded #detail { display: none; }
-  #detail .ph { height: auto; display: flex; align-items: stretch; gap: var(--space-3); padding: var(--space-3) var(--space-4) 0 var(--space-3); background: none; }
-  #detail .ph img { position: static; flex: none; width: 88px; height: 88px; border-radius: var(--radius-2); }
-  #detail .ph-cap { position: static; flex: 1; min-width: 0; justify-content: center; padding: 0 var(--hit) 0 0; background: none; border: 0; }
-  #detail .ph-tag { display: none; }
+  #detail .ph { position: relative; min-width: 0; height: auto; background: var(--surface-sunk); }
+  #detail .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #detail .ph-tag { top: auto; right: var(--space-1); bottom: var(--space-1); left: var(--space-1); justify-content: center; padding: var(--space-1); font-size: var(--fs-micro); }
+  #detail .park { margin-top: var(--space-6); }
   #detail h3 { font-size: var(--fs-h3); }
   #detail .tile-x { top: var(--space-1); right: var(--space-1); }
-  #detail .in { padding: var(--space-3); gap: var(--space-2); }
+  #detail .in { min-width: 0; padding: var(--space-3); gap: var(--space-2); }
   #detail .rows .row { min-height: 32px; }
-  #detail .rows .row:nth-child(n + 4) { display: none; }
+  #detail .rows .row:nth-child(n + 5) { display: none; }
 
-  /* guide: fits the screen, the lede is dropped, a button opens the filters */
-  .guide { padding: var(--space-4); gap: var(--space-3); }
-  .guide .lede { display: none; }
-  .guide .back { align-self: stretch; justify-content: center; }
+  /* Keep the pins visible above the guide on phones. */
+  .guide { left: var(--space-3); right: var(--space-3); top: auto; bottom: var(--space-4); transform: none; width: auto; max-height: calc(100% - var(--bar-h) - var(--space-4) * 2); overflow-y: auto; padding: var(--space-4); gap: var(--space-3); }
+  .guide .lede { display: block; }
+  .guide h2 { font-size: var(--fs-h3); }
+  .guide .next, .guide .fine, .guide .back { display: none; }
 }

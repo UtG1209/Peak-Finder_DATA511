@@ -32,7 +32,46 @@ test('guide steps tick off and Show hikes unblurs the map', async ({ page }) => 
   await page.getByLabel('Home city').selectOption('SEA')
   await expect(guide.locator('.steps li.done')).toHaveCount(1)
   await guide.getByRole('button', { name: /Show hikes/ }).click()
+  await expect(page).toHaveURL(/go=1/)
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
   await expect(guide).toHaveCount(0)
   await expect(page.locator('.tip')).toContainText('peak')
+})
+
+test('guided card A leaves map pins visible on desktop and phone', async ({ page }) => {
+  const checkVisiblePins = async () => {
+    await page.waitForFunction(() => {
+      const m = (window as unknown as { __map?: { loaded: () => boolean; querySourceFeatures: (s: string) => unknown[] } }).__map
+      return !!m?.loaded() && m.querySourceFeatures('hikes').length > 0
+    })
+    const result = await page.evaluate(() => {
+      const m = (window as unknown as {
+        __map: {
+          querySourceFeatures: (s: string) => { geometry: { coordinates: [number, number] } }[]
+          project: (coordinates: [number, number]) => { x: number; y: number }
+        }
+      }).__map
+      const pane = document.querySelector('#mapPane')!.getBoundingClientRect()
+      const guide = document.querySelector('.guide')!.getBoundingClientRect()
+      const pins = m.querySourceFeatures('hikes').map((feature) => {
+        const point = m.project(feature.geometry.coordinates)
+        return { x: pane.left + point.x, y: pane.top + point.y }
+      }).filter((point) => point.x >= pane.left && point.x <= pane.right && point.y >= pane.top && point.y <= pane.bottom)
+      return { pane: { top: pane.top, height: pane.height, width: pane.width }, guide: { top: guide.top, left: guide.left, right: guide.right },
+        visible: pins.filter((point) => point.x < guide.left || point.x > guide.right || point.y < guide.top || point.y > guide.bottom).length }
+    })
+    expect(result.visible, 'at least one map pin stays outside the guide card').toBeGreaterThan(0)
+    return result
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('./')
+  const desktop = await checkVisiblePins()
+  expect(desktop.guide.left).toBeGreaterThan(desktop.pane.width / 2)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.evaluate(() => sessionStorage.removeItem('pf-map-view')) // each viewport gets the fresh whole-US starting extent
+  await page.goto('./')
+  const phone = await checkVisiblePins()
+  expect(phone.guide.top).toBeGreaterThan(phone.pane.top + phone.pane.height / 3)
 })

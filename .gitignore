@@ -35,6 +35,10 @@ test-results/
 
 # local design screenshots (large; regenerate with the screens spec)
 docs/design/*/
+# Plan 2 design review artifacts are committed so implementation can be checked against them.
+!docs/design/explore/
+!docs/design/about/
+!docs/design/states/
 
 # graphify: keep the report, graph and picture; ignore its cache and working files
 graphify-out/cache/

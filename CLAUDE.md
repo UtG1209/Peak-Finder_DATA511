@@ -56,7 +56,7 @@ One static web app that helps a hiker answer three questions in order:
 
 - **Guided start (the "web navigator")**: on arrival the **map is blurred** and a card says what to do next in three steps
   (1 home city or skip, 2 quarter, 3 limits), with a **Show hikes** button. Pressing it (`go=1` in the URL) unblurs the map and shows
-  the peaks, the filtered-out markers, the legend, the hike card and a short "What next?" tip. Every limit starts wide open, and any step can be skipped.
+  the peaks, the filtered-out markers, the legend, the hike card and a short "What next?" tip. The guide sits to the right on desktop and low on phones so pins remain visible around it. Every limit starts wide open, and any step can be skipped.
 - **Left rail** (a ruled form; the steps are numbered only in the guide, there is no Beta badge)
   - "Peak Finder" wordmark and the theme toggle.
   - Home city: a **dropdown of 10 cities** (not free text; we only have travel/cost data for these):

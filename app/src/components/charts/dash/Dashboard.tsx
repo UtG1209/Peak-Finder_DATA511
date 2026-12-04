@@ -13,7 +13,11 @@ interface Props {
 export function Dashboard({ hikeName, matches, months, quarter }: Props) {
   return (
     <section className="v3d-dash" aria-label={`Dashboard for ${hikeName}`}>
-      <h3>{hikeName}</h3>
+      <div className="dash-title">
+        <p className="dash-kicker">Linked dashboard</p>
+        <h3>{hikeName}</h3>
+        <p className="dash-note">Typical conditions from past years</p>
+      </div>
       <QuarterMatch hikeName={hikeName} matches={matches} selectedQuarter={quarter} />
       <MonthCrowdSmoke hikeName={hikeName} months={months} selectedQuarter={quarter} />
     </section>

@@ -34,6 +34,9 @@ test('switching to 3D shows a canvas with size and no page errors; 2D -> 3D -> 2
   await expect(page.locator('#mapPane canvas.maplibregl-canvas')).toHaveCount(0)
   await expect(page.locator('.v3d-dash')).toBeVisible()
   await expect(page.locator('.v3d-dash svg').first()).toBeVisible()
+  const detailBox = (await page.locator('#detail').boundingBox())!
+  const dashboardBox = (await page.locator('.v3d-dash').boundingBox())!
+  expect(detailBox.y + detailBox.height).toBeLessThanOrEqual(dashboardBox.y)
   await expect(page).toHaveURL(/view=3d/)
   for (const k of ['from=SEA', 'q=3', 'go=1', 'pick=angels-landing']) await expect(page).toHaveURL(new RegExp(k))
 

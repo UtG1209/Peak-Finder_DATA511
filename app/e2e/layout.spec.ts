@@ -64,6 +64,8 @@ test('phone: the legend is a compact row with words, and the tile shows photo, n
   for (const word of ['Easy', 'Moderate', 'Hard', 'Filtered out', '3D walk ready']) await expect(legend).toContainText(word)
   const tile = page.locator('#detail')
   await expect(tile.locator('img')).toBeVisible()
+  await expect(tile.locator('.ph-tag')).toBeVisible() // the selected hike has a 3D walk, including on phone
+  expect((await tile.locator('img').boundingBox())!.width).toBeGreaterThan(90) // photo-led side panel, not a tiny thumbnail
   await expect(tile.getByRole('heading', { name: 'Angels Landing' })).toBeVisible()
   await expect(tile.locator('.fit-pct')).toBeVisible()
   await expect(tile.locator('.row').first()).toBeVisible()
