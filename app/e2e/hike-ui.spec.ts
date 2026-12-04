@@ -205,7 +205,6 @@ test('keyboard: the nav links jump to their section, and the hero frame opens th
   await frame.focus()
   await expect(frame).toBeFocused()
   await page.keyboard.press('Enter')
-  await expect(page.locator('.cloud-transition[data-direction="in"]')).toBeVisible()
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
 })
 

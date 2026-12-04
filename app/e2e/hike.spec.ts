@@ -250,28 +250,15 @@ test('similar hikes: opening one starts at the top of the page', async ({ page }
   await expect(page.locator('.hp-head h1')).toBeInViewport()
 })
 
-test('Walk it in 3D plays the clouds then opens the walk; coming back plays them in reverse at the same scroll', async ({ page }) => {
+test('Walk it in 3D opens the walk at once; coming back restores the same scroll', async ({ page }) => {
   await page.route('**/walks/angels_landing/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>walk</title>' }))
   await page.goto(URL)
   await ready(page)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 900 }) // the page scrolls inside .hikepage
   // a real click would scroll the link into view first; click it in place so the saved position is the 900 we set
   await page.getByRole('link', { name: /Walk it in 3D/ }).first().evaluate((a: HTMLElement) => a.click())
-  await expect(page.locator('.cloud-transition[data-direction="in"]')).toBeVisible()
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
   await page.goBack()
-  await expect(page.locator('.cloud-transition[data-direction="out"]')).toBeVisible()
-  await expect(page.locator('.cloud-transition')).toHaveCount(0, { timeout: 15_000 }) // the reverse clouds take longer on a loaded CI runner
+  await expect(page.locator('.hp-head h1')).toHaveText('Angels Landing')
   await expect.poll(() => page.evaluate(() => document.querySelector('.hikepage')!.scrollTop)).toBeGreaterThan(500)
-})
-
-test('with reduced motion the walk transition is a short fade without cloud layers', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.route('**/walks/angels_landing/**', (r) => r.fulfill({ contentType: 'text/html', body: '<title>walk</title>' }))
-  await page.goto(URL)
-  await ready(page)
-  await page.getByRole('link', { name: /Walk it in 3D/ }).first().click()
-  await expect(page.locator('.cloud-transition.reduced')).toBeVisible()
-  await expect(page.locator('.ct-layer')).toHaveCount(0)
-  await page.waitForURL(/walks\/angels_landing\/index\.html/)
 })

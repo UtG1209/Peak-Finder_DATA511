@@ -24,7 +24,6 @@ import { MatchCut } from './MatchCut'
 import { SelectionBar } from './SelectionBar'
 import { heroStats } from '../../models/heroStats'
 import { TrailSection } from './TrailSection'
-import CloudTransition from '../../components/CloudTransition'
 import { saveWalkReturn } from '../../lib/walkReturn'
 import { useWalkReturn } from './useWalkReturn'
 import { SimilarHikes } from './SimilarHikes'
@@ -48,7 +47,7 @@ function HikePage() {
   // a new page: put keyboard and screen-reader focus on its title, so Tab starts at the top of this page and the change is announced
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => { title.current?.focus({ preventScroll: true }) }, [id])
-  const { openingWalk, setOpeningWalk, returning, setReturnY } = useWalkReturn(id)
+  const { returning } = useWalkReturn(id)
   // opening another hike (a Similar hikes card) starts at the top. The page scrolls inside .hikepage, not the window.
   // Coming back from a 3D walk keeps its own saved position instead (useWalkReturn).
   useEffect(() => {
@@ -103,7 +102,7 @@ function HikePage() {
   const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name })
 
   const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })
-  const startWalk = () => { saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY); setOpeningWalk(true) }
+  const startWalk = () => saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY)
 
   return (
     <main className="hikepage">
@@ -141,8 +140,6 @@ function HikePage() {
       <div className="hp-wrap">
         <p className="fine hp-foot">Every number on this page is typical, from past years (not a forecast or a price quote). <Link to="/about">How the numbers are made: About the data</Link>.</p>
       </div>
-      {openingWalk && walkHref && <CloudTransition hikeId={hike.id} season={sel.season} onDone={() => window.location.assign(walkHref)} />}
-      {returning && !openingWalk && <CloudTransition direction="out" hikeId={hike.id} season={sel.season} onDone={() => setReturnY(null)} />}
     </main>
   )
 }
