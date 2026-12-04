@@ -42,8 +42,8 @@ for (const size of [{ tag: 'desktop', width: 1400, height: 850 }, { tag: 'phone'
     }
     await page.keyboard.press('Enter')
     await expect(page.locator('.wq.on')).toContainText('Q2')
-    // 6. cost chart: a stacked segment opens its line items, Escape closes them
-    await tabTo(page, `(el) => el.classList.contains('seg')`, 'a cost segment')
+    // 6. cost chart: a row opens its quarterly numbers and line items, Escape closes them
+    await tabTo(page, `(el) => el.classList.contains('sp-row')`, 'a cost row')
     await page.keyboard.press('Enter')
     await expect(page.locator('.costdetail')).toBeVisible()
     await expect(page.locator('.costdetail .cd-head')).toBeVisible()

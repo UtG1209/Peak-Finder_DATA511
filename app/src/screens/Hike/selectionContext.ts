@@ -12,6 +12,9 @@ export interface Selection {
   /** The start time the user typed on the trail chart, in minutes after midnight, or null = the default (1 hour after sunrise). */
   startOverride: number | null
   setStartOverride: (m: number | null) => void
+  /** The user's own walking speed on flat ground, km/h, or null = the typical hiker (Tobler). Shared so the selection bar's clock times agree with the chart. */
+  speedKmh: number | null
+  setSpeedKmh: (v: number | null) => void
 }
 
 export const SelectionCtx = createContext<Selection | null>(null)

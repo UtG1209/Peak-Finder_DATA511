@@ -39,7 +39,7 @@
 .ctl-h span:first-child, .group > .ctl-h span { font-size: var(--fs-body); font-weight: var(--fw-medium); }
 .val { font: var(--fw-semibold) var(--fs-num-s) / 1.2 var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--accent-text); text-align: right; }
 .val.off { color: var(--text-muted); }
-.ctl.disabled { opacity: 0.6; }
+.ctl.disabled .hist, .ctl.disabled input.r { opacity: 0.5; } /* dim the control, not its words: the note and value keep 4.5:1 */
 .ctl .note { font-size: var(--fs-small); color: var(--text-muted); }
 
 /* range slider: native inputs (keyboard + spoken values), custom look. Histogram bars sit above the track. */

@@ -25,7 +25,7 @@ test('empty state offers a one-click fix that brings hikes back', async ({ page 
 })
 
 test('guide steps tick off and Show hikes unblurs the map', async ({ page }) => {
-  await page.goto('./')
+  await page.goto('./#/')
   const guide = page.locator('.guide')
   await expect(guide.locator('.steps li')).toHaveCount(3)
   await expect(guide.locator('.steps li.now')).toHaveCount(1)
@@ -74,4 +74,28 @@ test('guided card A leaves map pins visible on desktop and phone', async ({ page
   await page.goto('./')
   const phone = await checkVisiblePins()
   expect(phone.guide.top).toBeGreaterThan(phone.pane.top + phone.pane.height / 3)
+})
+
+test('the bare address opens the welcome page, and the app is still one click or one link away', async ({ page }) => {
+  await page.goto('./')
+  await expect(page).toHaveURL(/flow\/landing\/index\.html/)
+  await expect(page.getByRole('heading', { name: /Welcome to Peak Finder/i })).toBeVisible()
+  await page.goto('./#/?q=3&go=1') // a shared link goes straight to Explore
+  await expect(page.locator('#mapPane')).toBeVisible()
+})
+
+test('budget filter: needs a home city, then hikes over the budget turn grey and the URL keeps it', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  const slider = page.getByLabel(/Max trip budget/)
+  await expect(slider).toBeDisabled()
+  await page.getByLabel('Home city').selectOption('SEA')
+  await expect(slider).toBeEnabled()
+  const fitting = async () => Number(await page.locator('#count b').innerText())
+  const all = await fitting()
+  await slider.fill('1500')
+  await expect(page).toHaveURL(/budget=1500/)
+  await expect.poll(fitting).toBeLessThan(all)
+  await slider.fill('6000') // the far end is "Any"
+  await expect(page).not.toHaveURL(/budget=/)
+  await expect.poll(fitting).toBe(all)
 })

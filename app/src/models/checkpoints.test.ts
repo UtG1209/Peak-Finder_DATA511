@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { flatProfile } from '../test/fixtures'
-import { beforeDark, defaultStartMin, eventIndexAt, finishTime, formatClock, parseClock, positionAt, smoothElevations, STOP_MINUTES, stepTime, timeAtWalked, timeline, toblerSpeedKmh } from './checkpoints'
+import { beforeDark, defaultStartMin, eventIndexAt, FLAT_KMH, finishTime, formatClock, parseClock, positionAt, smoothElevations, SPEED_RANGE_KMH, speedFactorFor, STOP_MINUTES, stepTime, timeAtWalked, timeline, toblerSpeedKmh } from './checkpoints'
 
 describe('Tobler speed', () => {
   it('peaks at 6 km/h on a slight downhill (S = -0.05)', () => expect(toblerSpeedKmh(-0.05)).toBeCloseTo(6, 6))
@@ -172,3 +172,29 @@ describe('timeAtWalked (dragging the marker along the profile)', () => {
   })
 })
 
+
+describe('your own walking speed', () => {
+  it('a speed factor of 1 changes nothing', () => {
+    const p = flatProfile()
+    expect(finishTime(timeline(p, 480, true, 1))).toBe(finishTime(timeline(p, 480)))
+  })
+  it('walking twice as fast halves the moving time and leaves the 10 minute stops alone', () => {
+    const p = flatProfile()
+    const slow = timeline(p, 0, true, 1)
+    const fast = timeline(p, 0, true, 2)
+    const stops = slow.reduce((s, e) => s + e.stopMin, 0)
+    expect(finishTime(fast) - stops).toBeCloseTo((finishTime(slow) - stops) / 2, 6)
+  })
+  it('positionAt follows the same speed (the hiker reaches the summit when the timeline says)', () => {
+    const p = flatProfile()
+    const tl = timeline(p, 0, true, 1.5)
+    const turn = [...tl].reverse().find((e) => e.dir === 'up')!
+    expect(positionAt(tl, turn.time).dist).toBeCloseTo(turn.checkpoint.dist_m, 3)
+  })
+  it('speedFactorFor: null is the typical hiker, the typical flat speed is 1, and silly values are clamped', () => {
+    expect(speedFactorFor(null)).toBe(1)
+    expect(speedFactorFor(FLAT_KMH)).toBeCloseTo(1)
+    expect(speedFactorFor(100)).toBeCloseTo(SPEED_RANGE_KMH[1] / FLAT_KMH)
+    expect(speedFactorFor(0)).toBeCloseTo(SPEED_RANGE_KMH[0] / FLAT_KMH)
+  })
+})

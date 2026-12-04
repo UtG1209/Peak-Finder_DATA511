@@ -21,7 +21,7 @@ async function mapReady(page: Page) {
 }
 
 const SHOTS: { name: string; url: string; phoneOnly?: boolean; desktopOnly?: boolean; element?: string; ready: (p: Page) => Promise<void> }[] = [
-  { name: '1-guide', url: './', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
+  { name: '1-guide', url: './#/', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
   { name: '2-explore', url: './#/?from=SEA&q=3&go=1', ready: mapReady },
   { name: '3-selected', url: './#/?from=SEA&q=3&go=1&pick=angels-landing', ready: mapReady },
   {
@@ -42,8 +42,8 @@ const SHOTS: { name: string; url: string; phoneOnly?: boolean; desktopOnly?: boo
   {
     name: '7-hike-cost', // the cost section of the hike page, with a thin slice selected (its leader-line label)
     url: './#/hike/angels-landing?from=SEA&q=3&go=1',
-    element: '.costbars',
-    ready: async (p) => { await expect(p.locator('.costbars')).toBeVisible(); await p.locator('.costbars .qbar.sel').scrollIntoViewIfNeeded() },
+    element: '.cost-grid',
+    ready: async (p) => { await expect(p.locator('.costspread')).toBeVisible(); await p.locator('.costspread').scrollIntoViewIfNeeded() },
   },
   { name: '8-about', url: './#/about', ready: async (p) => { await expect(p.locator('.worked')).toBeVisible() } },
   { name: '9-3d-dashboard', url: './#/?from=SEA&q=3&go=1&pick=angels-landing&view=3d', desktopOnly: true, ready: async (p) => { await expect(p.locator('.v3d-dash')).toBeVisible(); await expect(p.locator('canvas.v3d-canvas')).toHaveAttribute('data-ready', '1') } },

@@ -3,31 +3,35 @@ import { withoutWalk } from './helpers'
 
 const URL = './#/hike/angels-landing?from=SEA&q=3&go=1'
 
-test('keyboard: Tab to a cost segment, Enter opens its line items, Esc closes', async ({ page }) => {
+test('keyboard: Tab to a cost row, Enter opens its quarterly numbers and sources, Esc closes', async ({ page }) => {
   await page.goto(URL)
-  await expect(page.locator('svg.costbars')).toBeVisible()
-  const seg = page.locator('svg.costbars .seg[data-seg$="-lodging"]').first()
-  await seg.focus()
-  await expect(seg).toBeFocused()
+  await expect(page.locator('.costspread')).toBeVisible()
+  const row = page.locator('.costspread [data-spread="lodging"]')
+  await row.focus()
+  await expect(row).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('.costdetail li').first()).toBeVisible()
   await expect(page.locator('.costdetail h3')).toContainText('Lodging')
+  await expect(page.locator('.costdetail')).toContainText('Q1')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.costdetail h3')).toContainText('Pick a part')
+  await expect(page.locator('.costdetail h3')).toContainText('Pick a row')
 })
 
-test('keyboard: a quarter label is a focusable button that changes the quarter', async ({ page }) => {
+test('the cost chart shows average and variance, not one bar per quarter', async ({ page }) => {
   await page.goto(URL)
-  const q1 = page.locator('svg.costbars .qlabel').first()
-  await q1.focus()
-  await page.keyboard.press('Enter')
-  await expect(q1).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('.when-q .wq').first()).toHaveAttribute('aria-pressed', 'true')
+  const chart = page.locator('.costspread')
+  await expect(chart).toBeVisible()
+  await expect(chart.locator('.sp-stack')).toHaveCount(2) // the average trip, stacked, flying and driving
+  await expect(chart.locator('.sp-seg').first()).toBeVisible()
+  await expect(chart.locator('.sp-row')).toHaveCount(6) // 5 parts and the whole trip, each with its own movement strip
+  await expect(chart.locator('.sp-row').last()).toContainText('±')
+  await expect(page.locator('.costbars')).toHaveCount(0)
+  await expect(chart.getByText('Show as table')).toBeVisible()
 })
 
 test('the cost bar fills follow the theme', async ({ page }) => {
   await page.goto(URL)
-  const fill = () => page.locator('svg.costbars .fill.p-lodging').first().evaluate((el) => getComputedStyle(el).fill)
+  const fill = () => page.locator('.costspread .sp-seg.p-lodging').first().evaluate((el) => getComputedStyle(el).backgroundColor)
   const toggle = page.getByRole('button', { name: /theme|mode|light|dark/i }).first()
   const before = await fill()
   await toggle.click()
@@ -177,9 +181,9 @@ test('no sideways scroll on a phone, and the match cut ends the page', async ({ 
 
 test('cost facts: with Drive chosen the page shows distance, hours, average speed, fuel price and economy with their sources', async ({ page }) => {
   await page.goto(URL)
-  await expect(page.locator('svg.costbars')).toBeVisible()
+  await expect(page.locator('.costspread')).toBeVisible()
   await expect(page.locator('.drive-facts')).toHaveCount(0) // Fly is the shorter way from Seattle
-  await page.getByRole('button', { name: /^Drive/ }).click()
+  await page.locator('.wi-mode').getByRole('button', { name: /^Drive/ }).click()
   const facts = page.locator('.drive-facts')
   await expect(facts).toContainText(/\d[\d,]* mi \(\d[\d,]* km\), \d+\.\d h each way/)
   await expect(facts).toContainText(/\d+ mph \(\d+ km\/h\) on average/)
@@ -187,7 +191,7 @@ test('cost facts: with Drive chosen the page shows distance, hours, average spee
   await expect(facts).toContainText(/\d+ mpg, /)
   await expect(facts.locator('a').first()).toHaveAttribute('href', /eia\.gov/)
   await expect(page.locator('.costsec')).toContainText('Typical, from past data. Not a price quote.')
-  await page.getByRole('button', { name: /^Fly/ }).click()
+  await page.locator('.wi-mode').getByRole('button', { name: /^Fly/ }).click()
   await expect(page.locator('.drive-facts')).toHaveCount(0)
 })
 
@@ -213,4 +217,36 @@ test('keyboard: the match-cut frame is not a second tab stop, but its button is'
   await expect(page.locator('.cut')).toBeAttached()
   await expect(page.locator('.cut a.hero-frame')).toHaveAttribute('tabindex', '-1')
   await expect(page.locator('.cut a.go')).toBeVisible()
+})
+
+test('walking speed: entering your own speed changes the finish time, the clock row and the sentence', async ({ page }) => {
+  await page.goto(URL)
+  const speed = page.getByLabel('Your walking speed')
+  await expect(speed).toBeVisible()
+  const sentence = page.locator('.tr-ans')
+  const before = await sentence.innerText()
+  const clock = await page.locator('.elevchart .cp-time').allTextContents()
+  await speed.fill('1.8')
+  await expect(sentence).toContainText('at your 1.8 mph pace')
+  expect(await sentence.innerText()).not.toBe(before)
+  expect(await page.locator('.elevchart .cp-time').allTextContents()).not.toEqual(clock)
+  await page.getByRole('button', { name: /Use the typical pace/ }).click()
+  await expect(sentence).not.toContainText('at your')
+  expect(await page.locator('.elevchart .cp-time').allTextContents()).toEqual(clock)
+})
+
+test('receipt: itemised lines, subtotal, buffer and total that follow the What if controls, with half nights', async ({ page }) => {
+  await page.goto(URL)
+  const receipt = page.getByRole('region', { name: /Trip receipt/ })
+  await expect(receipt).toBeVisible()
+  await expect(receipt).toContainText('TOTAL')
+  await expect(receipt).toContainText('Subtotal')
+  await expect(receipt).toContainText('Buffer, 15%')
+  const total = (await receipt.locator('.r-total').textContent()) ?? ''
+  await page.getByRole('button', { name: 'Half a night more' }).click()
+  await expect(page.locator('.wi-field output').nth(1)).toHaveText('3½')
+  await expect(receipt).toContainText('3.5 nights')
+  expect(await receipt.locator('.r-total').textContent()).not.toBe(total)
+  await page.getByRole('button', { name: 'Half a night fewer' }).click()
+  await expect(receipt.locator('.r-total')).toHaveText(total.replace(/\s+/g, ' '))
 })

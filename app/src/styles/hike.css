@@ -35,34 +35,8 @@
 .empty-cost { padding: var(--space-6); border: 1px dashed var(--off-line); border-radius: var(--radius-4); color: var(--text-muted); }
 
 /* cost bars: fills from tokens through classes (SVG attributes cannot read var()), so both themes follow */
-.costbars { width: 100%; height: auto; display: block; overflow: visible; }
-.costbars .grid { stroke: var(--line); stroke-width: 1; }
-.costbars .base { stroke: var(--line-strong); stroke-width: 1; }
-.costbars .axis { fill: var(--text-muted); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
-.costbars .fill { stroke: var(--bg); stroke-width: 1; }
-.costbars .fill.p-lodging { fill: var(--cat-1); }
-.costbars .fill.p-food { fill: var(--cat-2); }
-.costbars .fill.p-transport { fill: var(--cat-3); }
-.costbars .fill.p-activity { fill: var(--cat-4); }
-.costbars .hatch-bg { fill: var(--hatch-a); }
-.costbars .hatch-line { stroke: var(--hatch-b); }
-.costbars .seg { cursor: pointer; outline: none; }
-.costbars .seg:hover .fill { stroke: var(--text); }
-.costbars .seg.on .fill { stroke: var(--text); stroke-width: 2.5; }
-.costbars .seg:focus-visible .fill { stroke: var(--focus); stroke-width: 3; }
 
-.costbars.narrow .total { font-size: var(--fs-num-s); } /* four totals must not touch on a phone */
-.costbars .leader { stroke: var(--text-muted); stroke-width: 1; }
 
-.costbars .total { fill: var(--text); font: var(--fw-semibold) var(--fs-num-m) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; }
-.costbars .tag { color: var(--accent-text); }
-.costbars .tag text { fill: var(--accent-text); font-size: var(--fs-small); font-weight: var(--fw-semibold); }
-.costbars .qlabel { cursor: pointer; outline: none; }
-.costbars .qlabel .hit { fill: none; }
-.costbars .qlabel:hover .hit { fill: var(--hover); }
-.costbars .qlabel text { fill: var(--text-muted); font: var(--fw-semibold) var(--fs-num-m) var(--font-num); font-stretch: 75%; }
-.costbars .qbar.sel .qlabel text { fill: var(--text); }
-.costbars .qlabel:focus-visible .hit { fill: none; stroke: var(--focus); stroke-width: 2; }
 
 /* detail panel (the popover for a segment): ruled, not boxed */
 .costdetail { padding: var(--space-4) 0 0; border-top: 2px solid var(--accent); min-height: 160px; }
