@@ -152,11 +152,11 @@ def missing_seasons(html: str) -> list[str]:
 def missing_walk_navigation(html: str) -> list[str]:
     required = {
         "back link": 'id="backToHike"',
-        "return animation": 'id="backTransition"',
         "time marker layer": 'id="timeMarkers"',
         "back query handling": "get('back')",
         "times query handling": "get('times')",
         "layout fix": 'id="walkTextFix"',
+        "clouds off": 'id="walkNoClouds"',
     }
     return [name for name, needle in required.items() if needle not in html]
 

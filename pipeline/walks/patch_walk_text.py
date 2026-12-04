@@ -60,7 +60,9 @@ def remove_fix(html: str) -> str:
 
 
 def apply_fix(html: str) -> str:
-    html = remove_fix(html)
+    # an existing block is replaced where it stands, so the walk patch scripts never move each other's blocks around
+    if _BLOCK_RE.search(html):
+        return _BLOCK_RE.sub(lambda _: BLOCK, html, count=1)
     i = html.rfind("</body>")
     if i < 0:  # the newer walk pages end with their last </script> and have no </body>: append, browsers accept it
         return html + BLOCK
