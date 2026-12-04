@@ -255,7 +255,7 @@
 
 /* ---- Hike v6 (Plan 1): the only tokens the redesigned Hike page adds ---- */
 :root {
-  --fs-hero: clamp(56px, 7.4vw, 108px); /* the hike name in the hero, two lines */
+  --fs-hero: clamp(48px, min(7.4vw, 10.5vh), 108px); /* the hike name in the hero, two lines */
   --hero-hold: 220px; /* how far the hero holds while the photo zooms; the same number is HOLD_PX in screens/Hike/HikeHeader.tsx */
   --frame-radius: var(--radius-4); /* the hero and match-cut frame on phones, where it no longer dissolves into the page */
   --veil: 250, 249, 245; /* light default; the dark values sit in the two dark blocks above */
