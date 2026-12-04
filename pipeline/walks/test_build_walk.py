@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import build_walk as bw
+import patch_walk_clouds as pwc
 import patch_walk_text as pwt
 
 HTML = """<html><body>Spring Summer Autumn Winter
@@ -31,7 +32,7 @@ def make_walk(root: Path, html=None, photos=("start.jpg", "start_winter.jpg")):
     for p in photos:
         (root / "photos" / p).write_bytes(b"x")
     (root / "clouds" / "mass.webp").write_bytes(b"x")
-    (root / "index.html").write_text(html or pwt.apply_fix(HTML % json.dumps(points())), encoding="utf-8")
+    (root / "index.html").write_text(html or pwc.apply_fix(pwt.apply_fix(HTML % json.dumps(points()))), encoding="utf-8")
 
 
 HIKE = {"id": "t", "name": "Test", "park_name": "Test Park", "route_type": "out-and-back", "length_mi": 0.5, "length_type": "round-trip",
