@@ -243,7 +243,7 @@ export default function Explore() {
       <aside className="rail" aria-label="Filters and ranked hikes">
         <button type="button" className="skip" inert={filtersSheet} onClick={() => document.getElementById('mapPane')?.focus()}>Skip to the map</button>
         <div className="brand" inert={filtersSheet}>
-          <h1 className="wordmark">Peak Finder</h1>
+          <h1 className="wordmark"><a href={`${import.meta.env.BASE_URL}flow/landing/index.html`}>Peak Finder</a></h1>
           <button ref={filtersBtn} type="button" className="back m-only" aria-haspopup="dialog" aria-expanded={filtersSheet} onClick={() => setFiltersOpen(true)}>
             <Icon name="sliders" size={18} /> Filters{activeLimits > 0 && <span className="badge">{activeLimits}</span>}
           </button>
@@ -259,6 +259,7 @@ export default function Explore() {
           <UnitsToggle units={units} onChange={(u) => update({ units: u })} />
           <ShareButton url={shareUrl} />
         </div>
+        <a className="back flow-link" href={`${import.meta.env.BASE_URL}flow/random/index.html`}><Icon name="shuffle" size={18} /> Random hike selector</a>
 
         <section className="group">
           <h2>Home city</h2>

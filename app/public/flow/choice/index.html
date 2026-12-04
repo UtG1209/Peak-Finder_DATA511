@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Finder: how do you want to find your hike? (Choice B, trailhead signpost)</title>
+<script>
+  /* Same key and rule as page 1 (canvas-c) and app/src/lib/theme.ts: the stored pick wins, else the system setting. Runs before first paint. */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('peak-finder-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'light' || q === 'dark') t = q;
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="stylesheet" href="../shared/styles/tokens.css">
+<link rel="stylesheet" href="../shared/styles/base.css">
+<link rel="stylesheet" href="choice.css">
+<link rel="icon" href="../../favicon.svg">
+</head>
+<body>
+<a class="skip" href="#armRandom">Skip to the two choices</a>
+
+<!-- inline SVG icon sprite (no glyph characters anywhere) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 20 9.5 6l4 7.2L16 9l6 11Z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="wordmark" href="../landing/index.html" aria-label="Peak Finder, back to the welcome page"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-peak"/></svg><span>Peak Finder</span></a>
+  <nav class="top-nav" aria-label="Page">
+    <a class="back-link" href="../landing/index.html"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-left"/></svg><span>Back</span></a>
+    <button type="button" class="icon-btn theme" id="theme" aria-label="Switch to light theme">
+      <svg class="icon i-sun" width="20" height="20" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="icon i-moon" width="20" height="20" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<!-- the landscape: three layers of contour lines (parallax) and one soft light -->
+<div class="land" aria-hidden="true">
+  <div class="light" id="light"></div>
+  <svg class="topo" id="topo0"></svg>
+  <svg class="topo" id="topo1"></svg>
+  <svg class="topo" id="topo2"></svg>
+</div>
+
+<main class="junction" id="junction">
+  <div class="scene" id="scene">
+    <div class="intro">
+      <p class="caps kicker">Trail junction &middot; 23 hikes in 17 national parks &middot; typical values from past years</p>
+      <h1 id="title">How do you want to find your hike?</h1>
+      <p class="lede">You have walked the trail to the junction. Two ways on from here: let chance pick a hike, or set your own limits and see what fits.</p>
+    </div>
+
+    <!-- the trail arriving from the left, the two branches and the post (decorative; the arms below are the real links) -->
+    <svg class="trail-svg" id="trailSvg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="fadeIn" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="white" stop-opacity="0"/><stop offset="0.16" stop-color="white" stop-opacity="1"/></linearGradient>
+        <mask id="inMask"><rect x="0" y="0" width="1440" height="860" fill="url(#fadeIn)"/></mask>
+      </defs>
+      <g mask="url(#inMask)">
+        <path id="area" class="area"/>
+        <path id="ink" class="ink"/>
+      </g>
+      <path id="aheadA" class="ahead"/>
+      <path id="aheadB" class="ahead"/>
+      <path id="branchA" class="branch b-a"/>
+      <path id="branchB" class="branch b-b"/>
+      <g id="post" class="post">
+        <ellipse class="mound" cx="940" cy="654" rx="70" ry="9"/>
+        <rect class="post-wood" x="929" y="166" width="22" height="490" rx="3"/>
+        <path class="post-grain" d="M935 180v460M944 190v300M940 510v130"/>
+        <path class="post-cap" d="M924 166h32l-16-18Z"/>
+        <g class="plaque"><rect x="906" y="548" width="68" height="40" rx="4"/><text x="940" y="565" text-anchor="middle">You are</text><text x="940" y="579" text-anchor="middle">here</text></g>
+      </g>
+      <g id="hiker" class="hiker"><circle r="14" class="halo"/><circle r="6.5" class="dot"/></g>
+      <text class="trail-note" x="96" y="842">Half Dome, trailhead to summit: the same real elevation line as on the welcome page</text>
+    </svg>
+
+    <!-- choice 1: random -->
+    <section class="choice c-random" aria-labelledby="armRandomT">
+      <a class="arm arm-a" id="armRandom" href="../random/index.html" data-go="random" aria-describedby="exRandom">
+        <svg class="board" viewBox="0 0 340 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="b-edge" transform="translate(0 5)" d="M30 3H334a3 3 0 0 1 3 3V70a3 3 0 0 1-3 3H30L4 38Z"/>
+          <path class="b-face" d="M30 3H334a3 3 0 0 1 3 3V70a3 3 0 0 1-3 3H30L4 38Z"/>
+          <path class="b-grain" d="M44 18C120 14 210 22 322 16M40 38C140 34 230 44 324 38M46 58C130 54 240 62 322 58"/>
+          <circle class="b-bolt" cx="318" cy="22" r="3.2"/><circle class="b-bolt" cx="318" cy="54" r="3.2"/>
+        </svg>
+        <span class="arm-in">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-wheel"/></svg>
+          <span class="arm-t" id="armRandomT">Random hike selector</span>
+        </span>
+      </a>
+      <p class="ex ex-a" id="exRandom">A wall of hike photos and a wheel. Spin it, and it lands on one that fits.</p>
+      <div class="preview pv-random" id="pvRandom" aria-hidden="true">
+        <p class="pv-label caps">Preview &middot; the wheel</p>
+        <div class="pv-body">
+          <svg class="ring" id="ring" viewBox="-110 -114 220 224"></svg>
+          <div class="landed">
+            <p class="caps l-k">Under the pointer</p>
+            <p class="l-name" id="lName">&nbsp;</p>
+            <p class="l-meta" id="lMeta">&nbsp;</p>
+            <p class="l-credit" id="lCredit">&nbsp;</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- choice 2: find your own -->
+    <section class="choice c-find" aria-labelledby="armFindT">
+      <a class="arm arm-b" id="armFind" href="../../#/?go=1&from=SEA" data-go="find" aria-describedby="exFind">
+        <svg class="board" viewBox="0 0 340 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="b-edge" transform="translate(0 5)" d="M6 3H310L336 38L310 73H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/>
+          <path class="b-face" d="M6 3H310L336 38L310 73H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/>
+          <path class="b-grain" d="M18 16C120 22 210 14 296 18M16 38C110 44 220 34 300 38M18 58C130 62 230 54 296 58"/>
+          <circle class="b-bolt" cx="22" cy="22" r="3.2"/><circle class="b-bolt" cx="22" cy="54" r="3.2"/>
+        </svg>
+        <span class="arm-in">
+          <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-sliders"/></svg>
+          <span class="arm-t" id="armFindT">Find your own hike</span>
+        </span>
+      </a>
+      <p class="ex ex-b" id="exFind">Pick a home city, a quarter and your limits; the map ranks every hike.</p>
+      <div class="preview pv-find" id="pvFind" aria-hidden="true">
+        <p class="pv-label caps">Preview &middot; your limits and the map</p>
+        <div class="pv-body">
+          <div class="mini-rail">
+            <div class="mr">
+              <p class="mr-t"><span>Typical high, <span class="qname">Q1</span></span><span class="mr-v num-s" id="vTemp"></span></p>
+              <div class="track"><span class="fill" id="fTemp"></span><span class="knob" id="kTlo"></span><span class="knob" id="kThi"></span></div>
+            </div>
+            <div class="mr">
+              <p class="mr-t"><span>Smoky days, at most</span><span class="mr-v num-s" id="vSmoky"></span></p>
+              <div class="track"><span class="fill" id="fSmoky"></span><span class="knob" id="kSmoky"></span></div>
+            </div>
+            <div class="mr">
+              <p class="mr-t"><span>Wet days, at most</span><span class="mr-v num-s" id="vWet"></span></p>
+              <div class="track"><span class="fill" id="fWet"></span><span class="knob" id="kWet"></span></div>
+            </div>
+          </div>
+          <div class="mini-map">
+            <svg id="miniMap" viewBox="0 0 300 186"></svg>
+            <p class="mm-count"><span class="num-s" id="fitN">23</span> of 23 hikes fit <span class="qname">Q1</span>, typical, past years</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <details class="credits">
+    <summary>Photo credits and where the numbers come from</summary>
+    <p class="fine">Every number here is typical, from past years (2015 to 2024, 2020 left out): NOAA GHCN-Daily for typical highs and wet days, EPA AirData for smoky days. Match uses the app's rule: a factor scores 1 inside your limit and falls to 0 at 10&deg;F, 5 smoky days or 10 wet days past it. Choice B mockup, not the app.</p>
+    <ul class="cr-list" id="crList"></ul>
+  </details>
+</main>
+
+<script src="data.js"></script>
+<script src="choice.js"></script>
+</body>
+</html>

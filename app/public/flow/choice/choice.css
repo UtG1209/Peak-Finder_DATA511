@@ -1,0 +1,204 @@
+/* Choice B, "The trail continues / trailhead signpost". Colours, type, space, radii and motion come from app/src/styles/tokens.css only.
+   No raw colour values in this file: rgba(var(--veil), a) is the token canvas colour with an alpha; "transparent" is a keyword. */
+
+@property --lx { syntax: '<percentage>'; inherits: false; initial-value: 56%; }
+@property --ly { syntax: '<percentage>'; inherits: false; initial-value: 48%; }
+
+html, body { min-height: 100%; height: auto; }
+body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.skip { position: absolute; left: var(--space-4); top: -100px; z-index: 50; padding: var(--space-2) var(--space-4); background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-3); }
+.skip:focus { top: var(--space-3); }
+
+/* ---------- top bar (same as page 1) ---------- */
+.top { position: fixed; inset: 0 0 auto 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 clamp(16px, 4vw, 56px); pointer-events: none; }
+.top > * { pointer-events: auto; }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--hit); color: var(--text); text-decoration: none; font: var(--fw-medium) var(--fs-h3) / 1 var(--font-display); }
+.wordmark:hover { color: var(--text); }
+.top-nav { display: flex; align-items: center; gap: var(--space-1); padding: 0 var(--space-1) 0 var(--space-3); border-radius: var(--radius-pill); background: var(--scrim); border: 1px solid var(--line); }
+.back-link { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit); padding: 0 var(--space-2); color: var(--text-body); font-size: var(--fs-small); font-weight: var(--fw-medium); text-decoration: none; }
+.back-link:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.theme .i-moon { display: none; }
+:root[data-theme='light'] .theme .i-sun { display: none; }
+:root[data-theme='light'] .theme .i-moon { display: inline-block; }
+
+/* ---------- the landscape: contours in three depths and one soft light ---------- */
+.land { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.light { position: absolute; inset: 0; --lx: 56%; --ly: 48%; background: radial-gradient(42vmax circle at var(--lx) var(--ly), var(--surface-2), transparent 72%); opacity: 0.9; transition: --lx 1200ms var(--ease), --ly 1200ms var(--ease), opacity var(--dur-slow) var(--ease); }
+.light::after { content: ''; position: absolute; inset: 0; background: radial-gradient(28vmax circle at var(--lx) var(--ly), color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%); opacity: 0; transition: opacity 900ms var(--ease); }
+body[data-show] .light::after { opacity: 1; }
+body[data-show='random'] .light { --lx: 26%; --ly: 52%; }
+body[data-show='find'] .light { --lx: 78%; --ly: 66%; }
+.topo { position: absolute; inset: -6%; width: 112%; height: 112%; will-change: transform; -webkit-mask-image: radial-gradient(ellipse at 50% 55%, black 30%, transparent 78%); mask-image: radial-gradient(ellipse at 50% 55%, black 30%, transparent 78%); }
+.topo path { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.topo path.idx { stroke: var(--line-strong); opacity: 0.45; }
+#topo0 { opacity: 0.55; }
+#topo1 { opacity: 0.8; }
+#topo2 { opacity: 1; }
+.topo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: topo-draw 2.8s var(--ease) forwards; }
+@keyframes topo-draw { to { stroke-dashoffset: 0; } }
+
+/* ---------- the junction scene: one box at the profile's aspect, so the HTML arms sit on the SVG post ---------- */
+.junction { position: relative; z-index: 1; }
+.scene { position: relative; width: min(100vw, calc(max(100vh, 700px) * 1440 / 860)); aspect-ratio: 1440 / 860; margin: 0 auto; }
+.intro { position: absolute; left: 5%; top: 11%; width: min(44%, 600px); display: grid; gap: var(--space-3); }
+.kicker { color: var(--text-muted); }
+.intro h1 { font: var(--fw-regular) var(--fs-hero) / 0.98 var(--font-display); font-size: clamp(40px, 4.6vw, 72px); letter-spacing: -0.02em; }
+.lede { max-width: 46ch; font-size: var(--fs-body-l); color: var(--text-body); }
+.intro > * { opacity: 0; transform: translateY(14px); animation: rise 900ms var(--ease) forwards; }
+.intro > :nth-child(2) { animation-delay: 120ms; }
+.intro > :nth-child(3) { animation-delay: 260ms; }
+@keyframes rise { to { opacity: 1; transform: none; } }
+
+.trail-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.area { fill: var(--surface-2); opacity: 0.7; }
+.ink { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ahead { fill: none; stroke: var(--line-strong); stroke-width: 1.6; stroke-dasharray: 2 7; stroke-linecap: round; opacity: 0; transition: opacity var(--dur-slow) var(--ease); }
+.drawn .ahead { opacity: 0.85; }
+.branch { fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; transition: stroke var(--dur) var(--ease), stroke-width var(--dur) var(--ease); }
+body.chosen .branch { stroke: var(--accent); stroke-width: 4; }
+.trail-note { fill: var(--text-muted); font: var(--fw-medium) var(--fs-small) var(--font-body); }
+.hiker .halo { fill: var(--accent-soft); }
+.hiker .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+.hiker { opacity: 0; transition: opacity var(--dur-slow) var(--ease); }
+.drawn .hiker { opacity: 1; }
+.hiker .halo { transform-box: fill-box; transform-origin: center; animation: breathe 3.2s var(--ease) infinite; }
+@keyframes breathe { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.55; } }
+
+/* the post: token-coloured wood */
+.post-wood { fill: var(--surface-sunk); stroke: var(--line-strong); stroke-width: 1.5; }
+.post-grain { fill: none; stroke: var(--line); stroke-width: 1; }
+.post-cap { fill: var(--line-strong); }
+.mound { fill: var(--surface-sunk); opacity: 0.8; }
+.plaque rect { fill: var(--surface); stroke: var(--line-strong); }
+.plaque text { fill: var(--text-body); font: var(--fw-semibold) var(--fs-micro) var(--font-body); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
+.post { opacity: 0; transform: translateY(10px); transition: opacity 700ms var(--ease), transform 700ms var(--ease); }
+.drawn .post { opacity: 1; transform: none; }
+
+/* ---------- the arms: real links shaped like signpost boards ---------- */
+.choice { display: contents; }
+.arm { position: absolute; z-index: 3; display: block; height: 76px; width: 26%; color: var(--text); text-decoration: none; transition: transform 600ms var(--ease), opacity var(--dur-slow) var(--ease); }
+.arm-a { left: 39.6%; top: 31%; transform-origin: 98% 50%; transform: rotate(-7deg); }
+.arm-b { left: 64.6%; top: 44.6%; transform-origin: 2% 50%; transform: rotate(5deg); }
+.arm .board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.b-edge { fill: var(--line-strong); opacity: 0.55; }
+.b-face { fill: var(--surface-2); stroke: var(--line-strong); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill var(--dur) var(--ease), stroke var(--dur) var(--ease); }
+.b-grain { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.b-bolt { fill: var(--line-strong); }
+.arm-in { position: relative; display: flex; align-items: center; gap: var(--space-3); height: 100%; padding: 0 var(--space-8) 0 var(--space-12); }
+.arm-b .arm-in { padding: 0 var(--space-12) 0 var(--space-8); }
+.arm-t { font: var(--fw-medium) var(--fs-h2) / var(--lh-tight) var(--font-display); font-size: clamp(19px, 1.75vw, 26px); letter-spacing: -0.01em; white-space: nowrap; }
+.arm .icon { color: var(--text-body); transition: transform 900ms var(--ease); }
+.arm:hover, .arm.on { color: var(--text); }
+.arm:hover .b-face, .arm.on .b-face { fill: var(--surface-sunk); stroke: var(--text); }
+.arm-a:hover, .arm-a.on { transform: rotate(-9deg) translateX(-8px); }
+.arm-b:hover, .arm-b.on { transform: rotate(7deg) translateX(8px); }
+.arm-a:hover .icon, .arm-a.on .icon { transform: rotate(120deg); }
+.arm:focus-visible { outline: none; }
+.arm:focus-visible .b-face { stroke: var(--focus); stroke-width: 3; }
+.arm:focus-visible .arm-t { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+.arm.chosen .b-face { fill: var(--accent); stroke: var(--accent); }
+.arm.chosen, .arm.chosen .icon { color: var(--on-accent); }
+body.chosen .arm:not(.chosen), body.chosen .ex, body.chosen .intro { opacity: 0.35; transition: opacity var(--dur-slow) var(--ease); }
+
+.ex { position: absolute; z-index: 3; max-width: 22%; font-size: var(--fs-body); line-height: var(--lh-snug); color: var(--text-body); }
+.ex-a { left: 41.5%; top: 45.6%; }
+.ex-b { left: 68.4%; top: 59.6%; }
+
+/* ---------- live previews (hover or focus an arm) ---------- */
+.preview { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-4); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); opacity: 0; visibility: hidden; transform: translateY(10px) scale(0.98); transition: opacity var(--dur-slow) var(--ease), transform 600ms var(--ease), visibility 0s linear var(--dur-slow); }
+.pv-random { left: 5%; top: 50%; width: 28%; }
+.pv-find { left: 70%; top: 68.5%; width: 28%; }
+body[data-show='random'] .pv-random, body[data-show='find'] .pv-find { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pv-label { color: var(--text-muted); }
+
+.pv-random .pv-body { display: grid; grid-template-columns: 46% 1fr; gap: var(--space-4); align-items: center; }
+.ring { width: 100%; height: auto; overflow: visible; }
+.ring .spin { transition: transform 2600ms cubic-bezier(0.12, 0.7, 0.18, 1); }
+.ring .wedge-line { fill: none; stroke: var(--surface); stroke-width: 2; }
+.ring .rim { fill: none; stroke-width: 4; }
+.ring .rim.t-easy { stroke: var(--diff-easy); }
+.ring .rim.t-moderate { stroke: var(--diff-moderate); }
+.ring .rim.t-hard { stroke: var(--diff-hard); }
+.ring .hub { fill: var(--surface); }
+.ring .hub-ring { fill: none; stroke: var(--surface); stroke-width: 5; }
+.ring .pointer { fill: var(--accent); }
+.ring image { transition: opacity var(--dur-slow) var(--ease); }
+.landed { display: grid; gap: var(--space-1); }
+.l-k { color: var(--text-muted); }
+.l-name { font: var(--fw-medium) var(--fs-h2) / var(--lh-tight) var(--font-display); min-height: 2.2em; }
+.l-meta { font-size: var(--fs-small); color: var(--text-body); line-height: var(--lh-snug); }
+.l-meta .tri { margin-right: var(--space-1); }
+.l-credit { font-size: var(--fs-micro); color: var(--text-muted); line-height: var(--lh-snug); }
+.landed.swap > * { animation: capfade 500ms var(--ease); }
+@keyframes capfade { from { opacity: 0; transform: translateY(4px); } }
+
+.tri { display: inline-block; width: 11px; height: 10px; flex: none; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: var(--text-muted); }
+.tri.t-easy { background: var(--diff-easy); }
+.tri.t-moderate { background: var(--diff-moderate); }
+.tri.t-hard { background: var(--diff-hard); }
+
+.pv-find .pv-body { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: var(--space-4); align-items: start; }
+.mini-rail { display: grid; }
+.mr { display: grid; gap: var(--space-2); padding: var(--space-2) 0; }
+.mr + .mr { border-top: 1px solid var(--line); }
+.mr-t { display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--text); }
+.mr-v { color: var(--text-body); white-space: nowrap; font-size: var(--fs-small); }
+.track { position: relative; height: 16px; }
+.track::before { content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 2px; border-radius: 1px; background: var(--line-strong); opacity: 0.5; }
+.track .fill { position: absolute; top: 7px; height: 2px; background: var(--text); left: calc(var(--a, 0) * 1%); right: calc(100% - var(--b, 100) * 1%); transition: left 700ms var(--ease), right 700ms var(--ease); }
+.track .knob { position: absolute; top: 1px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--bg); border: 2px solid var(--text); left: calc(var(--p, 0) * 1%); transition: left 700ms var(--ease); }
+.mini-map { display: grid; gap: var(--space-1); }
+#miniMap { width: 100%; height: auto; overflow: visible; }
+#miniMap .us { fill: var(--surface-sunk); stroke: var(--line-strong); stroke-width: 0.6; }
+#miniMap .pk path { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 500ms var(--ease), opacity var(--dur-slow) var(--ease); }
+#miniMap .pk.t-easy path { fill: var(--diff-easy); }
+#miniMap .pk.t-moderate path { fill: var(--diff-moderate); }
+#miniMap .pk.t-hard path { fill: var(--diff-hard); }
+#miniMap .pk circle { fill: none; stroke: var(--off-line); stroke-width: 1.2; opacity: 0; transition: opacity var(--dur-slow) var(--ease); }
+#miniMap .pk.out path { opacity: 0; transform: scale(0.2); }
+#miniMap .pk.out circle { opacity: 1; }
+.mm-count { font-size: var(--fs-small); color: var(--text-body); }
+.mm-count .num-s { color: var(--text); }
+
+/* ---------- credits ---------- */
+.credits { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: var(--space-4) clamp(16px, 4vw, 56px) var(--space-8); border-top: 1px solid var(--line); }
+.credits summary { min-height: var(--hit); display: flex; align-items: center; cursor: pointer; font-size: var(--fs-small); color: var(--text-body); font-weight: var(--fw-medium); }
+.credits .fine { max-width: 80ch; margin-bottom: var(--space-3); }
+.cr-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: var(--space-6); }
+.cr-list li { padding: var(--space-2) 0; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-body); }
+.cr-list strong { color: var(--text); font-weight: var(--fw-semibold); }
+.cr-list a { color: var(--text-muted); }
+
+/* ---------- reduced motion: no parallax, draw, spin or rise; fades at most ---------- */
+:root.rm .topo path { animation: none; stroke-dashoffset: 0; }
+:root.rm .intro > * { animation: none; opacity: 1; transform: none; }
+:root.rm .hiker .halo { animation: none; }
+:root.rm .arm, :root.rm .arm .icon, :root.rm .ring .spin, :root.rm .track .fill, :root.rm .track .knob, :root.rm #miniMap .pk path, :root.rm .light { transition: none; }
+:root.rm .arm-a:hover, :root.rm .arm-a.on { transform: rotate(-7deg); }
+:root.rm .arm-b:hover, :root.rm .arm-b.on { transform: rotate(5deg); }
+:root.rm .preview { transform: none; transition: opacity var(--dur) linear, visibility 0s linear var(--dur); }
+
+/* ---------- phone and small tablet: two stacked large buttons, previews inline ---------- */
+@media (max-width: 860px) {
+  .top { position: absolute; height: 56px; }
+  .scene { width: auto; aspect-ratio: auto; display: flex; flex-direction: column; gap: var(--space-4); padding: 72px var(--space-4) var(--space-6); }
+  .intro { position: static; width: auto; }
+  .intro h1 { font-size: clamp(34px, 9vw, 48px); }
+  .trail-svg { position: relative; inset: auto; height: auto; aspect-ratio: 960 / 420; margin: 0 calc(var(--space-4) * -1); width: calc(100% + var(--space-8)); overflow: hidden; }
+  .ahead, .branch, .trail-note { display: none; }
+  .choice { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--line); }
+  .arm, .arm-a, .arm-b, .arm-a:hover, .arm-b:hover, .arm-a.on, .arm-b.on { position: relative; left: auto; top: auto; width: 100%; height: 72px; transform: none; }
+  .arm-t { font-size: var(--fs-h2); white-space: normal; }
+  .ex, .ex-a, .ex-b { position: static; max-width: none; }
+  .preview, .pv-random, .pv-find { position: static; width: auto; opacity: 1; visibility: visible; transform: none; box-shadow: none; }
+  .pv-random .pv-body { grid-template-columns: minmax(120px, 40%) 1fr; }
+  .pv-find .pv-body { grid-template-columns: 1fr; }
+  .ring { max-width: 200px; justify-self: center; }
+  .light { display: none; }
+}
+@media (max-width: 420px) {
+  .pv-random .pv-body { grid-template-columns: 1fr; justify-items: center; }
+  .ring { width: 70%; }
+  .landed { justify-self: stretch; }
+}

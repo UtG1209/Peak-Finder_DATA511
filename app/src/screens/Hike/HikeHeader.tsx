@@ -87,7 +87,7 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
             <span>{hike.park_name}, {hike.state}</span>
             <span className="hero-diff"><Icon name="peak" size={14} className={`peak-${hike.difficulty}`} />{DIFFICULTY_LABEL[hike.difficulty]}</span>
           </p>
-          <h1 ref={titleRef} tabIndex={-1}>{hike.name}</h1>
+          <h1 ref={titleRef} tabIndex={-1} className={hike.name.length > 18 ? 'long' : undefined}>{hike.name}</h1>
           <p className="desc">{hike.description}</p>
           <p className="headline" aria-live="polite">{headline}</p>
           {bq && (

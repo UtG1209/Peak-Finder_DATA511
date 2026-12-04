@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Finder: welcome (Concept C, fork in the trail)</title>
+<script>
+  /* Same key and rule as app/src/lib/theme.ts: the stored pick wins, else the system setting. Runs before first paint. */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('peak-finder-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'light' || q === 'dark') t = q;
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="stylesheet" href="../shared/styles/tokens.css">
+<link rel="stylesheet" href="../shared/styles/base.css">
+<link rel="stylesheet" href="landing.css">
+<link rel="icon" href="../../favicon.svg">
+</head>
+<body>
+<a class="skip" href="#fork">Skip to the fork: choose how to start</a>
+
+<!-- inline SVG icon sprite (no glyph characters anywhere) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 20 9.5 6l4 7.2L16 9l6 11Z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="wordmark" href="#hero" aria-label="Peak Finder, top of page"><svg class="icon" width="22" height="22"><use href="#i-peak"/></svg><span>Peak Finder</span></a>
+  <nav class="top-nav" aria-label="Site">
+    <button type="button" class="icon-btn theme" id="theme" aria-label="Switch to light theme">
+      <svg class="icon i-sun" width="20" height="20" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="icon i-moon" width="20" height="20" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 1. HERO: photo stack that dissolves into the page ============ -->
+  <section class="hero" id="hero" aria-labelledby="welcome">
+    <div class="photos" id="photos" aria-roledescription="carousel" aria-label="Photos of the hikes">
+      <div class="photos-inner" id="photosInner"></div>
+      <div class="veil" aria-hidden="true"></div>
+    </div>
+    <svg class="topo" id="topo" aria-hidden="true" focusable="false"></svg>
+
+    <div class="hero-copy">
+      <p class="caps kicker" id="kicker">23 hikes &middot; 17 national parks &middot; past years 2015 to 2024</p>
+      <h1 id="welcome" class="welcome">
+        <span class="w1">Welcome to</span>
+        <span class="w2">Peak <em>Finder</em></span>
+      </h1>
+      <p class="lede">Where should you hike, when should you go, and how much will it cost? Three questions, answered in order from free public records of past years. Typical values, never a forecast or a price quote.</p>
+      <a class="begin" id="start" href="../choice/index.html"><span>Start hiking</span><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <div class="cap-row">
+        <span class="tri" id="capTri" aria-hidden="true"></span>
+        <p class="cap-name"><strong id="capName"></strong> <span id="capPark"></span></p>
+      </div>
+      <p class="cap-data num-s" id="capData"></p>
+      <p class="cap-credit" id="capCredit"></p>
+    </div>
+
+    <div class="ticks" role="group" aria-label="Choose a photo">
+      <div class="tick-list" id="ticks"></div>
+      <button type="button" class="icon-btn pause" id="pause" aria-label="Pause the photos">
+        <svg class="icon i-pause" width="18" height="18" aria-hidden="true"><use href="#i-pause"/></svg>
+        <svg class="icon i-play" width="18" height="18" aria-hidden="true"><use href="#i-play"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ 2. THE TRAIL: scroll draws the line; three waypoints; then the fork ============ -->
+  <section class="trail" id="trail" aria-labelledby="trailTitle" hidden>
+    <div class="stage" id="stage">
+      <header class="stage-head">
+        <p class="caps">The trail &middot; three questions, in this order</p>
+        <h2 id="trailTitle">Walk it the way the app does, then pick your path.</h2>
+        <p class="fine">The line is the real elevation profile of <span id="profName">Half Dome</span>, trailhead to summit, from OpenStreetMap and USGS terrain. Example numbers follow the photo above: <strong id="exName"></strong>, home city Seattle.</p>
+      </header>
+
+      <div class="map-box" id="mapBox">
+        <div class="plot">
+        <svg class="trail-svg" id="trailSvg" viewBox="0 0 1200 470" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="svgTitle">
+          <title id="svgTitle">An elevation profile drawn as a trail with three stops, Where, When and How much, ending in a fork with two paths.</title>
+          <g id="grid" class="grid"></g>
+          <path id="ghost" class="ghost"/>
+          <path id="area" class="area"/>
+          <path id="ink" class="ink"/>
+          <path id="branchA" class="branch" d="M760 92 C 820 92, 830 60, 900 58"/>
+          <path id="branchB" class="branch" d="M760 92 C 820 92, 820 268, 900 270"/>
+          <g id="hiker" class="hiker"><circle r="13" class="halo"/><circle r="6.5" class="dot"/></g>
+          <g id="readout" class="readout"><rect x="-2" y="-30" width="128" height="24" rx="4"/><text id="readText" x="8" y="-13"></text></g>
+        </svg>
+
+        <!-- waypoints are HTML buttons placed over the SVG (keyboard + screen reader) -->
+        <div class="wps" id="wps">
+          <button type="button" class="wp" data-k="0" aria-controls="line0" aria-expanded="false"><span class="wp-n num-s">1</span><span class="wp-t">Where</span></button>
+          <button type="button" class="wp" data-k="1" aria-controls="line1" aria-expanded="false"><span class="wp-n num-s">2</span><span class="wp-t">When</span></button>
+          <button type="button" class="wp" data-k="2" aria-controls="line2" aria-expanded="false"><span class="wp-n num-s">3</span><span class="wp-t">How much</span></button>
+        </div>
+        </div>
+
+        <!-- the fork: two branches -->
+        <div class="fork" id="fork" role="group" aria-labelledby="forkTitle">
+          <p class="caps fork-title" id="forkTitle">The trail forks. Pick a path.</p>
+          <a class="branch-btn b-random" id="goRandom" data-b="random" href="../random/index.html" aria-describedby="pvRandomSum">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-wheel"/></svg>
+            <span class="bb-text"><span class="bb-t">Random hike selector</span><span class="bb-s">Let the wheel pick a hike that fits you.</span></span>
+            <svg class="icon bb-go" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+          </a>
+          <a class="branch-btn b-filters" id="goFilters" data-b="filters" href="../../#/?go=1&from=SEA" aria-describedby="pvFiltersSum">
+            <svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-sliders"/></svg>
+            <span class="bb-text"><span class="bb-t">Find your own hike</span><span class="bb-s">Set your limits and explore the map.</span></span>
+            <svg class="icon bb-go" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- the reading strip: the three lines, or a preview of the branch under the pointer -->
+      <div class="strip" id="strip">
+        <div class="lines" id="lines">
+          <article class="line" id="line0" data-k="0">
+            <p class="caps"><span class="num-s">1</span> Where</p>
+            <p class="say">Pick from 23 hikes in 17 parks. Each is a peak on the map, sized by how well it fits you.</p>
+            <p class="data" id="d0"></p>
+          </article>
+          <article class="line" id="line1" data-k="1">
+            <p class="caps"><span class="num-s">2</span> When</p>
+            <p class="say">Choose a quarter. We score typical highs, crowds, smoky days and wet days from past years.</p>
+            <div class="data qgrid" id="d1"></div>
+          </article>
+          <article class="line" id="line2" data-k="2">
+            <p class="caps"><span class="num-s">3</span> How much</p>
+            <p class="say">See a typical trip cost: travel, lodging, food, entry, plus a 15% buffer. Not a price quote.</p>
+            <div class="data bars" id="d2"></div>
+          </article>
+        </div>
+
+        <!-- previews of the two branches -->
+        <div class="preview pv-random" id="pvRandom" aria-hidden="true">
+          <p class="pv-label caps" id="pvRandomSum">Random hike selector leads to: a wheel of the hikes that fit you best</p>
+          <div class="pv-body ring-box">
+            <svg class="ring" id="ring" viewBox="0 0 220 220" aria-hidden="true" focusable="false"></svg>
+            <div class="ring-text">
+              <p class="ring-title">Spin a wheel of your top 12</p>
+              <p class="ring-say">Each slice is a hike that fits your limits, weighted by its match. It lands on one: open it, or spin again.</p>
+            </div>
+          </div>
+        </div>
+        <div class="preview pv-filters" id="pvFilters" aria-hidden="true">
+          <p class="pv-label caps" id="pvFiltersSum">Find your own hike leads to: the ruled rail, every limit wide open</p>
+          <div class="pv-body rail">
+            <div class="rf"><p class="rf-t">Typical high, Q1</p><svg class="hist" id="hTemp" viewBox="0 0 120 34" aria-hidden="true"></svg><p class="rf-v num-s" id="hTempV"></p></div>
+            <div class="rf"><p class="rf-t">Smoky days, Q1</p><svg class="hist" id="hSmoky" viewBox="0 0 120 34" aria-hidden="true"></svg><p class="rf-v num-s">Any</p></div>
+            <div class="rf"><p class="rf-t">Wet days, Q1</p><svg class="hist" id="hWet" viewBox="0 0 120 34" aria-hidden="true"></svg><p class="rf-v num-s">Any</p></div>
+            <div class="rf"><p class="rf-t">Crowds</p><p class="seg"><span>Quiet</span><span>Moderate</span><span>Busy</span><span class="on">Any</span></p></div>
+            <div class="rf"><p class="rf-t">Difficulty</p><p class="seg diff"><span><i class="tri t-easy"></i>Easy</span><span><i class="tri t-moderate"></i>Moderate</span><span><i class="tri t-hard"></i>Hard</span></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. credits ============ -->
+  <footer class="credits" id="credits" hidden>
+    <div class="cr-head">
+      <h2>About the photos and the numbers</h2>
+      <p class="fine">Every number here is typical, from past years (2015 to 2024, 2020 left out): NOAA GHCN-Daily for highs and wet days, EPA AirData for smoky days, NPS visitor counts for crowds, DOT fares, GSA lodging and meals, EIA gas and NPS fees for cost. Cost is one traveller, two nights, from Seattle, flying or driving, whichever is shorter door to trailhead, with a 15% buffer. It is not a price quote. Concept C mockup, not the app.</p>
+    </div>
+    <ol class="cr-list" id="crList"></ol>
+  </footer>
+</main>
+
+
+<script src="data.js"></script>
+<script src="landing.js"></script>
+</body>
+</html>
