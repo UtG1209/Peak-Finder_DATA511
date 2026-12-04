@@ -18,14 +18,12 @@ interface Props {
   children?: React.ReactNode
   /** Extra class on the frame (the page adds "shot"). */
   className?: string
-  /** Keep the frame out of the tab order and the reading order (the match cut repeats the hero link). */
-  decorative?: boolean
 }
 
 const base = import.meta.env.BASE_URL
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function HeroClip({ hikeId, poster, label, href, onClick, onHasClip, children, className, decorative }: Props) {
+export function HeroClip({ hikeId, poster, label, href, onClick, onHasClip, children, className }: Props) {
   const [hasClip, setHasClip] = useState(false)
   const [loaded, setLoaded] = useState(() => document.readyState === 'complete')
   const [playing, setPlaying] = useState(false)
@@ -62,9 +60,8 @@ export function HeroClip({ hikeId, poster, label, href, onClick, onHasClip, chil
   }, [showVideo])
 
   return (
-    <a ref={frame} className={className ? `hero-frame ${className}` : 'hero-frame'} href={href} onClick={onClick}
-      {...(decorative ? { tabIndex: -1, 'aria-hidden': true } : {})}>
-      <img src={poster} alt={decorative ? '' : label} />
+    <a ref={frame} className={className ? `hero-frame ${className}` : 'hero-frame'} href={href} onClick={onClick}>
+      <img src={poster} alt={label} />
       {showVideo && (
         <video ref={video} className={playing ? 'is-playing' : undefined} muted loop playsInline preload="none" aria-hidden="true"
           onPlaying={() => setPlaying(true)} onErrorCapture={() => setFailed(true)}>

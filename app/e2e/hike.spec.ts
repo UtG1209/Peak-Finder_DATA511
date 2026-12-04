@@ -19,7 +19,9 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
   await expect(page.locator('.gear')).toContainText('Chains')
   await expect(page.locator('.photocap')).toContainText(/CC0|CC BY/)
   await expect(page.locator('.photocap a', { hasText: 'Wikimedia Commons' })).toHaveAttribute('href', /.+/)
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ }).first()).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
+  await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
+  await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
+  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1) // facts-band CTA; no duplicate at page end
   await page.getByRole('link', { name: /Back to map/ }).first().click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/) // returns to the same map state
 })
@@ -81,18 +83,13 @@ test('a trail stop without its own photo says so instead of reusing the hike her
   await expect(page.locator('.tr-photo img')).toHaveCount(0)
 })
 
-test('start time: 7 am shows the summit time and a verdict in every quarter; a late start warns in words', async ({ page }) => {
+test('start time: 7 am shows the summit time and verdict; a late start warns in words', async ({ page }) => {
   await page.goto(URL)
   await ready(page)
   await page.locator('.starttime input').fill('07:00')
   await expect(page.locator('.trail-verdict')).toContainText('Start 7:00 am')
-  await page.getByText('The same start time in every quarter').click() // the quarter table sits in a closed section
-  const q = page.locator('table.qtable tbody tr')
-  await expect(q).toHaveCount(4)
-  for (let i = 0; i < 4; i++) {
-    await expect(q.nth(i)).toContainText(/Yes, .* to spare|No, .* after sunset/)
-    await expect(q.nth(i).locator('td').nth(2)).toHaveText(/\d+:\d\d (am|pm)/) // summit time
-  }
+  await expect(page.getByText('The same start time in every quarter')).toHaveCount(0)
+  await expect(page.getByText(/Typical walking times from a standard hiking-speed model/)).toHaveCount(0)
   await page.locator('.starttime input').fill('17:30')
   await expect(page.locator('.trail-verdict')).toContainText('After dark')
   await expect(page.locator('.trail-verdict')).toContainText(/headlamp/)
@@ -105,15 +102,11 @@ test('changing the quarter changes the fit, the strip frame, the daylight and th
   await page.goto(URL)
   await ready(page)
   const startQ3 = await page.locator('.starttime input').inputValue()
-  await page.getByText('The same start time in every quarter').click()
-  await page.locator('.when-btn').click()
-  const sunsetQ3 = await page.locator('table.qtable tbody tr.current td').nth(1).innerText()
   await page.locator('.when-q').getByRole('button', { name: /Q1/ }).click()
   await expect(page.locator('.wq.on')).toContainText('Q1')
+  await page.getByRole('button', { name: 'Show as table' }).click()
   await expect(page.locator('table.strip thead th.inq')).toContainText(['Jan'])
-  await expect(page.locator('table.qtable tbody tr.current')).toContainText('Q1')
   expect(await page.locator('.starttime input').inputValue()).not.toBe(startQ3) // sunrise + 1 h moved
-  expect(await page.locator('table.qtable tbody tr.current td').nth(1).innerText()).not.toBe(sunsetQ3)
   await expect(page.locator('.trail-verdict')).toContainText('Q1')
 })
 

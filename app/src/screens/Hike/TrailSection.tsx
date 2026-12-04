@@ -23,7 +23,6 @@ interface Props {
   quarterMonths: HikeMonth[][]
   q: Quarter
   units: Units
-  onQuarter: (q: Quarter) => void
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
@@ -32,7 +31,7 @@ const FULL_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 
 type Loaded = { id: string; attempt: number; profile: Profile | null; error: string | null }
 
-export function TrailSection({ hike, quarterMonths, q, units, onQuarter }: Props) {
+export function TrailSection({ hike, quarterMonths, q, units }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   useEffect(() => {
@@ -61,12 +60,12 @@ export function TrailSection({ hike, quarterMonths, q, units, onQuarter }: Props
           </p>
         </>
       )}
-      {ready?.profile && <Trail key={hike.id} hike={hike} profile={ready.profile} quarterMonths={quarterMonths} q={q} units={units} onQuarter={onQuarter} />}
+      {ready?.profile && <Trail key={hike.id} hike={hike} profile={ready.profile} quarterMonths={quarterMonths} q={q} units={units} />}
     </section>
   )
 }
 
-function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { profile: Profile }) {
+function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Profile }) {
   const roundTrip = hike.route_type === 'out-and-back'
   const mid = quarterMonths[q - 1][1] // the quarter's middle month: its sunrise and sunset stand for the quarter
   const defaultStart = defaultStartMin(mid.sunrise)
@@ -251,33 +250,6 @@ function Trail({ hike, profile, quarterMonths, q, units, onQuarter }: Props & { 
         </aside>
       </div>
 
-      <details className="tr-table">
-        <summary>The same start time in every quarter</summary>
-        <div className="strip-scroll" tabIndex={0} role="region" aria-label="Quarter comparison table, scrolls sideways on small screens">
-          <table className="cptable qtable">
-            <caption>Sunrise, sunset and whether you finish before dark for a start at {formatClock(start)}, in each quarter (typical for past years).</caption>
-            <thead><tr><th scope="col">Quarter</th><th scope="col">Sunrise</th><th scope="col">Sunset</th><th scope="col">{roundTrip ? 'Summit' : 'End'}</th><th scope="col">Back at</th><th scope="col">Before dark?</th></tr></thead>
-            <tbody>
-              {QUARTERS.map((Q) => {
-                const m = quarterMonths[Q.q - 1][1]
-                const v = daylightVerdict(tl, m.sunrise, m.sunset)
-                return (
-                  <tr key={Q.q} className={Q.q === q ? 'current' : ''}>
-                    <th scope="row"><button type="button" className="linkbtn" aria-pressed={Q.q === q} onClick={() => onQuarter(Q.q)}>{Q.label} {Q.months}</button></th>
-                    <td>{formatClock(v.sunriseMin)}</td><td>{formatClock(v.sunsetMin)}</td>
-                    <td>{formatClock(turn.time)}</td><td>{formatClock(v.finishMin)}</td>
-                    <td>{v.finishesAfterSunset
-                      ? <span className="trail-warn"><StatusIcon status="warn" size={14} /> No, {durationLabel(-v.marginMin)} after sunset</span>
-                      : <span className="trail-ok"><StatusIcon status="ok" size={14} /> Yes, {durationLabel(v.marginMin)} to spare</span>}
-                      {v.startsBeforeSunrise && <span className="trail-warn"> · starts before sunrise</span>}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <p className="fine">Typical walking times from a standard hiking-speed model (Tobler's hiking function on the elevation profile, scaled to the official trail length, plus 10 minutes at each stop), with past-years sunrise and sunset. Enter your own walking speed above to see the chart, the times and the daylight check change. Not a forecast.</p>
     </>
   )
 }
