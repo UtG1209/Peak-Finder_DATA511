@@ -25,11 +25,10 @@ Node 22 is pinned in `.nvmrc` (`nvm use`). Same commands exist as `make setup`, 
 | `npm run design:check` | Only the design-rule guard (`scripts/check-design-rules.mjs`): no raw hex colour and no glyph icon (arrow, cross, check, minus) in `app/src` TypeScript; use tokens and `Icon`. Mark a real exception with a `design-ok: reason` comment on the line |
 | `npm run e2e` | Browser tests (needs `npx playwright install chromium` once, in `app/`): smoke flow, axe accessibility scans (`e2e/a11y.spec.ts`, fails on serious or critical), keyboard-only flow and reduced motion (`e2e/keyboard.spec.ts`), phone and tablet layout (`e2e/layout.spec.ts`). Screenshots: `SHOTS_DIR=/abs/path THEME=dark npx playwright test e2e/screens.spec.ts` in `app/` |
 | `npm run validate:data` | Check `app/public/data/*.json` against the schemas. **Run this on any data you produce** |
-| `npm run fake-data` | Regenerate the placeholder data (deterministic: same output every run) |
 
 ## Is my checkout healthy?
-`npm run check` should finish green on a clean clone. CI runs the same plus a check that the committed fake data equals what
-`scripts/make_fake_data.py` produces, so never hand-edit `app/public/data/*.json`: change the generator or the pipeline.
+`npm run check` should finish green on a clean clone. CI runs the same plus the pipeline and walk tests. Never hand-edit
+`app/public/data/*.json`: change the pipeline and rebuild.
 
 ## Pipeline lanes only (Python)
 ```bash
@@ -50,9 +49,9 @@ Branch builds are downloadable from the Actions tab (artifact `app-build-<sha>`,
 ## Troubleshooting
 - **Blank map in dev**: hard-refresh; check the console. The map worker is bundled explicitly in `src/components/UsMap.tsx`.
 - **`npm ci` fails with an engine error**: you are on Node < 22.
-- **Tests fail on `data-contract`**: you changed `app/public/data` by hand or a shape. Run `npm run fake-data`, or fix your pipeline output.
+- **Tests fail on `data-contract`**: you changed `app/public/data` by hand or a shape. Rebuild it with the pipeline, or fix your pipeline output.
 - **Port 5173 busy**: `npm run dev -- --port 5180`.
 
 ## Working with your own agent (Claude Code, Codex, Cursor...)
-Open the agent in the repo root. It reads `CLAUDE.md` first (`AGENTS.md` points there): scope, screens, data shapes, rules, and which lane brief to follow.
-Tell it which lane you own. `CLAUDE.md` is checked in CI against the code, so what it says is current: if you notice it is wrong, fix it in your PR.
+Open the agent in the repo root. It reads `CLAUDE.md` first (`AGENTS.md` points there): scope, screens, data shapes, rules, and where the plans are (`docs/work/README.md`).
+Tell it which plan you own. `CLAUDE.md` is checked in CI against the code, so what it says is current: if you notice it is wrong, fix it in your PR.

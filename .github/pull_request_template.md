@@ -1,5 +1,5 @@
 ## What and why
-<!-- One feature per PR. Link the lane brief item or the issue. -->
+<!-- One feature per PR. Link the plan task or the issue. -->
 
 ## Checklist
 - [ ] `npm run check` passes locally (lint, tests, build, performance budget)

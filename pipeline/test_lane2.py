@@ -1,14 +1,20 @@
 """Offline unit tests for lane 2 source parsing and data-contract conversions."""
-import unittest
 import json
+import re
+import unittest
+from datetime import date
 from unittest.mock import patch
 
 from lane2_common import ROOT
 
-from cost import _request_eia, gsa_rates_for_hike, lookup_fare_or_drive, permit_fee_for_quarter
+import gas
+import gsa
+from cost import car_by_quarter, lookup_fare_or_drive, permit_fee_for_quarter
 from profiles import build_all, convert_route, profile_config
-from travel import (AIRPORTS, DOT_TABLE6, default_travel_mode, fare_lookup,
-                    haversine_m, merge_travel_rows, pick_destination_airport)
+from travel import (AIRPORTS, DOT_TABLE6, apply_drive_extras, default_travel_mode, fare_lookup,
+                    haversine_m, merge_travel_rows, pick_destination_airport, read_drive_extras)
+
+DATA = ROOT / "app" / "public" / "data"
 
 
 class TravelTests(unittest.TestCase):
@@ -53,15 +59,29 @@ class TravelTests(unittest.TestCase):
         self.assertEqual(merge_travel_rows(old, updated), [old[1], updated[0]])
 
 
-class CostTests(unittest.TestCase):
-    def test_eia_retries_transient_gateway_failures(self):
-        responses = [type("Response", (), {"status_code": 504})(), type("Response", (), {"status_code": 200})()]
-        with patch("cost.requests.get", side_effect=responses) as request, patch("cost.time.sleep") as sleep:
-            response = _request_eia({"facets[duoarea][]": "R30"})
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(request.call_count, 2)
-        sleep.assert_called_once_with(1)
+    def test_drive_extras_add_the_same_hours_to_both_modes(self):
+        rows = [{"hike_id": "a", "city": "SEA", "drive_mi": 100, "drive_hr": 2.0, "fly_drive_hr": 5.0, "default_mode": "drive"},
+                {"hike_id": "b", "city": "SEA", "drive_mi": 50, "drive_hr": 1.0, "fly_drive_hr": 4.0, "default_mode": "drive"}]
+        out = apply_drive_extras(rows, {"a": (7.05, 0.46)})
+        self.assertEqual((out[0]["drive_mi"], out[0]["drive_hr"], out[0]["fly_drive_hr"]), (107, 2.5, 5.5))
+        self.assertEqual(out[1], rows[1])
 
+    def test_published_travel_is_the_routed_rows_plus_the_extras(self):
+        routed = json.loads((ROOT / "data" / "processed" / "lane2" / "travel_routed.json").read_text(encoding="utf-8"))
+        published = json.loads((DATA / "travel.json").read_text(encoding="utf-8"))
+        self.assertEqual(apply_drive_extras(routed, read_drive_extras()), published)
+
+    def test_drive_speeds_are_plausible(self):
+        # Longs Peak from Denver is 66 mi of mountain road in 2 h.
+        slow_ok = {("longs-peak", "DEN")}
+        for row in json.loads((DATA / "travel.json").read_text(encoding="utf-8")):
+            speed = row["drive_mi"] / row["drive_hr"]
+            low = 30 if (row["hike_id"], row["city"]) in slow_ok else 35
+            with self.subTest(hike=row["hike_id"], city=row["city"]):
+                self.assertTrue(low <= speed <= 70, speed)
+
+
+class CostTests(unittest.TestCase):
     def test_missing_dot_fare_is_drive_only_zero_not_a_carried_placeholder(self):
         missing = []
         self.assertEqual(lookup_fare_or_drive([], "ATL", "LAS", 1, "alum-cave-leconte", "ATL", missing), (0.0, 0))
@@ -75,13 +95,90 @@ class CostTests(unittest.TestCase):
         self.assertEqual(permit_fee_for_quarter(config, 3), 2)
         self.assertEqual(permit_fee_for_quarter(config, 4), 0)
 
-    def test_gsa_monthly_rates_are_selected_by_quarter(self):
-        hike = {"id": "zion", "state": "UT", "park_name": "Zion", "aqi_county": {"name": "Washington County, UT"}}
-        rows = [{"City": "Springdale", "State": "UT", "County": "Washington", "Jan": "110", "Feb": "110", "Mar": "110",
-                 "Apr": "110", "May": "110", "Jun": "110", "Jul": "110", "Aug": "110", "Sep": "110",
-                 "Oct": "110", "Nov": "110", "Dec": "110", "Meals": "68"}]
-        self.assertEqual(gsa_rates_for_hike(hike, rows, 3)[:2], (110.0, 68.0))
-        self.assertEqual(gsa_rates_for_hike(hike, rows, 4)[:2], (110.0, 68.0))
+    def test_rental_car_is_the_mean_of_avis_and_hertz(self):
+        inputs = {"car": {"quarters": {"1": {"avis": 66.62, "hertz": 57.00}, "3": {"avis": 73.30, "hertz": 64.21}}}}
+        self.assertEqual(car_by_quarter(inputs), {1: 61.81, 3: 68.76})
+
+
+class GasTests(unittest.TestCase):
+    def test_state_series_first_then_padd_region(self):
+        self.assertEqual(gas.area_for_state("WA"), "SWA")
+        self.assertEqual(gas.area_for_state("AZ"), "R50")
+        self.assertEqual(gas.area_for_state("TN"), "R20")
+        self.assertEqual(gas.area_for_state("DC"), "R1Y")
+        self.assertEqual(gas.area_for_state("ME"), "R1X")
+        with self.assertRaises(ValueError):
+            gas.area_for_state("XX")
+
+    def test_mean_of_the_latest_52_weeks(self):
+        rows = [(date(2025, 1, 1), 9.0)] + [(date(2026, 1, 1), 3.0)] * 51 + [(date(2026, 11, 30), 4.0)]
+        self.assertEqual(gas.latest_mean(rows), (3.02, date(2026, 1, 1), date(2026, 11, 30)))
+
+    def test_trip_price_is_the_mean_of_home_and_park(self):
+        prices = {"SWA": (4.50, None, None), "R40": (3.30, None, None)}
+        self.assertEqual(gas.trip_gas("SEA", "UT", prices), 3.90)
+
+
+class GsaTests(unittest.TestCase):
+    rows = [
+        {"state": None, "destination": None, "counties": "", "begin": date(2026, 10, 1), "end": date(2027, 9, 30), "lodging": 113.0, "mie": 68.0},
+        {"state": "AZ", "destination": "Grand Canyon / Flagstaff", "counties": "Coconino / Yavapai less the city of Sedona",
+         "begin": date(2026, 10, 1), "end": date(2026, 10, 31), "lodging": 152.0, "mie": 80.0},
+        {"state": "AZ", "destination": "Grand Canyon / Flagstaff", "counties": "Coconino / Yavapai less the city of Sedona",
+         "begin": date(2026, 11, 1), "end": date(2027, 9, 30), "lodging": 113.0, "mie": 80.0},
+    ]
+
+    def test_county_names_drop_the_exceptions(self):
+        self.assertEqual(gsa.county_names("Coconino / Yavapai less the city of Sedona"), ["coconino", "yavapai"])
+
+    def test_quarter_lodging_is_weighted_by_days(self):
+        hike = {"id": "bright-angel-trail", "state": "AZ", "aqi_county": {"name": "Coconino County, AZ"}}
+        nightly, mie, destination = gsa.quarter_rates(hike, self.rows, 4)
+        self.assertAlmostEqual(nightly, (152 * 31 + 113 * 61) / 92)
+        self.assertEqual((mie, destination), (80.0, "Grand Canyon / Flagstaff"))
+
+    def test_unlisted_county_gets_the_standard_conus_rate(self):
+        hike = {"id": "mesa-arch", "state": "UT", "aqi_county": {"name": "San Juan County, UT"}}
+        self.assertEqual(gsa.quarter_rates(hike, self.rows, 2), (113.0, 68.0, "Standard CONUS rate"))
+
+
+class PublishedCostTests(unittest.TestCase):
+    """No assumed price: every value in cost.json has a dated source in meta.cost_sources."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cost = json.loads((DATA / "cost.json").read_text(encoding="utf-8"))
+        cls.sources = json.loads((DATA / "meta.json").read_text(encoding="utf-8"))["cost_sources"]
+
+    def test_every_input_has_a_source_with_a_link_and_a_date(self):
+        self.assertEqual(set(self.sources), {"fare", "lodging", "gas", "mpg", "car", "fees"})
+        for key, source in self.sources.items():
+            with self.subTest(source=key):
+                self.assertTrue(source["label"])
+                self.assertTrue(source["url"].startswith("https://"))
+                self.assertRegex(source["detail"], r"20\d\d")
+
+    def test_no_old_assumption_is_left(self):
+        for row in self.cost:
+            self.assertNotEqual(row["car_per_day"], 60)
+            self.assertNotEqual(row["mpg"], 25)
+        self.assertNotIn("assum", json.dumps(self.sources).lower())
+
+    def test_inputs_fall_in_plausible_bounds(self):
+        for row in self.cost:
+            with self.subTest(hike=row["hike_id"], city=row["city"], quarter=row["quarter"]):
+                self.assertTrue(40 <= row["car_per_day"] <= 120)
+                self.assertTrue(15 <= row["mpg"] <= 40)
+                self.assertTrue(2.5 <= row["gas_per_gal"] <= 6.5)
+                self.assertTrue(60 <= row["lodging_per_night"] <= 600)
+                self.assertTrue(50 <= row["meals_per_day"] <= 120)
+
+    def test_rental_car_matches_the_hand_kept_inputs(self):
+        inputs = json.loads((ROOT / "pipeline" / "cost_inputs.json").read_text(encoding="utf-8"))
+        car = car_by_quarter(inputs)
+        for row in self.cost:
+            self.assertEqual(row["car_per_day"], car[row["quarter"]])
+            self.assertEqual(row["mpg"], inputs["mpg"]["value"])
 
 
 class FeeSourceTests(unittest.TestCase):
@@ -114,6 +211,9 @@ class FeeSourceTests(unittest.TestCase):
         self.assertIn("not modelled", self.fees["permits"]["angels-landing"]["note"])
         self.assertEqual(self.fees["permits"]["half-dome"]["permit_fee"], 10)
         self.assertIn("not modelled", self.fees["permits"]["half-dome"]["note"])
+
+    def test_no_fee_is_left_unverified(self):
+        self.assertNotIn("UNVERIFIED", json.dumps(self.fees))
 
 
 class ProfileTests(unittest.TestCase):

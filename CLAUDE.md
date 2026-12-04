@@ -7,10 +7,10 @@ paper-prototype decisions made after the PDF).
 
 ## 0. Start here (agents: read this block first, then the section for your task)
 
-**State of the repo.** The app runs end to end on **fake data** where real data is not in yet, so `meta.json` keeps `"fake": true` and a "Work in progress" banner shows until every file is real. Real now: lane 1 data (`hikes.json`, `hike_month.json`, `advice.json`; every hike field is sourced, the source per field is in `pipeline/catalogue/hikes_coverage.csv`), travel for all hikes (ORS drive times, DOT airports), and for the 15 priority hikes in `pipeline/catalogue/priority_hikes.csv` also cost (DOT fares, GSA lodging and meals, EIA gas, NPS fees) and profiles. Still fake: cost rows and profiles of the other hikes, and the placeholder fields in `docs/work/follow-ups.md`. `scripts/make_fake_data.py` leaves real files alone.
+**State of the repo.** All data files are real (`meta.json` has `"fake": false`, written by `pipeline/meta.py`), with no banner. Lane 1 data (`hikes.json`, `hike_month.json`, `advice.json`; every hike field is sourced, the source per field is in `pipeline/catalogue/hikes_coverage.csv`), travel for all hikes (ORS drive times, plus OSRM miles for the two park roads ORS cannot reach in `pipeline/catalogue/drive_extras.csv`; DOT airports), cost for all hikes and profiles. Every price is sourced and dated, none assumed: DOT fares, GSA FY2027 lodging and meals, EIA gas for both ends of the drive, EPA fuel economy, Avis and Hertz rental-car revenue per day, NPS fees. `pipeline/cost.py` needs no API key; the hand-kept inputs are `pipeline/cost_inputs.json` and `pipeline/nps_fees.json`, and each source and date is in `meta.cost_sources`. Known weak spots and open team decisions: `docs/work/follow-ups.md`.
 Built: data contract (zod schemas) and loaders, the three models with tests, Explore (guided start with a blurred map until "Show hikes",
 difficulty colours, filters, ranked list, hover card, dark and light themes with design tokens in `app/src/styles/`, opt-in lazy **3D view** with linked dashboard in `app/src/screens/Explore/view3d/`), Explore restyle (ruled rail, photo-first tile, animated list re-sort, designed empty state, home city marker, hover linking between map and list, "Spin the wheel" dialog, Share link and metric toggle in the rail tools, Back returns to the same map view), canvas map and 3D scene that follow the theme live (`MapBoundary` keeps Explore usable without WebGL), Hike page, redesigned to the v2 design (hero with answer sentence and stat tiles, sticky linked selection bar, quarter cards over one month chart, Advice vs data with a chart, timed elevation profile with scrubber, stop card, checkpoint table and daylight band, cost bars with direct labels, keyboard use and a what-if panel), About page (sources, worked match example, costs, times, honest limits), the three 3D walks in `walks/`, CI and
-GitHub Pages deploy, setup tooling, the phone and tablet layout (bottom sheet for the ranked list, filters sheet, 3D desktop-only) and the axe, keyboard and layout browser tests. Also built: the cloud transition for "Walk it in 3D" (`components/CloudTransition.tsx`, timings in `lib/cloudSchedule.ts`, reverse on return with the scroll position kept by `lib/walkReturn.ts`) and Similar hikes (`models/twins.ts`, `screens/Hike/SimilarHikes.tsx`). Also built: 3D walks for all 23 hikes. The original three, Mount Washburn, Fairy Falls, Grinnell and Highline came first; Plan 3 added Half Dome, Delicate Arch, Mesa Arch, Navajo Loop, Skyline, Cadillac North Ridge, Inspiration Point, Alum Cave, Ryan Mountain, General Sherman, Moro Rock, Clingmans Dome, Emerald Lake and Longs Peak; Anhinga Trail (a flat boardwalk, so mostly the photos carry it) and The Narrows (bottom-up to Big Spring) were added last. Loop walks use `route_via` in the kit config, stair trails `osm_steps`, and configs are made by `pipeline/walks/make_config.py` from `pipeline/walks/specs/`. Not built yet: real cost and profile data for the hikes outside the priority 15. What is left is listed in `docs/work/follow-ups.md`.
+GitHub Pages deploy, setup tooling, the phone and tablet layout (bottom sheet for the ranked list, filters sheet, 3D desktop-only) and the axe, keyboard and layout browser tests. Also built: the cloud transition for "Walk it in 3D" (`components/CloudTransition.tsx`, timings in `lib/cloudSchedule.ts`, reverse on return with the scroll position kept by `lib/walkReturn.ts`) and Similar hikes (`models/twins.ts`, `screens/Hike/SimilarHikes.tsx`). Also built: 3D walks for all 23 hikes. The original three, Mount Washburn, Fairy Falls, Grinnell and Highline came first; Plan 3 added Half Dome, Delicate Arch, Mesa Arch, Navajo Loop, Skyline, Cadillac North Ridge, Inspiration Point, Alum Cave, Ryan Mountain, General Sherman, Moro Rock, Clingmans Dome, Emerald Lake and Longs Peak; Anhinga Trail (a flat boardwalk, so mostly the photos carry it) and The Narrows (bottom-up to Big Spring) were added last. Loop walks use `route_via` in the kit config, stair trails `osm_steps`, and configs are made by `pipeline/walks/make_config.py` from `pipeline/walks/specs/`. What is left is listed in `docs/work/follow-ups.md`.
 
 **Plans.** The lane briefs, the design track and the 23-hike pickup plans (Plans 1 to 6 and 5b, in `final-23/`) are finished or superseded and live in `docs/work/Old Plans/` for reference only. The round 2 plans (what is left, the UI plan, plans 1 to 5) are in `docs/work/`: start at `docs/work/README.md`, which says which plan owns which files. Other open items: `docs/work/follow-ups.md`.
 
@@ -20,11 +20,11 @@ Where plans live: `docs/work/README.md`. Setup and commands: `docs/SETUP.md`. Op
 API keys (pipeline only, none needed to run the app): `docs/CREDENTIALS.md`.
 
 **Commands (repo root).** `npm run doctor` (check your machine), `npm run setup`, `npm run dev`, `npm run check` (CLAUDE.md check, design-rule guard, lint, tests, build, performance budget: run it
-before every PR), `npm run design:check` (only the guard: `scripts/check-design-rules.mjs` fails on a raw hex colour or a glyph icon such as an arrow, cross, check or minus in `app/src` TypeScript; use tokens and `Icon`), `npm run validate:data` (check data against the shapes), `npm run fake-data` (regenerate placeholder data), `npm run verify:final` (final-goal data checks for the 23 hikes, `scripts/verify-final-23.mjs`), `npm run e2e` (real-browser smoke test of the production build under the Pages base path, plus axe accessibility, keyboard-only, reduced-motion and phone-layout specs: run it after touching the map, CSS or routing).
+before every PR), `npm run design:check` (only the guard: `scripts/check-design-rules.mjs` fails on a raw hex colour or a glyph icon such as an arrow, cross, check or minus in `app/src` TypeScript; use tokens and `Icon`), `npm run validate:data` (check data against the shapes), `npm run verify:final` (final-goal data checks for the 23 hikes, `scripts/verify-final-23.mjs`), `npm run e2e` (real-browser smoke test of the production build under the Pages base path, plus axe accessibility, keyboard-only, reduced-motion and phone-layout specs: run it after touching the map, CSS or routing).
 
 **Hard rules for any agent.**
 1. Do not change the data shapes (section 4), the screen list (section 2) or the UX rules (section 3) without the user's explicit approval. Shapes live in `app/src/data/schema.ts`.
-2. Never hand-edit `app/public/data/*.json`: change `scripts/make_fake_data.py` or the pipeline.
+2. Never hand-edit `app/public/data/*.json`: change the pipeline and rebuild.
 3. Nothing from `walks/` may load on the first screen (CI enforces it); never re-run the trail kit's tile steps on a finished walk.
 4. No secrets in git (`.env` is ignored). The browser app never calls an API.
 5. Small PRs into `main`, one feature each, `npm run check` green.
@@ -191,7 +191,7 @@ Total except profiles < 1 MB. The app never calls a live API.
 
 // cost.json — hike × city × quarter: unit inputs, so the browser can apply party size / nights live
 { "hike_id": "angels-landing", "city": "SEA", "quarter": 3,
-  "fare_one_way": 169.78, "car_per_day": 60, "drive_mi": 1060, "gas_per_gal": 4.10, "mpg": 25,
+  "fare_one_way": 169.78, "car_per_day": 68.76, "drive_mi": 1060, "gas_per_gal": 4.10, "mpg": 25.6,
   "lodging_per_night": 110, "meals_per_day": 68, "entry_fee_vehicle": 35, "permit_fee": 6 }
 // (sources are NOT repeated on every row: they live once in meta.json "cost_sources", see below)
 
@@ -207,12 +207,13 @@ Total except profiles < 1 MB. The app never calls a live API.
 // meta.json — source names, links, as-of dates, pipeline version, and where each cost input comes from
 { "fake": false, "pipeline_version": "1.0.0", "generated": "2026-11-20",
   "sources": [{"name": "NOAA GHCN-Daily", "url": "…", "as_of": "2026-11-12"}],
-  "cost_sources": {                       // keys: fare, lodging, gas, fees, assumed
+  "cost_sources": {                       // keys: fare, lodging, gas, mpg, car, fees (one per cost input)
     "fare": {"label": "DOT Consumer Airfare Report, Table 6", "detail": "Average one-way fare, Q3 2025", "url": "…"},
-    "lodging": {"label": "GSA per diem, FY2026", "detail": "…", "url": "…"},
-    "gas": {"label": "EIA regional gasoline price", "detail": "…", "url": "…"},
-    "fees": {"label": "NPS entrance and permit fees", "detail": "…", "url": "…"},
-    "assumed": {"label": "Team assumption", "detail": "Rental car $60 a day", "url": ""} } }
+    "lodging": {"label": "GSA per diem, FY2027", "detail": "…", "url": "…"},
+    "gas": {"label": "EIA weekly retail gasoline prices", "detail": "…", "url": "…"},
+    "mpg": {"label": "EPA Automotive Trends Report 2025", "detail": "…", "url": "…"},
+    "car": {"label": "Avis Budget Group and Hertz quarterly results", "detail": "…", "url": "…"},
+    "fees": {"label": "NPS entrance and permit fees", "detail": "…", "url": "…"} } }   // each detail names its period or check date
 ```
 
 Agree these shapes with the team before changing them; the app and pipeline are built against them in parallel.
@@ -254,8 +255,8 @@ and note it on the About page.
 | Crowds                 | NPS Visitor Use Statistics (IRMA), monthly recreation visits                  | park                                            | crowd_level = month ÷ park's busiest month (median over years). Park level, not trail level — say so.                                              |
 | Temp, rain, snow, heat | NOAA GHCN-Daily TMAX/PRCP/SNOW (NCEI access API, no key)                      | nearest station ≤ 50 km with ≥ 80% days present | **Do not use Open-Meteo for heat** (1.5 vs 13.0 days ≥100°F at Zion). Summit estimate: −3.5°F per 1,000 ft, labelled "estimate". Wet day ≥ 0.1 in. |
 | Air quality            | EPA AirData daily AQI by county                                               | trailhead county                                | Smoky day = AQI > 100 with PM2.5 as defining parameter; ozone day separate. AQI>100 ≠ smoke.                                                       |
-| Travel                 | OpenRouteService matrix (key in `.env`, pipeline only) + DOT Table 6 airports | hike × city                                     |                                                                                                                                                    |
-| Cost                   | DOT Table 6 (Socrata, no key), GSA per diem, EIA gas, NPS fees                | hike × city × quarter                           | GSA lodging varies by month at only 18 of 51 parks; elsewhere flat.                                                                                |
+| Travel                 | OpenRouteService matrix (key in `.env`, pipeline only) + DOT Table 6 airports | hike × city                                     | Two park roads ORS cannot reach (Navajo Loop, Clingmans Dome) get OSRM miles from `pipeline/catalogue/drive_extras.csv`; `travel.py --extras-only` re-applies them without a key. |
+| Cost                   | DOT Table 6, GSA per diem master file, EIA weekly gas, EPA Trends, Avis/Hertz results, NPS fees (no key) | hike × city × quarter | Gas = mean of the home city's and the park state's EIA area (state series, else PADD). Lodging = GSA nightly rate averaged over the quarter's days; unlisted counties get the standard CONUS rate. Rental car = mean of Avis and Hertz Americas revenue per day for the quarter (national). |
 | Daylight               | computed from lat/lon + date                                                  | hike × month                                    |                                                                                                                                                    |
 | Profile                | trail kit s1–s3 (OSM + AWS Terrarium tiles)                                   | hike                                            | Data hosts may be blocked in sandboxes; run on a laptop or use the kit's browser fallback.                                                         |
 | Photos                 | Wikimedia Commons only                                                        | hike                                            | Public domain, CC0, CC BY, CC BY-SA only. Never Google Images or travel sites. Always credit.                                                      |
@@ -280,8 +281,8 @@ Checks that must pass before data reaches the app (`pipeline/checks/`, run in CI
 - Performance: first screen < 2 s; app code + data < 1.5 MB; photos lazy-loaded at 900 px; walks only on request.
 
 ```
-pipeline/            one script per source (lanes 1 and 2, to be written): hikes.py, nps_visits.py, ghcn.py, epa_aqi.py,
-                     travel.py, cost.py, daylight.py, profiles.py, build.py ; checks/ ; requirements.txt ;
+pipeline/            one script per source: hikes.py, nps_visits.py, ghcn.py, epa_aqi.py, travel.py, cost.py (with gas.py, gsa.py,
+                     cost_inputs.json, nps_fees.json), daylight.py, profiles.py, build.py, meta.py ; checks/ ; requirements.txt ;
                      trail_kit/ (s1–s6 from the kit, present)
 data/raw/            download cache (gitignored)
 data/processed/      outputs before copy to the app
@@ -290,8 +291,8 @@ app/                 Vite app: src/screens/ (Explore, Hike, About), src/componen
                      public/data/*.json, public/data/profiles/
 walks/<id>/          finished trail-walk sites (angels_landing, grand_canyon, north_cascades); served at /walks/<id>/, copied into the build,
                      loaded only when a walk is opened (~35 MB each as built, ~27 MB after lossless optimization; new walks must be <= 30 MB, see docs/DECISIONS.md)
-scripts/             make_fake_data.py, check-budget.mjs, check-claude-md.mjs, doctor.sh
-docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the four lane briefs), plan PDF, paper prototype, reference/
+scripts/             check-budget.mjs, check-claude-md.mjs, check-design-rules.mjs, clips-check.mjs, verify-final-23.mjs, doctor.sh
+docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open plans; finished ones in Old Plans/), plan PDF, paper prototype, reference/
 .github/             workflows/ci.yml (lint, tests, build, budgets, CLAUDE.md check), deploy.yml (Pages), pull_request_template.md, CODEOWNERS
 ```
 
@@ -311,12 +312,9 @@ docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the four lan
 
 ## 9. How to work in this repo
 
-- Build in this order: (1) scaffold + fake data in the exact shapes above + deploy; (2) models + tests;
-  (3) Explore screen on fake data; (4) Hike page (profile/time, cost); (5) pipeline scripts replacing fake data
-  source by source; (6) walks + cloud transition; (7) About, states, accessibility; (8) "Should" items.
-- `scripts/make_fake_data.py` (or `.ts`) generates plausible fake data for the final 23 hikes so the UI can be built
-  before the pipeline is done. Fake data must be clearly marked in `meta.json` (`"fake": true`) and shown
-  as a banner in the app.
+- Data changes only through the pipeline (`pipeline/`), never by hand. After a data change run `npm run validate:data` and
+  `npm run verify:final`; every new source or price input gets a dated line in `meta.sources` or `meta.cost_sources` (through `pipeline/meta.py`).
+- Every number the app shows is real and sourced: no placeholder, mock or assumed value goes into `app/public/data/`.
 - Small PRs, one feature each, into `main`; CI must pass (`npm run check`). Never commit API keys (`.env` is gitignored).
 - Update this file in the same PR as any change it describes (see "Keep this file true" in section 0).
 - Ask before changing the data shapes, the screen list, or anything in section 3.

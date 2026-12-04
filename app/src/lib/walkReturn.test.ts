@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { saveWalkReturn, takeWalkReturn } from './walkReturn'
+import { clearWalkReturn, saveWalkReturn, takeWalkReturn } from './walkReturn'
 
 const memory = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) } }
 
@@ -14,5 +14,10 @@ describe('walk return', () => {
     expect(takeWalkReturn(s, 'b', 1)).toBeNull()
     saveWalkReturn(s, 'a', 840, 0)
     expect(takeWalkReturn(s, 'a', 3 * 60 * 60 * 1000)).toBeNull()
+  })
+  it('a cleared entry never replays the return later', () => {
+    const s = memory(); saveWalkReturn(s, 'a', 840, 1000)
+    clearWalkReturn(s)
+    expect(takeWalkReturn(s, 'a', 2000)).toBeNull()
   })
 })

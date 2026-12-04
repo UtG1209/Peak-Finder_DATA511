@@ -22,7 +22,7 @@ describe('costAnswer', () => {
     expect(costAnswer([lodgingHeavy, null, null, null], 1)!.detail).toMatch(/^Lodging is \d+% of it, \$[\d,]+\.$/)
   })
   it('finds no cheapest quarter without data', () => expect(cheapestQuarter([null, null, null, null])).toBeNull())
-  it('drops the arithmetic from a line name', () => expect(lineName('Rental car ($60/day × 3 days, assumed)')).toBe('rental car'))
+  it('drops the arithmetic from a line name', () => expect(lineName('Rental car ($68.76/day × 3 days)')).toBe('rental car'))
 })
 
 describe('whatIf', () => {

@@ -5,7 +5,7 @@
 //   2. a field named in the section 4 data shapes is not in app/src/data/schema.ts (or the other way round),
 //   3. a repo path mentioned in backticks does not exist (pipeline/ is exempt: it is being written),
 //   4. an `npm run <script>` mentioned does not exist in the root package.json,
-//   5. the "State of the repo" block says fake data but meta.json says the data is real (or the reverse).
+//   5. meta.json is not marked real ("fake": false), or the "State of the repo" block still mentions fake data.
 // Run:  node scripts/check-claude-md.mjs   (also part of `npm run check` and CI)
 import { existsSync, readFileSync } from 'node:fs'
 
@@ -24,8 +24,8 @@ for (const h of sections) if (!md.includes(h)) err(`CLAUDE.md is missing the sec
 const sec4 = md.split(/^## 4\./m)[1]?.split(/^## 5\./m)[0] ?? ''
 const block = (sec4.match(/```[a-z]*\n([\s\S]*?)```/) ?? [])[1] ?? ''
 const docKeys = new Set([...block.matchAll(/"([a-z][a-z0-9_]*)"\s*:/g)].map((m) => m[1]))
-// keys that are map keys or examples, not schema properties
-const docOnly = new Set(['fare', 'lodging', 'gas', 'fees', 'assumed', 'hikes'])
+// keys that are map keys or examples, not schema properties; "fake" is in meta.json for the checks, the app does not read it
+const docOnly = new Set(['fare', 'lodging', 'gas', 'car', 'fees', 'hikes', 'fake'])
 for (const k of docKeys) if (!docOnly.has(k) && !new RegExp(`\\b${k}\\s*:`).test(schema)) err(`section 4 names "${k}" but app/src/data/schema.ts has no such field`)
 const schemaKeys = new Set([...schema.matchAll(/^\s{2,}([a-z][a-z0-9_]*):\s/gm)].map((m) => m[1]))
 const schemaOnly = new Set(['passthrough'])
@@ -39,12 +39,12 @@ for (const p of paths) if (!existsSync(p.replace(/\/$/, ''))) err(`CLAUDE.md men
 // 4. npm scripts
 for (const m of md.matchAll(/npm run ([a-z][a-z0-9:-]*)/g)) if (!pkg.scripts?.[m[1]]) err(`CLAUDE.md mentions \`npm run ${m[1]}\` but package.json has no such script`)
 
-// 5. fake vs real
+// 5. the data is real: meta.json says so and "State of the repo" does not claim otherwise
 try {
   const meta = JSON.parse(read('app/public/data/meta.json'))
-  const saysFake = /runs end to end on \*\*fake data\*\*/.test(md)
-  if (meta.fake === true && !saysFake) err('meta.json is fake but the "State of the repo" block does not say so: update it')
-  if (meta.fake !== true && saysFake) err('meta.json is real data but "State of the repo" still says fake data: update CLAUDE.md')
+  if (meta.fake !== false) err('meta.json must say "fake": false (pipeline/meta.py writes it)')
+  const state = md.split(/^## 1\./m)[0]
+  if (/fake data|sample data|placeholder data/i.test(state)) err('"State of the repo" still talks about fake data: update CLAUDE.md')
 } catch { err('could not read app/public/data/meta.json') }
 
 if (errors.length) {
