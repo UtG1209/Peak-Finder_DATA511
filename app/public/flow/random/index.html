@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak Finder: random hike selector</title>
+<script>
+  /* Same key and rule as page 1 and app/src/lib/theme.ts: the stored pick wins, else the system setting. Runs before first paint. */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('peak-finder-theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var q = new URLSearchParams(location.search).get('theme');
+    if (q === 'light' || q === 'dark') t = q;
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<link rel="stylesheet" href="../shared/styles/tokens.css">
+<link rel="stylesheet" href="../shared/styles/base.css">
+<link rel="stylesheet" href="page2.css">
+<link rel="icon" href="../../favicon.svg">
+</head>
+<body data-mode="pick">
+<a class="skip" href="#ring">Skip to the wheel</a>
+
+<!-- inline SVG icon sprite (no glyph characters anywhere) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-peak" viewBox="0 0 24 24"><path d="M2 20 9.5 6l4 7.2L16 9l6 11Z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-crowd" viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.5-3.2 2.5-5 5-5s4.5 1.8 5 5M14 14.3c2.6-.4 4.9 1.3 5.5 4.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-smoke" viewBox="0 0 24 24"><path d="M4 15h11a3 3 0 1 0-2.6-4.5A4 4 0 0 0 5 11.5 2 2 0 0 0 4 15zM6 19h12M9 22h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-daylight" viewBox="0 0 24 24"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 7v2M5.6 10.6l1.4 1.4M18.4 10.6L17 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18M16 14.5h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-hazard" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M12 22 3 4h18Z" fill="currentColor"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============ the slim translucent top bar: the filters ============ -->
+<header class="bar" id="bar">
+  <a class="wordmark" href="../landing/index.html" aria-label="Peak Finder, back to the welcome page"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-peak"/></svg><span>Peak Finder</span></a>
+
+  <div class="bar-controls" id="barControls">
+    <label class="city">
+      <span class="caps">From</span>
+      <select id="city" aria-label="Home city"></select>
+    </label>
+
+    <fieldset class="qchips" id="qchips">
+      <legend class="sr-only">Quarter</legend>
+    </fieldset>
+
+    <button type="button" class="limits-btn" id="limitsBtn" aria-expanded="false" aria-controls="limits">
+      <svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-sliders"/></svg>
+      <span>Limits</span><span class="lcount num-s" id="limitCount"></span>
+    </button>
+  </div>
+
+  <p class="fitcount" id="fitCount" aria-live="polite"></p>
+
+  <a class="ghost-btn nav-other" href="../../#/?go=1&from=SEA"><svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>Find your own hike</span></a>
+
+  <button type="button" class="icon-btn theme" id="theme" aria-label="Switch to light theme">
+    <svg class="icon i-sun" width="20" height="20" aria-hidden="true"><use href="#i-sun"/></svg>
+    <svg class="icon i-moon" width="20" height="20" aria-hidden="true"><use href="#i-moon"/></svg>
+  </button>
+</header>
+
+<!-- the Limits popover (sliders in real units, a tiny histogram of hikes under each) -->
+<section class="limits" id="limits" aria-labelledby="limitsTitle" hidden>
+  <div class="lim-head">
+    <h2 id="limitsTitle">Your limits</h2>
+    <p class="fine">All start wide open. Values are for the chosen quarter, typical, past years 2015 to 2024.</p>
+    <button type="button" class="icon-btn" id="limitsClose" aria-label="Close the limits"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="lim-grid">
+    <div class="lim" id="limTemp">
+      <p class="lim-t"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-temp"/></svg>Typical high <output class="num-s" id="tempOut"></output></p>
+      <div class="hist" id="histTemp" aria-hidden="true"></div>
+      <div class="range2">
+        <label class="sr-only" for="tLo">Lowest typical high, degrees Fahrenheit</label>
+        <input type="range" id="tLo" min="20" max="110" step="1" value="20">
+        <label class="sr-only" for="tHi">Highest typical high, degrees Fahrenheit</label>
+        <input type="range" id="tHi" min="20" max="110" step="1" value="110">
+      </div>
+    </div>
+    <fieldset class="lim">
+      <legend class="lim-t"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-crowd"/></svg>Crowds at most</legend>
+      <div class="seg" id="crowdSeg"></div>
+      <p class="fine">Park level: NPS monthly visits against the park's busiest month.</p>
+    </fieldset>
+    <div class="lim">
+      <p class="lim-t"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-smoke"/></svg><label for="smoke">Smoky days, at most</label> <output class="num-s" id="smokeOut"></output></p>
+      <div class="hist" id="histSmoke" aria-hidden="true"></div>
+      <input type="range" id="smoke" min="0" max="20" step="1" value="20">
+    </div>
+    <div class="lim">
+      <p class="lim-t"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-drop"/></svg><label for="rain">Wet days, at most</label> <output class="num-s" id="rainOut"></output></p>
+      <div class="hist" id="histRain" aria-hidden="true"></div>
+      <input type="range" id="rain" min="0" max="40" step="1" value="40">
+    </div>
+    <div class="lim" id="limTravel">
+      <p class="lim-t"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-right"/></svg><label for="travel">Travel time, at most</label> <output class="num-s" id="travelOut"></output></p>
+      <div class="hist" id="histTravel" aria-hidden="true"></div>
+      <input type="range" id="travel" min="2" max="16" step="1" value="16">
+      <p class="fine" id="travelNote">Pick a home city to use this.</p>
+    </div>
+    <fieldset class="lim">
+      <legend class="lim-t">Difficulty</legend>
+      <div class="seg diff" id="diffSeg"></div>
+    </fieldset>
+  </div>
+  <div class="lim-foot">
+    <button type="button" class="link-btn" id="reset">Reset limits</button>
+    <button type="button" class="done-btn" id="limitsDone">Show the wheel</button>
+  </div>
+</section>
+
+<main id="main">
+  <!-- ============ the wall: the ranked list, as photos ============ -->
+  <div class="wall" id="wall">
+    <div class="ring-cell" id="ringCell">
+      <div class="ring-box" id="ringBox">
+        <svg id="ring" class="ring" viewBox="-70 -70 740 740" tabindex="0" role="button" aria-describedby="ringHelp"></svg>
+      </div>
+      <p class="sr-only" id="ringHelp"></p>
+
+      <div class="pick-cap" id="pickCap">
+        <p class="caps pc-k" id="pcKicker" hidden>Under the pointer</p>
+        <p class="pc-name sr-only" id="pcName"></p>
+        <p class="pc-meta num-s sr-only" id="pcMeta"></p>
+        <button type="button" class="spin-btn" id="spin"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-wheel"/></svg><span>Spin</span></button>
+        <p class="fine pc-help">Space or Enter spins. The wheel holds your top <span id="ringN">12</span> matches, each slice sized by its match %.</p>
+      </div>
+
+      <div class="empty" id="empty" hidden>
+        <p class="empty-t">No hike fits all your limits.</p>
+        <p class="fine" id="emptyWhy"></p>
+        <button type="button" class="done-btn" id="emptyFix"></button>
+      </div>
+    </div>
+
+    <ol class="tiles" id="tiles" role="list" aria-label="Hikes ranked by match, best first"></ol>
+
+    <figure class="locator" id="locator" aria-labelledby="locCap">
+      <svg id="locSvg" viewBox="-6 -6 312 198" role="img" aria-labelledby="locCap"></svg>
+      <figcaption class="fine" id="locCap">Where the hikes are</figcaption>
+    </figure>
+  </div>
+
+  <!-- the zoom: the landing tile grows to full bleed -->
+  <div class="bleed" id="bleed" aria-hidden="true"><img id="bleedImg" alt=""><div class="bleed-veil"></div></div>
+
+  <!-- ============ year mode: one hike, the dial turns the year ============ -->
+  <section class="year" id="year" aria-labelledby="yName" hidden>
+    <div class="y-left panel">
+      <p class="caps y-k" id="yKicker">The wheel landed on</p>
+      <h1 class="y-name" id="yName"></h1>
+      <p class="y-meta" id="yMeta"></p>
+      <p class="y-verdict" id="yVerdict" aria-live="polite"></p>
+      <p class="fine y-why" id="yWhy"></p>
+      <div class="y-actions">
+        <a class="open-btn" id="openHike" href="#hike-page"><span>Open this hike</span><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg></a>
+        <button type="button" class="ghost-btn" id="again"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-wheel"/></svg><span>Spin again</span></button>
+        <button type="button" class="ghost-btn" id="backAll"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-grid"/></svg><span>Back to all hikes</span></button>
+      </div>
+    </div>
+
+    <div class="y-dial" id="yDial">
+      <p class="y-hint fine" id="yHint"><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-drag"/></svg>Drag the ring, or use the arrow keys, to turn the year</p>
+    </div>
+
+    <div class="y-right panel" id="yRight">
+      <p class="caps" id="roHead"></p>
+      <dl class="readout" id="readout"></dl>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <div class="y-prof panel" id="yProf">
+      <svg id="profSvg" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <p class="fine prof-cap" id="profCap"></p>
+      <p class="fine y-credit" id="yCredit"></p>
+    </div>
+  </section>
+
+  <!-- ============ ?path=guide: three short steps before the wheel ============ -->
+  <div class="guide" id="guide" hidden>
+    <div class="guide-card" role="dialog" aria-modal="false" aria-labelledby="gTitle">
+      <p class="caps">Guide me &middot; step <span id="gStepN">1</span> of 3</p>
+      <h2 id="gTitle">Which national-park hike fits your trip?</h2>
+      <ol class="g-dots" aria-hidden="true"><li></li><li></li><li></li></ol>
+      <div class="g-step" data-step="1">
+        <label class="g-q" for="gCity">Where do you start?</label>
+        <select id="gCity"></select>
+        <p class="fine">We only have travel and cost for these 10 cities. Skip it and travel is left out.</p>
+      </div>
+      <fieldset class="g-step" data-step="2" hidden>
+        <legend class="g-q">When do you want to go?</legend>
+        <div class="g-quarters" id="gQuarters"></div>
+      </fieldset>
+      <div class="g-step" data-step="3" hidden>
+        <p class="g-q">What are your limits?</p>
+        <div class="g-lims">
+          <label>Typical high from <input id="gLo" type="number" min="20" max="110" value="55" inputmode="numeric"> to <input id="gHi" type="number" min="20" max="110" value="80" inputmode="numeric"> &deg;F</label>
+          <label>Crowds at most <select id="gCrowd"><option value="0">Quiet</option><option value="1">Moderate</option><option value="2">Busy</option><option value="" selected>Any</option></select></label>
+          <label>At most <input id="gSmoke" type="number" min="0" max="20" value="3" inputmode="numeric"> smoky days in the quarter</label>
+        </div>
+        <p class="fine">Pre-filled with a common choice; change or skip it. More limits live in the bar above.</p>
+      </div>
+      <div class="g-foot">
+        <button type="button" class="link-btn" id="gSkip">Skip this step</button>
+        <span class="g-nav">
+          <button type="button" class="ghost-btn" id="gBack">Back</button>
+          <button type="button" class="done-btn" id="gNext">Next</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note" role="status" aria-live="polite"></div>
+  <p class="sr-only" id="live" aria-live="assertive"></p>
+</main>
+
+<script src="data.js"></script>
+<script src="page2.js"></script>
+</body>
+</html>
