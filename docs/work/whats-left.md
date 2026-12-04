@@ -55,7 +55,7 @@ Everything in the old Plan 6, re-run on the final UI: bundle, data, photos, walk
 1. C1: the one zero-fare row (Cadillac North Ridge from Seattle): drive-only note, or a researched fare.
 2. C2: verify the five fees against the park pages, or accept $0 with a line on About.
 3. C4: Moro Rock and General Sherman: use a closer or higher station, or keep Lemon Cove with a loud caveat.
-4. A5: pins behind the guide card (keep, move the card to the side, or unblur the pins).
-5. D6: keep or drop `docs/design/` tracking; `oct29-prototype.html`, `KICKOFF_PROMPT.md` and the two one-off scripts.
+4. (Decided 2026-12-03: card moved right on desktop.) A5: pins behind the guide card (keep, move the card to the side, or unblur the pins).
+5. (Decided and done 2026-12-03: untracked and deleted.) D6: keep or drop `docs/design/` tracking; `oct29-prototype.html`, `KICKOFF_PROMPT.md` and the two one-off scripts.
 6. B3: accept the 3 legacy walks as they are, or optimize them to 30 MB (plan 3 task 4).
 7. Hero clip scope: all 21 walks (plan 3 default) or the featured 3 first.

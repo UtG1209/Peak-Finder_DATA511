@@ -154,6 +154,10 @@ export default function About() {
           <li><b>Weather comes from a station</b> up to 50 km away, so the trail can be hotter, colder or wetter. Summit temperatures are an estimate. With no station in range the factor is left out.</li>
           <li><b>Costs are typical, not quoted.</b> Fares, rooms and gas change daily. We use past averages and add a 15% buffer.</li>
           <li><b>Everything is from past years</b> (2015 to 2024 without 2020). It is not a forecast, and it does not know about this year's closures, fires or permits unless a note says so.</li>
+          <li><b>Some permit fees are counted as $0</b> because we found no day-hike permit named on the park pages we read: Grinnell Glacier, Mesa Arch, Alum Cave, Inspiration Point and Ryan Mountain. Optional boat shuttles, parking tags, and extras charged only when a permit is awarded (Angels Landing, Half Dome) are not counted.</li>
+          <li><b>Some drives are understated:</b> routing stops short of the trailhead for Navajo Loop (about 1.3 mi) and Clingmans Dome (about 7 mi). Cadillac North Ridge from Seattle has no published airfare, so that trip is driving only.</li>
+          <li><b>Moro Rock and General Sherman weather is from a much lower station</b> (Lemon Cove, about 6,000 ft below), so their typical high is a foothills value and reads too warm.</li>
+          <li><b>Some trail figures are weaker.</b> Glacier closed months are not recorded (Highline, Grinnell) because the park gives no dates. Gain for Fairy Falls, Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak, the Highline high point and the Moro Rock summit are our own estimates or other non-NPS figures.</li>
           <li><b>The 3D walks' season maps are illustrative.</b> Snow, leaves and colours show the idea of each season, not a particular year.</li>
           <li><b>Match % depends on tolerances we chose</b> and will change after user testing. It tells you how close a hike is to your limits, not whether it is safe. Check with the park before you go.</li>
         </ul>

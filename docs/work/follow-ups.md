@@ -5,14 +5,10 @@ Items marked **Decision** need the team's answer.
 
 ## Team decisions
 
-1. **The walk check fails for 5 walks now that the data is real. Decision.**
-   - `build_walk.py --verify-all` (CI job `walks`) uses its strict rule: a walk must start within 300 m of the hike's trailhead and end within 300 m of its end point. While the data was fake it only warned.
-   - Failing: Mount Washburn starts 1,204 m from Dunraven Pass Trailhead, Fairy Falls 1,074 m from Fairy Falls Trailhead, Grinnell 874 m from Grinnell Glacier Trailhead; Highline ends 1,651 m from Granite Park Chalet, Delicate Arch 448 m from the arch.
-   - The walks were built before the final coordinates and must not be rebuilt from new tiles. The CI `walks` job stays red until this is settled.
-   - Options: record each offset with a reason in `walks/manifest.json` and warn for those only; leave it to Plan 3; or loosen the limit for every walk.
-2. **Accepted limits on the About page. Decision.** Plan 4 task 2 asks for each accepted limit (below) to be one line in `meta.json` that About prints. That adds a field to `meta.json`, a data-shape change, so it waits for the team. Until then the limits are listed here only.
-3. **Map pins hidden behind the guide card. Decision (Plan 2, A5).** The map is blurred until "Show hikes" is pressed and the card sits over the middle, so most pins are hidden. Options: keep; move the card aside; unblur the pins.
-4. **Clutter. Decision.** `docs/design/` is git-ignored but `docs/design/hike-page/**` is tracked (pick one); `docs/reference/oct29-prototype.html` (2.8 MB); `docs/KICKOFF_PROMPT.md`; the one-off scripts `pipeline/walks/patch_legacy_navigation.py` and `pipeline/cut_to_final.py`.
+1. **Walk check offsets. Decided 2026-12-03.** Five walks were built before the final coordinates and must not be rebuilt from new tiles. Each offset is recorded with a reason in `walks/manifest.json` (`offsets`), and `build_walk.py --verify-all` warns up to it and fails beyond it: Mount Washburn start 1,204 m from Dunraven Pass Trailhead, Fairy Falls start 1,074 m, Grinnell start 874 m, Highline end 1,651 m from Granite Park Chalet, Delicate Arch end 448 m from the arch. The Highline and Delicate Arch causes are not yet checked (Plan 3).
+2. **Accepted limits on the About page. Decided 2026-12-03.** Written as text in About (no `meta.json` field, so no data-shape change).
+3. **Map pins hidden behind the guide card. Decided 2026-12-03 (Plan 2, A5).** The card sits to the right on desktop; the blur stays.
+4. **Clutter. Done 2026-12-03.** `docs/design/` is untracked and ignored; `docs/reference/oct29-prototype.html`, `docs/KICKOFF_PROMPT.md`, `pipeline/walks/patch_legacy_navigation.py` and `pipeline/cut_to_final.py` are deleted.
 
 ## Accepted limits (data)
 

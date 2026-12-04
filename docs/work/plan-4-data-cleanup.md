@@ -19,7 +19,7 @@ The user's rule (2026-11-30): no mock values. Today the assumptions are rental c
 
 ## Task 2: the remaining data decisions (4 h)
 - [ ] Apply the team's answers to section G of `whats-left.md`: the one zero-fare row, Cadillac North Ridge from Seattle (C1), drive distance for Navajo Loop and Clingmans Dome (C3), Moro Rock and General Sherman station (C4), glacier closed months and weak figures as accepted limits (C5, C6), sources for the four hikes without a `data/processed/lane2/profiles` file (C7).
-- [ ] Each accepted limit becomes one line in `app/public/data` meta (through the pipeline) that About prints; each fixed one gets a pipeline test.
+- [ ] Each accepted limit is one line of text on the About page (decided 2026-12-03, no `meta.json` shape change); each fixed one gets a pipeline test.
 - [ ] Verify: `verify-final-23.mjs` all plan 1 and plan 2 checks PASS; `docs/work/follow-ups.md` loses every item that is done and keeps only what is accepted or open.
 
 ## Task 3: flip `meta.fake` and fix the wording (3 h)
@@ -39,6 +39,7 @@ The user's rule (2026-11-30): no mock values. Today the assumptions are rental c
 - [ ] Verify: `npm run check`, `npm run docs:check`, `git grep` of each removed symbol returns nothing.
 
 ## Task 6: clutter, tests (3 h)
+- Done 2026-12-03: `docs/design/` untracked and ignored; the old prototype, kickoff prompt and two one-off scripts deleted.
 - [ ] Commit the deletion of root `errors.md` (a duplicate of `docs/ERRORS.md`); `graphify-out/cache/` and its dot files are already ignored (the report, `graph.html`, `graph.json` and `docs/img/repo-graph.svg` are committed for the README; rebuild with `/graphify . --update` then `python3 scripts/graph_areas.py`); settle `docs/design/` (the ignore rule and the tracked `docs/design/hike-page/**` disagree: pick one per section G); decide `docs/reference/oct29-prototype.html` (2.8 MB), `docs/KICKOFF_PROMPT.md`, `pipeline/walks/patch_legacy_navigation.py`, `pipeline/cut_to_final.py`.
 - [ ] Fix the flaky e2e "with reduced motion the bubbles jump straight to the new size" (`explore.spec.ts:213`): wait on the state (the marker radius attribute), not time; edit only that test (Plan 2 owns the rest of the file). Clear the saved cloud-scroll entry on mount (`lib/walkReturn.ts`) so a hike reopened without a walk does not replay the transition once.
 - [ ] Verify: the e2e test passes ten runs in a row (`--repeat-each=10`); `git status` clean of strays.

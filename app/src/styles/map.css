@@ -30,6 +30,8 @@
 /* guide: the map is blurred until "Show hikes" */
 #mapPane .us-map { transition: filter var(--dur-focus) ease; }
 #mapPane.blurred .us-map { filter: blur(3px) saturate(0.85); pointer-events: none; }
+/* desktop: the guide card sits to the right (fewest peaks there) so more of the blurred pins show */
+@media (min-width: 861px) { #mapPane .guide { left: auto; right: var(--space-6); transform: translateY(-50%); } }
 @media (max-width: 860px) {
   /* phone: the sheet sits at the bottom, so zoom becomes a +/- column at the top right (pinch also works); the text buttons are desktop-only */
   #zoomctl { top: var(--space-3); bottom: auto; right: var(--space-3); flex-direction: column; }
