@@ -11,8 +11,13 @@ Start here. Finished plans are in `Old Plans/` (lane briefs, design track, the 2
 | `plan-3-walks-clips.md` | Loop clips for all 21 walks, walk fixes, walk size (24 h) |
 | `plan-4-data-cleanup.md` | Real prices, data decisions, flip `meta.fake`, cleanup, README rewrite (25 h) |
 | `plan-5-optimization.md` | Optimize everything, then the release sweep (24 h) |
+| [Explore fixes](Fixing%20UI%20bugs/plan-1-explore.md) | Explore result ranking, map navigation, and map clarity fixes |
+| [Hike detail fixes](Fixing%20UI%20bugs/plan-2-hike-detail.md) | Hike detail chart/stop fixes and monthly cost line chart (depends on monthly cost data) |
+| [3D walk fixes](Fixing%20UI%20bugs/plan-3-walk-experience.md) | 3D walk layout and cloud-transition removal across all walks |
 
 Related runbooks: `docs/WALK_CLIPS.md` (how a clip is made, for a subagent), `docs/WALKS.md` (walks), `docs/design/ui-decisions.md` (local design decisions).
+
+The three `Fixing UI bugs/` plans record the decisions from the page review. Their scopes map to the existing Explore, Hike-page, and 3D-walk ownership areas. Plan 2 includes monthly cost source research; its chart stays out until exact monthly prices cover the selected 2015–2024 period (excluding 2020).
 
 ## Keeping the five plans the same size
 Each plan is estimated at about 24 hours, and each has the same shape: a fast first task that unblocks others, the main build, a verification sweep. The estimates are in each plan's headings. Two things stop one plan finishing long before the others:
