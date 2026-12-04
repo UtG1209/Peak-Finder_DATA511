@@ -115,10 +115,10 @@ test('Escape closes the wheel', async ({ page }) => {
 test('metric toggle changes the words and is kept in the URL; Share link copies a link that opens unblurred', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('./#/?q=3&temp=60-80&go=1')
-  await expect(page.locator('.ctl-h .val').first()).toContainText('°F')
+  await expect(page.locator('.ctl-h', { hasText: 'Typical daytime high' }).locator('.val')).toContainText('°F')
   await page.getByRole('group', { name: 'Units' }).getByRole('button', { name: /°C/ }).click()
   await expect(page).toHaveURL(/units=metric/)
-  await expect(page.locator('.ctl-h .val').first()).toHaveText('16–27°C')
+  await expect(page.locator('.ctl-h', { hasText: 'Typical daytime high' }).locator('.val')).toHaveText('16–27°C')
   await expect(page.locator('#detail')).toContainText('°C')
   await expect(page.locator('#detail')).toContainText(' km ')
   await expect(page.locator('input[aria-label="Typical daytime high, highest"]')).toHaveAttribute('aria-valuetext', /degrees Celsius/)
@@ -133,7 +133,7 @@ test('metric toggle changes the words and is kept in the URL; Share link copies 
   await page.goto('about:blank')
   await page.goto(link)
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
-  await expect(page.locator('.ctl-h .val').first()).toHaveText('16–27°C')
+  await expect(page.locator('.ctl-h', { hasText: 'Typical daytime high' }).locator('.val')).toHaveText('16–27°C')
 })
 
 test('no match: the empty state names the one change that brings hikes back, and one click applies it', async ({ page }) => {

@@ -288,6 +288,12 @@ export default function Explore() {
         <section className="group">
           <h2>Limits</h2>
           <RangeSlider
+            label="Max trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
+            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? RANGES.budget[1]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
+            spoken={(v) => (v >= RANGES.budget[1] ? 'any budget' : `up to ${v} dollars`)}
+            onChange={(v) => change('limits', { budget: (v as number) >= RANGES.budget[1] ? null : (v as number) })}
+          />
+          <RangeSlider
             label="Typical daytime high" unitLabel={units === 'metric' ? 'degrees Celsius' : 'degrees Fahrenheit'} spoken={(v) => spokenTemp(v, units)} valueText={tempText} anyActive={!filters.temp}
             min={RANGES.temp[0]} max={RANGES.temp[1]} value={filters.temp ?? [RANGES.temp[0], RANGES.temp[1]]} histogram={dist.temp}
             onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { temp: lo === RANGES.temp[0] && hi === RANGES.temp[1] ? null : [lo, hi] }) }}
@@ -313,12 +319,6 @@ export default function Explore() {
             min={1} max={RANGES.travel[1]} value={filters.travel ?? RANGES.travel[1]} histogram={dist.travel} disabled={noCity} note={noCity ? 'Pick a home city to use this' : undefined}
             spoken={(v) => (v >= RANGES.travel[1] ? 'any travel time' : `up to ${v} hours`)}
             onChange={(v) => change('limits', { travel: (v as number) >= RANGES.travel[1] ? null : (v as number) })}
-          />
-          <RangeSlider
-            label="Max trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
-            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? RANGES.budget[1]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
-            spoken={(v) => (v >= RANGES.budget[1] ? 'any budget' : `up to ${v} dollars`)}
-            onChange={(v) => change('limits', { budget: (v as number) >= RANGES.budget[1] ? null : (v as number) })}
           />
           <div className="ctl-h"><span>Difficulty</span></div>
           <div className="fits" role="group" aria-label="Difficulty">

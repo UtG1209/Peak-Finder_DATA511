@@ -36,7 +36,9 @@ export const defaultMode = (t: Travel | null): TravelMode => t?.default_mode ?? 
 
 export function tripCost(row: CostRow, p: TripParams): TripCost {
   const travellers = Math.max(1, Math.floor(p.travellers))
-  const nights = Math.max(0, Math.floor(p.nights))
+  // nights come in halves (a half night is a late arrival or an early start); rental cars are charged by the started day
+  const nights = Math.max(0, Math.round(p.nights * 2) / 2)
+  const carDays = Math.ceil(nights + 1)
   const vehicles = Math.ceil(travellers / 4)
   const rooms = Math.ceil(travellers / 2)
 
@@ -44,11 +46,11 @@ export function tripCost(row: CostRow, p: TripParams): TripCost {
     p.mode === 'fly'
       ? [
           { label: `Flights (${travellers} × 2 × $${row.fare_one_way.toFixed(2)})`, amount: row.fare_one_way * 2 * travellers, source: 'fare' },
-          { label: `Rental car ($${row.car_per_day}/day × ${nights + 1} days)`, amount: row.car_per_day * (nights + 1), source: 'car' },
+          { label: `Rental car ($${row.car_per_day}/day × ${carDays} days)`, amount: row.car_per_day * carDays, source: 'car' },
         ]
       : [{ label: `Gas (${row.drive_mi * 2} mi at ${row.mpg} mpg, ${vehicles} vehicle${vehicles > 1 ? 's' : ''})`, amount: ((row.drive_mi * 2) / row.mpg) * row.gas_per_gal * vehicles, source: 'gas' }]
   const lodgingLines: CostLine[] = [
-    { label: `Lodging ($${row.lodging_per_night} × ${nights} nights × ${rooms} room${rooms > 1 ? 's' : ''}, incl. 12% tax)`, amount: row.lodging_per_night * nights * rooms * LODGING_TAX, source: 'lodging' },
+    { label: `Lodging ($${row.lodging_per_night} × ${nights} ${nights === 1 ? 'night' : 'nights'} × ${rooms} room${rooms > 1 ? 's' : ''}, incl. 12% tax)`, amount: row.lodging_per_night * nights * rooms * LODGING_TAX, source: 'lodging' },
   ]
   const foodLines: CostLine[] = [
     { label: `Meals ($${row.meals_per_day}/day × ${nights + 0.5} days × ${travellers})`, amount: row.meals_per_day * (nights + 0.5) * travellers, source: 'lodging' },

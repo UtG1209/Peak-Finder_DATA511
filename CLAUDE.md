@@ -68,7 +68,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     Chicago (ORD), Atlanta (ATL), New York (NYC), Washington DC (DCA). Plus "Skip".
   - Quarter chips Q1–Q4 with months under them (Q1 Jan–Mar …). Default = next quarter.
   - Filters, all starting wide open so the map is never empty on arrival, labelled in real units:
-    - Temperature: two-handle range for typical daytime high, °F.
+    - Max trip budget comes first (see below), then temperature: two-handle range for typical daytime high, °F.
     - Crowds: max level (Quiet / Moderate / Busy / Any).
     - Air quality: max smoky days in the quarter.
     - Rain: max wet days in the quarter.
@@ -121,8 +121,9 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - A daylight band (sunrise–sunset for the quarter) shows whether you finish before dark; if not, a warning
     in words.
 - **What it costs** (average against variance across the four quarters, decided 2026-12-03 after the professor's feedback; no per-quarter bars, no pie):
-  - View 1: one stacked bar of the average trip (transport, lodging, food, entry and permit, the 15% buffer) for flying and for driving side by side. View 2: how much each part moves between quarters, four dots (Q1 to Q4) per row on that row's own zoomed scale with a tick at the average, and the standard deviation ("± $98, 6.3%"). "Show as table" gives average, variance ($²), standard deviation, spread % and the lowest and highest quarter. All maths in `lib/costSpread.ts`.
+  - Built with the dataviz skill, colours `--viz-1..4` (validated for both themes; labels inside fills are near-black for 4.5:1). A hero figure (the average trip for the chosen way of getting there, and how much flying or driving would save), then View 1: a stacked horizontal bar chart of the average trip on a dollar axis, flying and driving (24 px bars, 2 px gaps, a label inside a segment only when it fits, one total at the bar end, hover and keyboard tooltips). View 2: how much each part moves between quarters, four dots (Q1 to Q4) per row on that row's own zoomed scale with the middle band, the average tick and the extremes named, plus the standard deviation ("± $98, 6.3%"); parts that never move say "Same in every quarter". "Show as table" gives average, variance ($²), standard deviation, spread % and the lowest and highest quarter. All maths in `lib/costSpread.ts`.
   - Controls: home city, party size, nights, drive or fly (default = shorter door to trailhead), with live "what if" lines (one more night, drive instead, more travellers) from `lib/costWhatIf.ts`. With Drive chosen, facts appear under the controls (`lib/driveFacts.ts`): distance in mi and km, hours, the average speed those two imply (`drive_mi / drive_hr`, no data field), fuel price and economy, and each fuel line with its source.
+  - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a till slip with every line item and its arithmetic, subtotal, 15% buffer, total and per traveller, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights step in halves** (1½ nights); the rental car is charged by the started day.
   - Click (or Enter on) a row → the four quarterly numbers, its variance and the line items with their sources. Rows are keyboard buttons and Esc closes the detail.
   - Label: "Typical, from past data. Not a price quote."
 - **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length, gain, top elevation and the 12 monthly highs; at least one from another park).

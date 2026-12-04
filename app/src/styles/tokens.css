@@ -58,6 +58,18 @@
   --cat-2: #8a6a2c;
   --cat-3: #5f5a9c;
   --cat-4: #3d7a63;
+  /* cost chart parts: terracotta, teal, ochre, plum to sit with the page's warm canvas. Validated with the dataviz skill's validate_palette.js on each surface (adjacent pairs pass CVD and normal-vision floors; the light ochre is below 3:1, so the chart prints visible labels and has a table view). --viz-on-N is the label ink that clears 4.5:1 on fill N. */
+  --viz-1: #c0552f;
+  --viz-2: #0390a3;
+  --viz-3: #c28a14;
+  --viz-4: #7a4f9c;
+  --viz-on-1: #ffffff;
+  --viz-on-2: #0b0b0b;
+  --viz-on-3: #0b0b0b;
+  --viz-on-4: #ffffff;
+  --receipt-paper: #fffdf8;
+  --receipt-ink: #2b2926;
+  --receipt-muted: #6b675f;
   --on-cat: #faf9f5; /* text on a category fill: >= 4.5:1 */
   --cat-buffer: #d8d0c2;
   --hatch-a: #efe9de;
@@ -116,6 +128,17 @@
   --cat-2: #c9a77c;
   --cat-3: #9a93c9;
   --cat-4: #7fb59f;
+  --viz-1: #d9805f;
+  --viz-2: #25a8b2;
+  --viz-3: #c48a1e;
+  --viz-4: #a98bd0;
+  --viz-on-1: #0b0b0b;
+  --viz-on-2: #0b0b0b;
+  --viz-on-3: #0b0b0b;
+  --viz-on-4: #0b0b0b;
+  --receipt-paper: #2a2824;
+  --receipt-ink: #ece7da;
+  --receipt-muted: #aaa59a;
   --on-cat: #181715;
   --cat-buffer: #3a3732;
   --hatch-a: #252320;
@@ -176,6 +199,17 @@
     --cat-2: #c9a77c;
     --cat-3: #9a93c9;
     --cat-4: #7fb59f;
+    --viz-1: #d9805f;
+    --viz-2: #25a8b2;
+    --viz-3: #c48a1e;
+    --viz-4: #a98bd0;
+    --viz-on-1: #0b0b0b;
+    --viz-on-2: #0b0b0b;
+    --viz-on-3: #0b0b0b;
+    --viz-on-4: #0b0b0b;
+    --receipt-paper: #2a2824;
+    --receipt-ink: #ece7da;
+    --receipt-muted: #aaa59a;
     --on-cat: #181715;
     --cat-buffer: #3a3732;
     --hatch-a: #252320;

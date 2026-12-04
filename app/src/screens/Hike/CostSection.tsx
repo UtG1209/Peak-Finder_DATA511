@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useData } from '../../data/DataContext'
 import { CostSpread } from '../../components/charts/CostSpread'
+import { CostReceipt } from '../../components/CostReceipt'
 import { Icon } from '../../components/Icon'
 import { costFor } from '../../data/loaders'
 import type { CostRow, CostSource, Meta, Quarter, Travel } from '../../data/schema'
@@ -11,8 +12,9 @@ import { modeSpreads, partSpreads, spreadAnswer, SPREAD_LABEL, type SpreadPart }
 import { whatIf } from '../../lib/costWhatIf'
 import { distanceLine, driveFacts, speedLine } from '../../lib/driveFacts'
 import type { FilterState } from '../../lib/filters'
-import { usd } from '../../lib/money'
+import { fmtNights, fmtNightsNum, usd } from '../../lib/money'
 import type { CostLine, TravelMode, TripCost } from '../../models/cost'
+import { QUARTERS } from '../../lib/quarters'
 import './cost.css'
 
 const QUARTER_NAME: Record<number, string> = { 1: 'Q1', 2: 'Q2', 3: 'Q3', 4: 'Q4' }
@@ -51,6 +53,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
   const { data, index } = useData()
   // the row in focus: a part of the trip ('transport', 'lodging', ..., 'total') or a way of getting there ('mode-fly', 'mode-drive')
   const [active, setActive] = useState<string | null>(null)
+  const hike = index.hikeById.get(hikeId)
   const row = filters.from ? costFor(index, hikeId, filters.from, filters.q) : null
   const rows = filters.from ? partSpreads(costs) : null
   const rowsByQuarter = filters.from ? ([1, 2, 3, 4] as Quarter[]).map((q) => costFor(index, hikeId, filters.from!, q)) : []
@@ -76,7 +79,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
       <div className="cost-sh">
         <p className="eyebrow">How much</p>
         <h2 id="cost-h">{answer ? answer.title : 'What it costs'}</h2>
-        {answer && <p className="cost-ans" aria-live="polite">{answer.detail} A typical trip from past years, for {travellers} {travellers === 1 ? 'traveller' : 'travellers'} and {nights} {nights === 1 ? 'night' : 'nights'}.</p>}
+        {answer && <p className="cost-ans" aria-live="polite">{answer.detail} A typical trip from past years, for {travellers} {travellers === 1 ? 'traveller' : 'travellers'} and {fmtNights(nights)}.</p>}
       </div>
       <div className="cost-grid">
         <div className="cost-card" onKeyDown={(e) => { if (e.key === 'Escape' && active) close() }}>
@@ -119,6 +122,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
             </>
           )}
         </div>
+        <div className="cost-side">
         <div className="cost-panel">
           <h3 className="wi-h">What if</h3>
           <label className="wi-field">Home city
@@ -138,9 +142,9 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
           <div className="wi-field">
             <span id="nights-l">Nights</span>
             <span className="stepper" role="group" aria-labelledby="nights-l">
-              <button type="button" aria-label="Fewer nights" disabled={nights <= 0} onClick={() => onNights(clamp(nights - 1, 0, 21))}><Icon name="minus" /></button>
-              <output aria-label={`${nights} ${nights === 1 ? 'night' : 'nights'}`}>{nights}</output>
-              <button type="button" aria-label="More nights" disabled={nights >= 21} onClick={() => onNights(clamp(nights + 1, 0, 21))}><Icon name="plus" /></button>
+              <button type="button" aria-label="Half a night fewer" disabled={nights <= 0} onClick={() => onNights(clamp(nights - 0.5, 0, 21))}><Icon name="minus" /></button>
+              <output aria-label={fmtNights(nights)}>{fmtNightsNum(nights)}</output>
+              <button type="button" aria-label="Half a night more" disabled={nights >= 21} onClick={() => onNights(clamp(nights + 0.5, 0, 21))}><Icon name="plus" /></button>
             </span>
           </div>
           <div className="wi-field wi-mode">
@@ -163,6 +167,13 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
           )}
           {mode === 'drive' && row && travel && <DriveFacts travel={travel} row={row} metric={filters.units === 'metric'} lines={costs[filters.q - 1]?.lines.transport ?? []} src={src} />}
           <p className="fine">Typical, from past data. Not a price quote.</p>
+        </div>
+        {filters.from && costs[filters.q - 1] && hike && (
+          <CostReceipt
+            hikeName={hike.name} parkName={hike.park_name} city={CITIES.find((c) => c.code === filters.from)?.name ?? filters.from} mode={mode}
+            quarterLabel={`${QUARTERS[filters.q - 1].label}, ${QUARTERS[filters.q - 1].months}`} travellers={travellers} nights={nights} cost={costs[filters.q - 1]!} sources={src}
+          />
+        )}
         </div>
       </div>
     </section>

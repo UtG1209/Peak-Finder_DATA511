@@ -234,3 +234,19 @@ test('walking speed: entering your own speed changes the finish time, the clock 
   await expect(sentence).not.toContainText('at your')
   expect(await page.locator('.elevchart .cp-time').allTextContents()).toEqual(clock)
 })
+
+test('receipt: itemised lines, subtotal, buffer and total that follow the What if controls, with half nights', async ({ page }) => {
+  await page.goto(URL)
+  const receipt = page.getByRole('region', { name: /Trip receipt/ })
+  await expect(receipt).toBeVisible()
+  await expect(receipt).toContainText('TOTAL')
+  await expect(receipt).toContainText('Subtotal')
+  await expect(receipt).toContainText('Buffer, 15%')
+  const total = (await receipt.locator('.r-total').textContent()) ?? ''
+  await page.getByRole('button', { name: 'Half a night more' }).click()
+  await expect(page.locator('.wi-field output').nth(1)).toHaveText('3½')
+  await expect(receipt).toContainText('3.5 nights')
+  expect(await receipt.locator('.r-total').textContent()).not.toBe(total)
+  await page.getByRole('button', { name: 'Half a night fewer' }).click()
+  await expect(receipt.locator('.r-total')).toHaveText(total.replace(/\s+/g, ' '))
+})

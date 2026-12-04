@@ -10,6 +10,7 @@ import { checkpointLabel } from '../../lib/trail'
 import { useFilters } from '../../lib/useFilters'
 import { defaultStartMin, formatClock, speedFactorFor, timeline } from '../../models/checkpoints'
 import type { TravelMode } from '../../models/cost'
+import { fmtNights } from '../../lib/money'
 import { useSelection } from './selectionContext'
 import { useProfile } from './useProfile'
 import './selectionBar.css'
@@ -52,7 +53,7 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
   const trip = [
     city ? `From ${city}` : 'No home city',
     travellers != null ? `${travellers} ${travellers === 1 ? 'traveller' : 'travellers'}` : null,
-    nights != null ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : null,
+    nights != null ? fmtNights(nights) : null,
     city && mode ? mode : null,
   ].filter(Boolean).join(', ')
 

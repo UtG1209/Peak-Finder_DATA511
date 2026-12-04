@@ -195,7 +195,7 @@ test('what it costs still works: click a row for its quarterly numbers, line ite
   await page.goto(URL)
   await expect(page.locator('#cost-h')).toBeVisible()
   await expect(page.locator('.costspread')).toBeVisible()
-  await expect(page.getByText('Typical, from past data. Not a price quote.')).toBeVisible()
+  await expect(page.locator('.cost-panel .fine')).toHaveText('Typical, from past data. Not a price quote.')
   await page.locator('.costspread .sp-row').first().click()
   await expect(page.locator('.costdetail')).toContainText('Source:')
 })
