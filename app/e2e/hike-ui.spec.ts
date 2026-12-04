@@ -169,14 +169,22 @@ test('sections are numbered 1 to 5 on one ruled line and the nav links scroll to
   await expect(page.locator('#cost')).toBeInViewport({ timeout: 5000 })
 })
 
-test('no sideways scroll on a phone, and the match cut ends the page', async ({ page }) => {
+test('no sideways scroll on a phone, Similar hikes is the last section, and the note is in the footer', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(URL)
   await expect(page.locator('.hp-head h1')).toBeVisible()
   const over = await page.locator('.hikepage').evaluate((el) => el.scrollWidth - el.clientWidth)
   expect(over).toBeLessThanOrEqual(1)
-  await expect(page.locator('.cut a.hero-frame')).toHaveAttribute('aria-hidden', 'true')
-  await expect(page.locator('.cut .go')).toBeVisible()
+  await expect(page.locator('.cut')).toHaveCount(0)
+  await expect(page.locator('.hp-foot')).toBeVisible()
+  await expect(page.locator('.hp-sec').last()).toHaveAttribute('id', 'similar')
+  await expect(page.locator('.hikepage > footer')).toContainText('Every number on this page is typical')
+  const similarPrecedesFooter = await page.locator('.hikepage').evaluate((el) => {
+    const footer = el.querySelector(':scope > footer')
+    const similar = el.querySelector('.similarsec')
+    return !!footer && !!similar && !!(similar.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+  expect(similarPrecedesFooter).toBe(true)
 })
 
 test('cost facts: with Drive chosen the page shows distance, hours, average speed, fuel price and economy with their sources', async ({ page }) => {
@@ -212,11 +220,12 @@ test('keyboard: the nav links jump to their section, and the hero frame opens th
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
 })
 
-test('keyboard: the match-cut frame is not a second tab stop, but its button is', async ({ page }) => {
+test('the hero and facts band retain the 3D walk links without an ending walk section', async ({ page }) => {
   await page.goto(URL)
-  await expect(page.locator('.cut')).toBeAttached()
-  await expect(page.locator('.cut a.hero-frame')).toHaveAttribute('tabindex', '-1')
-  await expect(page.locator('.cut a.go')).toBeVisible()
+  await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
+  await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
+  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1)
+  await expect(page.locator('.cut')).toHaveCount(0)
 })
 
 test('walking speed: entering your own speed changes the finish time, the clock row and the sentence', async ({ page }) => {

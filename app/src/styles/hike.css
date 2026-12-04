@@ -2,7 +2,7 @@
    Tokens only; ruled tables and direct labels over boxes and legends. */
 
 .hikepage { position: relative; overflow-y: auto; overflow-x: clip; flex: 1; width: 100%; }
-/* the content column; the hero and the match cut are full width and sit between these */
+/* the content column; the hero is full width and sits between these */
 .hp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-6); display: flex; flex-direction: column; gap: var(--space-12); }
 .hp-wrap > * { min-width: 0; } /* a wide table inside a section scrolls inside its own box, never the page */
 .hp-wrap.hp-navwrap { padding-top: var(--space-2); }
@@ -116,7 +116,6 @@ table.strip .sc.hz li .icon { margin-top: 1px; }
 .trail-ok b { color: var(--text); }
 .trail-warn { color: var(--hazard); }
 .trail-warn b { color: var(--hazard); }
-.qtable .trail-warn .icon, .qtable .trail-ok .icon { vertical-align: -3px; margin-right: var(--space-1); }
 
 .chartbox { border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); padding: var(--space-2) 0; touch-action: none; }
 .chartbox:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -173,7 +172,6 @@ table.cptable tr.current { background: var(--selected); box-shadow: inset 3px 0 
 table.cptable th[scope='row'] { font-weight: var(--fw-semibold); }
 table.cptable .linkbtn { color: var(--text); text-align: left; }
 table.cptable .linkbtn[aria-pressed='true'] { color: var(--accent-text); }
-table.qtable { min-width: 680px; }
 
 @media (max-width: 860px) {
   .hp-wrap { padding: 0 var(--space-4); gap: var(--space-8); }
@@ -188,7 +186,8 @@ table.qtable { min-width: 680px; }
 table.strip .hazard-row th { vertical-align: top; padding-top: var(--space-3); }
 
 /* ---------- similar hikes ---------- */
-.similarsec { margin-top: var(--space-12); }
+.similarsec { margin-top: 0; }
+.similarsec > h2 { margin-top: 0; }
 .twins { list-style: none; margin: var(--space-4) 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-4); }
 .twin { display: flex; flex-direction: column; height: 100%; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-4); overflow: hidden; }
 .twin:hover { border-color: var(--line-strong); }

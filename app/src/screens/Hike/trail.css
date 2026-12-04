@@ -87,8 +87,6 @@
 .trailsec .ro-next b { color: var(--text-body); font-weight: var(--fw-semibold); }
 
 /* the quarter table, collapsible */
-.trailsec .tr-table summary { display: flex; align-items: center; min-height: var(--hit); cursor: pointer; font: var(--fw-medium) var(--fs-h3) var(--font-display); color: var(--text); }
-.trailsec .tr-table summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .trailsec .strip-scroll { border: 0; }
 .trailsec table.cptable { font-size: var(--fs-body); }
 .trailsec table.cptable caption { caption-side: bottom; text-align: left; padding-top: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); }

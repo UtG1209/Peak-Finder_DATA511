@@ -20,8 +20,8 @@
 .hero .shot { position: absolute; right: 0; top: 0; height: calc(100% - 52px); aspect-ratio: 878 / 900; max-width: min(878px, 64vw); transform-origin: 62% 82%; transform: scale(calc(1 + 0.07 * var(--hold, 0))); will-change: transform; }
 .hero .shot img, .hero .shot video { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); -webkit-mask-composite: source-in, source-in; mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); mask-composite: intersect; }
 /* one light direction: from the far top right, darker toward the bottom left where the type sits */
-.hero .shot::after, .cut .shot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(200deg, rgba(var(--veil), 0) 40%, rgba(var(--veil), var(--veil-a)) 100%); }
-.hero a.shot:focus-visible, .cut a.shot:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -6px; }
+.hero .shot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(200deg, rgba(var(--veil), 0) 40%, rgba(var(--veil), var(--veil-a)) 100%); }
+.hero a.shot:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: -6px; }
 .hero a.shot:hover .tag { background: rgba(var(--overlay), 0.9); }
 
 /* HeroClip: the video sits over the poster and fades in only once it is playing */
@@ -88,17 +88,9 @@
 .band2 .hz .icon { flex: none; }
 .band2 .hz b { font-weight: var(--fw-semibold); }
 
-.facts-band .acts .go, .cut .go { min-height: var(--hit); display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); }
+.facts-band .acts .go { min-height: var(--hit); display: inline-flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-4); }
 .hero-btn { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--hit); padding: 0 var(--space-4); border-radius: var(--radius-3); border: 1px solid var(--line-strong); color: var(--text); font-weight: var(--fw-medium); text-decoration: none; box-sizing: border-box; }
 .hero-btn:hover { background: var(--hover); color: var(--text); }
-
-/* ---------- the match cut: the page ends on the hero's own frame ---------- */
-.cut { position: relative; height: min(680px, 80svh); margin-top: var(--space-12); overflow: hidden; border-top: 1px solid var(--line-strong); }
-.cut .shot { position: absolute; right: 0; top: 0; height: 100%; aspect-ratio: 878 / 900; max-width: min(878px, 64vw); }
-.cut .shot img, .cut .shot video { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); -webkit-mask-composite: source-in, source-in; mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); mask-composite: intersect; }
-.cut .copy { position: absolute; left: max(var(--space-6), calc((100vw - 1120px) / 2 + var(--space-6))); bottom: 72px; z-index: 3; display: flex; flex-direction: column; gap: 14px; max-width: min(600px, 50%); }
-.cut .h2big { margin: 0; padding: 0; border: 0; font: var(--fw-medium) clamp(36px, 4.6vw, 64px) / 0.95 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
-.hero-cta { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 
 /* ---------- a source is one focus away: the title text as a card under the tile, Esc leaves it ---------- */
 .srcfocus { position: relative; border-radius: var(--radius-3); }
@@ -124,10 +116,6 @@
   .copy .headline { font-size: var(--fs-h3); }
   .facts-band { grid-template-columns: 1fr; }
   .facts-band .acts { justify-content: flex-start; }
-  .cut { height: auto; }
-  .cut .shot { position: relative; width: 100%; max-width: none; height: auto; }
-  .cut .shot img { height: auto; aspect-ratio: 878 / 900; max-height: 60svh; }
-  .cut .copy { position: relative; left: auto; bottom: auto; max-width: none; margin-top: -8px; padding: 0 var(--space-4) var(--space-6); }
 }
 @media (max-width: 640px) {
   .tag { max-width: 180px; font-size: var(--fs-micro); }

@@ -21,7 +21,6 @@ import { SelectionProvider } from './selection'
 import { FitSection } from './FitSection'
 import { HikeFacts, HikeHeader } from './HikeHeader'
 import { HikeNav } from './HikeNav'
-import { MatchCut } from './MatchCut'
 import { SelectionBar } from './SelectionBar'
 import { heroStats } from '../../models/heroStats'
 import { TrailSection } from './TrailSection'
@@ -129,18 +128,17 @@ function HikePage() {
 
         {advice && <div className="hp-sec" id="advice"><AdviceCard advice={advice} /></div>}
 
-        <div className="hp-sec" id="trail"><TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} onQuarter={(q) => update({ q })} /></div>
+        <div className="hp-sec" id="trail"><TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} /></div>
 
         <div className="hp-sec" id="cost"><CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} /></div>
 
         <div className="hp-sec" id="similar"><SimilarHikes hike={hike} /></div>
       </div>
 
-      {walkHref && <MatchCut hike={hike} walkHref={walkHref} q={filters.q} backTo={backTo} onWalkStart={startWalk} />}
-
-      <div className="hp-wrap">
+      <footer className="hp-wrap">
         <p className="fine hp-foot">Every number on this page is typical, from past years (not a forecast or a price quote). <Link to="/about">How the numbers are made: About the data</Link>.</p>
-      </div>
+      </footer>
+
     </main>
   )
 }
