@@ -8,14 +8,13 @@ Everything below is free. Each person signs up for their own key (do not share k
 | Variable | Service | Lane | Needed for | Cost | Sign up |
 |---|---|---|---|---|---|
 | `ORS_API_KEY` | HeiGIT openrouteservice | 2 | Drive time and distance, 10 cities x every hike (matrix API) | Free plan, daily request limits (check the dashboard; cache results) | https://account.heigit.org/ |
-| `EIA_API_KEY` | US Energy Information Administration | 2 | Regional gasoline price for the drive cost | Free | https://www.eia.gov/opendata/register.php |
-| `GSA_API_KEY` | api.data.gov (GSA per diem) | 2 | Lodging and meals rates. If you prefer, download the FY2026 rates file instead and skip the key | Free | https://api.data.gov/signup/ |
 | `NPS_API_KEY` | NPS Developer API | 1 and 2 | Optional: park fees, hours, alerts, to check NPS pages | Free | https://www.nps.gov/subjects/developer/get-started.htm |
 | `SOCRATA_APP_TOKEN` | data.transportation.gov (DOT Table 6 fares) | 2 | Optional: higher rate limit. The API works without it | Free | https://data.transportation.gov/d/yj5y-b2ir |
 | `COMMONS_USER_AGENT` | Wikimedia Commons | 1 and 2 | Not a key: Wikimedia asks scripts to identify themselves. Use `PeakFinderDATA511/0.1 (your contact)` | Free | none |
 
 ## No key needed
 NOAA GHCN-Daily through the NCEI access API (lane 1), EPA AirData daily AQI files by county (lane 1), NPS Visitor Use Statistics / IRMA (lane 1),
+the whole cost build (`pipeline/cost.py`: EIA weekly gasoline spreadsheets, the GSA per diem master file, DOT Table 6), OSRM for the two park-road extras,
 OpenStreetMap Overpass, AWS Terrarium elevation tiles and USGS imagery tiles (trail kit, lane 2). Some of these hosts are blocked in sandboxes: run on a laptop
 or use the kit's browser fallback.
 

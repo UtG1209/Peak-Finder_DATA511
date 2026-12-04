@@ -10,7 +10,7 @@ Phases (docs/WALKS.md explains each step and how to cross-check the result by ha
   A Prepare    A1 preflight  A2 config check
   B Build      B1 OSM route  B2 tiles  B3 route  B4 photos  B5 season overlays  B6 page          (the trail kit, pipeline/trail_kit)
   C Verify     C1 structure  C2 credits + seasons  C3 route vs the hike's NPS numbers  C4 size budget  C5 season photos
-  D Integrate  D1 copy into walks/  D2 manifest  D3 hike-page profile  D4 fake data  D5 app tests
+  D Integrate  D1 copy into walks/  D2 manifest  D3 hike-page profile  D5 app tests
   E Report     E1 walks/<walk>/BUILD_REPORT.md with a checklist to cross-check by hand
 
 Standard library only for everything except phase B (the kit needs pipeline/trail_kit/requirements.txt).
@@ -51,7 +51,7 @@ PLAN = [
     ("B6", "Walk page", "Kit s5_build_page: writes output/<trail>/index.html and copies the files the page needs.", "index.html written", False),
     ("C1", "Structure", "Every file the page names exists (photos, clouds); tile folders are not empty; the route profile parses.", "no missing files", False),
     ("C2", "Credits, seasons and navigation", "The page credits USGS, Terrain Tiles, OpenStreetMap and Wikimedia Commons, reads ?season= and optional ?back=/?times=, and has a keyboard-visible return link.", "all strings, query handlers and controls present", False),
-    ("C3", "Route vs the hike", "Compares the walk's own route with the hike in app data: start near the trailhead, end near the end point, length vs the NPS length, highest point vs the NPS elevation.", "within tolerance (strict when data is real, loose while data is fake)", False),
+    ("C3", "Route vs the hike", "Compares the walk's own route with the hike in app data: start near the trailhead, end near the end point, length vs the NPS length, highest point vs the NPS elevation.", "within 300 m, or within an accepted offset recorded in walks/manifest.json", False),
     ("C4", "Size budget", "Total size must be within the manifest budget (30 MB after lossless optimization) for new walks; the 3 original walks are exempt; no single file over 5 MB. Pages publishes at most 1 GB for the whole site.", "size within budget", False),
     ("C5", "Season photos", "Counts real photos per season; seasons without one borrow another season (the page says so). Reported, never hidden.", "counts reported", False),
     ("D1", "Copy into walks/", "Copies output/<trail>/ to walks/<walk>/ (without screenshots).", "files copied", False),
@@ -59,7 +59,6 @@ PLAN = [
      "every converted tile checked against the original; page references re-checked", False),
     ("D2", "Manifest", "Adds the walk to walks/manifest.json. The app's `featured` and `walk_path` are derived from this file.", "manifest valid", False),
     ("D3", "Hike-page profile", "Writes walks/<walk>/profile.json from the walk's own route, in the app's profile shape, so the hike page and the walk agree.", "profile valid", False),
-    ("D4", "App data", "While data is fake: regenerates app/public/data with scripts/make_fake_data.py. When data is real: tells you to run the pipeline build.", "data regenerated", False),
     ("D5", "App tests", "Runs `npm run validate:data` and the app tests (they check the manifest, every walk and the hike links).", "all pass", False),
     ("E1", "Report", "Writes walks/<walk>/BUILD_REPORT.md: what ran, the numbers, and a checklist to cross-check by hand.", "report written", False),
 ]
@@ -153,11 +152,11 @@ def missing_seasons(html: str) -> list[str]:
 def missing_walk_navigation(html: str) -> list[str]:
     required = {
         "back link": 'id="backToHike"',
-        "return animation": 'id="backTransition"',
         "time marker layer": 'id="timeMarkers"',
         "back query handling": "get('back')",
         "times query handling": "get('times')",
         "layout fix": 'id="walkTextFix"',
+        "clouds off": 'id="walkNoClouds"',
     }
     return [name for name, needle in required.items() if needle not in html]
 
@@ -177,15 +176,26 @@ def season_photo_counts(walk_dir: Path) -> dict:
     return out
 
 
-def compare_with_hike(summary: dict, hike: dict, fake: bool) -> list[tuple[str, str, str]]:
-    """Returns [(check, status, detail)]. Tolerances are loose while the data is fake (approximate coordinates)."""
-    tol_m = 3000 if fake else 300
+def compare_with_hike(summary: dict, hike: dict, offsets: dict | None = None) -> list[tuple[str, str, str]]:
+    """Returns [(check, status, detail)]."""
+    tol_m = 300
     out = []
+
+    def near(side: str, name: str, d: float, point: str):
+        detail = f"{d:.0f} m from '{point}' (limit {tol_m} m)"
+        ok = (offsets or {}).get(side)  # accepted offset recorded in walks/manifest.json
+        if d <= tol_m:
+            out.append((name, "PASS", detail))
+        elif ok and d <= ok["max_m"]:
+            out.append((name, "WARN", f"{detail}; accepted up to {ok['max_m']} m: {ok['reason']}"))
+        else:
+            out.append((name, "FAIL", detail))
+
     d0 = haversine_m(*summary["start"], hike["trailhead"]["lat"], hike["trailhead"]["lon"])
-    out.append(("start near trailhead", "PASS" if d0 <= tol_m else "WARN" if fake else "FAIL", f"{d0:.0f} m from '{hike['trailhead']['name']}' (limit {tol_m} m)"))
+    near("start", "start near trailhead", d0, hike["trailhead"]["name"])
     if hike["route_type"] == "out-and-back" or hike["route_type"] == "point-to-point":
         d1 = haversine_m(*summary["end"], hike["end"]["lat"], hike["end"]["lon"])
-        out.append(("end near end point", "PASS" if d1 <= tol_m else "WARN" if fake else "FAIL", f"{d1:.0f} m from '{hike['end']['name']}' (limit {tol_m} m)"))
+        near("end", "end near end point", d1, hike["end"]["name"])
     nps_one_way = hike["length_mi"] * 1609.344 / (2 if hike["route_type"] == "out-and-back" else 1)
     ratio = summary["length_m"] / nps_one_way
     out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km one way (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
@@ -236,13 +246,6 @@ def load_hike(hike_id: str) -> dict | None:
     return next((h for h in load_json(DATA / "hikes.json") if h["id"] == hike_id), None)
 
 
-def data_is_fake() -> bool:
-    try:
-        return bool(load_json(DATA / "meta.json").get("fake"))
-    except FileNotFoundError:
-        return True
-
-
 def mb(n: int) -> str:
     return f"{n / 1024 / 1024:.1f} MB"
 
@@ -271,8 +274,7 @@ def print_plan(trail_id: str, walk_id: str, hike_id: str, verify_only: bool) -> 
         print(f"        checks:  {checks}")
     print("\nFiles this will create or change:")
     for line in (f"pipeline/trail_kit/cache/{trail_id}/   (download cache, git-ignored)", f"pipeline/trail_kit/output/{trail_id}/  (kit output, git-ignored)",
-                 f"walks/{walk_id}/   (the finished walk, committed)", f"walks/{walk_id}/profile.json and BUILD_REPORT.md", "walks/manifest.json",
-                 "app/public/data/*  (only regenerated while the data is fake)"):
+                 f"walks/{walk_id}/   (the finished walk, committed)", f"walks/{walk_id}/profile.json and BUILD_REPORT.md", "walks/manifest.json"):
         print("  - " + line)
     print("\nAfter the run, open walks/%s/BUILD_REPORT.md and tick the checklist at the bottom.\n" % walk_id)
 
@@ -304,8 +306,8 @@ def phase_verify(run: Run, walk_dir: Path, hike: dict | None, legacy: bool, budg
     run.add("C2", "FAIL" if miss else "PASS", "missing: " + ", ".join(miss) if miss else "credits, four seasons, back link and optional back/times parameters present")
     # C3 route vs hike
     if summary and hike:
-        fake = data_is_fake()
-        for name, status, detail in compare_with_hike(summary, hike, fake):
+        offsets = load_manifest()["walks"].get(walk_dir.name, {}).get("offsets")
+        for name, status, detail in compare_with_hike(summary, hike, offsets):
             run.add("C3", status, f"{name}: {detail}")
         run.numbers.update(route_km=round(summary["length_m"] / 1000, 2), gain_m=round(summary["gain_m"]), max_elev_m=round(summary["max_elev_m"]))
     elif not hike:
@@ -366,14 +368,6 @@ def write_profile(run: Run, walk_id: str, cfg: dict, hike: dict) -> None:
     run.add("D3", "PASS", f"profile.json: {len(out['points'])} points, {len(out['checkpoints'])} checkpoints, scale {out['scale']}")
 
 
-def regenerate_data(run: Run) -> None:
-    if data_is_fake():
-        code = run_cmd([sys.executable, "scripts/make_fake_data.py"], ROOT)
-        run.add("D4", "PASS" if code == 0 else "FAIL", "regenerated app/public/data (featured and walk_path come from walks/manifest.json)")
-    else:
-        run.add("D4", "WARN", "data is real: re-run the pipeline build (lane 1/2) so hikes.json picks up walk_path from walks/manifest.json")
-
-
 def app_tests(run: Run) -> None:
     app = ROOT / "app"
     if not (app / "node_modules").exists():
@@ -392,7 +386,7 @@ def write_report(run: Run, trail_id: str, walk_id: str, hike: dict | None, mode:
     report = f"""# Walk build report: {walk_id}
 
 - Hike: **{hike_line}** (`{run.hike_id}`)  ·  kit trail: `{trail_id}`  ·  mode: {mode}
-- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}  ·  Python {sys.version.split()[0]}  ·  data fake: {data_is_fake()}
+- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M')}  ·  Python {sys.version.split()[0]}
 - Reproduce: `python3 pipeline/walks/build_walk.py {trail_id} --hike-id {run.hike_id}`  ·  re-check only: `python3 pipeline/walks/build_walk.py --verify {walk_id}`
 
 ## What ran
@@ -500,7 +494,6 @@ def cmd_build(a) -> int:
         return 1
     write_manifest_entry(run, trail, walk_id, hike_id)
     write_profile(run, walk_id, cfg, hike)
-    regenerate_data(run)
     app_tests(run)
     rp = write_report(run, trail, walk_id, hike, "build")
     run.add("E1", "PASS", str(rp.relative_to(ROOT)))

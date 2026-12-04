@@ -3,11 +3,10 @@
 Inputs (in data/processed/, one script each): crowds.json, weather.json, aqi.json, daylight.json.
 Output: data/processed/hike_month.json, 12 rows per hike, in the shape of app/src/data/schema.ts.
 
-Not real yet, kept from the existing app file: `closed` (seasonal closures need the hike catalogue).
+Closed months come from pipeline/catalogue/closed_months.csv.
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/build.py [--publish]
---publish also copies hike_month.json into app/public/data/. Only do that when CI allows real data there
-(CI currently regenerates the fake data and fails on any difference).
+--publish also copies hike_month.json and advice.json into app/public/data/.
 """
 
 import json
@@ -69,13 +68,6 @@ def month_rows(hike, crowds, weather, aqi, daylight, closed_months):
             }
         )
     return rows
-
-
-def closed_from_existing():
-    path = APP_DATA / "hike_month.json"
-    if not path.exists():
-        return set()
-    return {(row["hike_id"], row["month"]) for row in read_json(path) if row["closed"]}
 
 
 def main():

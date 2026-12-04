@@ -1,11 +1,11 @@
 """Assemble hikes.json from the lane 1 staging tables (lane 1).
 
-Each field takes the sourced value where one exists and keeps the placeholder from the
-fake hike list otherwise. hikes_coverage.csv says which it was, hike by hike and field by field.
+Each field takes the sourced value where one exists and keeps the value already in app/public/data/hikes.json
+otherwise. hikes_coverage.csv says which it was, hike by hike and field by field.
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/hikes.py [--publish]
 Output: data/processed/hikes.json and pipeline/catalogue/hikes_coverage.csv
---publish also copies hikes.json into app/public/data/ (scripts/make_fake_data.py then leaves it alone).
+--publish also copies hikes.json into app/public/data/.
 """
 
 import csv

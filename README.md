@@ -53,17 +53,19 @@ The interactive version of this graph is `graphify-out/graph.html` (download it 
 | Crowds | NPS Visitor Use Statistics (monthly recreation visits) | park, not trail |
 | Temperature, rain, snow, heat | NOAA GHCN-Daily, nearest station within 50 km | station |
 | Smoke and ozone days | EPA AirData daily AQI | county |
-| Drive time and distance | OpenRouteService routing | hike by home city |
+| Drive time and distance | OpenRouteService routing (plus OSRM for two park roads it cannot reach) | hike by home city |
 | Airfares | U.S. DOT Consumer Airfare Report, Table 6 | city pair, quarter |
 | Lodging and meals | GSA per diem rates | locality |
-| Gas | EIA weekly retail gasoline price | region |
+| Gas | EIA weekly retail gasoline price, mean of the home and park areas | state or region |
+| Rental car | Avis Budget Group and Hertz revenue per rental day | national, quarter |
+| Fuel economy | EPA Automotive Trends Report | national |
 | Park fees and permits | National Park Service | park |
 | Trail length, elevation | NPS pages and OpenStreetMap, terrain from AWS Terrain Tiles | trail |
 | Photos | Wikimedia Commons (public domain, CC0, CC BY, CC BY-SA), always credited | hike |
 
-**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Two inputs are still team assumptions that are being replaced with sourced values: the rental car daily rate and the fuel economy. The About page says so.
+**A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Every price is a sourced, dated value; none is assumed. The About page lists each source and its date.
 
-**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. A "Work in progress" banner stays until the last open decisions are settled (one missing airfare, a few unverified park permit fees, the weather station for Moro Rock and General Sherman)..
+**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. The known weak spots (for example the one trip with no airfare, Cadillac North Ridge from Seattle, and the foothills weather station for Moro Rock and General Sherman) are listed in `docs/work/follow-ups.md`.
 
 ## Run it
 

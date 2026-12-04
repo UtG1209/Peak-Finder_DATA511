@@ -426,6 +426,23 @@ function tick() {
 })();
 </script>
 <!-- /walk text fix -->
+<!-- walk no clouds -->
+<style id="walkNoClouds">
+#cloudIntro,#backTransition{display:none!important}
+</style>
+<script id="walkNoCloudsJs">
+(function(){
+  var button=document.getElementById('backToHike'); if(!button) return;
+  addEventListener('click',function(e){
+    if(!button.contains(e.target)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var root=new URL('../../',location.href), fromApp=false;
+    try{var ref=new URL(document.referrer); fromApp=ref.origin===location.origin&&ref.pathname===root.pathname}catch(_){}
+    if(fromApp&&history.length>1) history.back(); else location.assign(button.href);
+  },true);
+})();
+</script>
+<!-- /walk no clouds -->
 </body></html>
 <!-- lane2 walk navigation -->
 <script>

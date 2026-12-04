@@ -1,5 +1,5 @@
 // Vanilla three.js scene for the 3D view: the lower 48 as thin flat extruded shapes (merged into two meshes) and
-// the hikes as ONE InstancedMesh of cones. Colour = difficulty, height = match %, a grey short cone = filtered out.
+// the 23 hikes as ONE InstancedMesh of cones. Colour = difficulty, height = match %, a grey short cone = filtered out.
 // Rendering is ON DEMAND: nothing runs unless the camera, the data or the size changes (no loop, no auto-rotate).
 import {
   AmbientLight, BufferGeometry, Color, ConeGeometry, DirectionalLight, DynamicDrawUsage, ExtrudeGeometry, Float32BufferAttribute,

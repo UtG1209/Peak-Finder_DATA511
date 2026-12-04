@@ -33,7 +33,7 @@ Read `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md` and `LESSONS_LEARNED.md` 
 | B5 | Season overlays | Kit `s6_season_tiles` | overlay tiles written |
 | B6 | Walk page | Kit `s5_build_page` | `index.html` written |
 | C1 | Structure | Every file the page names exists, the route parses | no missing files |
-| C2 | Credits, seasons and navigation | USGS, Terrain Tiles, OpenStreetMap, Commons credited; "illustrative"; four seasons; `?season=`; Back button, return animation and the **layout fix block** (`walkTextFix`, see Rules) | all present |
+| C2 | Credits, seasons and navigation | USGS, Terrain Tiles, OpenStreetMap, Commons credited; "illustrative"; four seasons; `?season=`; Back button, the **layout fix block** (`walkTextFix`) and the **clouds-off block** (`walkNoClouds`), see Rules | all present |
 | C3 | Route vs the hike | Start near the trailhead, end near the end point, length vs NPS (0.6 to 1.15), highest point vs NPS (10%) | strict when data is real, loose while fake |
 | C4 | Size budget | **30 MB or less after optimization** per walk (aim for 25; since 2026-12-02 the original three are inside it too), no file over 5 MB | within budget |
 | C5 | Season photos | Real photos per season (others borrow one, and the page says so) | counts reported |
@@ -70,8 +70,9 @@ python3 -m unittest discover -s pipeline/walks -v                 # unit tests o
 4. Photos: Public domain, CC0, CC BY, CC BY-SA from Wikimedia Commons only, always credited.
 5. The walk page must have a **Back button** to the hike page and keep the Peak Finder look: tracked in `docs/work/Old Plans/design-track.md` (template change, then rebuild pages from cache only).
 6. **Layout fix block.** Every walk page carries one marked block (`<style id="walkTextFix">` plus a script) that keeps the Back label's space (`inline-flex` needs a `gap`), stops the elevation strip's labels overlapping, and keeps the Back button off the HUD on a phone. It is in the trail-kit template, so new walks get it; for a page without it run `python3 pipeline/walks/patch_walk_text.py` (text only, safe to repeat; `--check` lists stale pages). `build_walk.py --verify` fails a page that lacks it.
-7. **Clouds are shared.** No walk ships its own `clouds/` folder: pages point at `walks/_shared/clouds/`. For an older page run `python3 pipeline/walks/share_clouds.py` (it refuses to delete a copy that differs from the shared one).
-8. **Build working files stay in git, not on the site.** `BUILD_REPORT.md` and `.optimized.json` are filtered out of `dist/walks` by `app/vite.config.ts`; `scripts/dist-walks-check.mjs` (run by `check-budget.mjs`) fails if one ships.
+7. **Clouds are off.** Every walk page carries one marked block (`<style id="walkNoClouds">` plus a script) that hides the arrival cloud cover (`#cloudIntro`) and the Back clouds (`#backTransition`), and makes Back leave at once. The pages' own cloud code stays, so removing the block brings the clouds back. It is in the trail-kit template; for a page without it run `python3 pipeline/walks/patch_walk_clouds.py` (text only, safe to repeat; `--check` lists stale pages). `build_walk.py --verify` fails a page that lacks it. Decided 2026-12-03 (`docs/DECISIONS.md`).
+8. **Clouds are shared.** No walk ships its own `clouds/` folder: pages point at `walks/_shared/clouds/`. For an older page run `python3 pipeline/walks/share_clouds.py` (it refuses to delete a copy that differs from the shared one).
+9. **Build working files stay in git, not on the site.** `BUILD_REPORT.md` and `.optimized.json` are filtered out of `dist/walks` by `app/vite.config.ts`; `scripts/dist-walks-check.mjs` (run by `check-budget.mjs`) fails if one ships.
 
 ## Optimizing (quality-safe trimming)
 `pipeline/walks/optimize_walk.py` runs inside the build (step D1b) and can be run alone: `python3 pipeline/walks/optimize_walk.py walks/<id> [--source <pristine copy>] [--dry-run]` (needs `pip install -r pipeline/walks/requirements.txt`).

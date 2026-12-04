@@ -17,8 +17,8 @@ export interface TripParams {
 export interface CostLine {
   label: string
   amount: number
-  /** Source key in CostRow.sources for the popover. */
-  source: 'fare' | 'lodging' | 'gas' | 'fees' | 'assumed'
+  /** Key in meta.cost_sources, shown in the popover. */
+  source: 'fare' | 'lodging' | 'gas' | 'mpg' | 'car' | 'fees'
 }
 
 export interface TripCost {
@@ -44,7 +44,7 @@ export function tripCost(row: CostRow, p: TripParams): TripCost {
     p.mode === 'fly'
       ? [
           { label: `Flights (${travellers} × 2 × $${row.fare_one_way.toFixed(2)})`, amount: row.fare_one_way * 2 * travellers, source: 'fare' },
-          { label: `Rental car ($${row.car_per_day}/day × ${nights + 1} days, assumed)`, amount: row.car_per_day * (nights + 1), source: 'assumed' },
+          { label: `Rental car ($${row.car_per_day}/day × ${nights + 1} days)`, amount: row.car_per_day * (nights + 1), source: 'car' },
         ]
       : [{ label: `Gas (${row.drive_mi * 2} mi at ${row.mpg} mpg, ${vehicles} vehicle${vehicles > 1 ? 's' : ''})`, amount: ((row.drive_mi * 2) / row.mpg) * row.gas_per_gal * vehicles, source: 'gas' }]
   const lodgingLines: CostLine[] = [

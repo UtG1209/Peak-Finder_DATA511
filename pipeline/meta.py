@@ -1,7 +1,7 @@
 """meta.json: sources with links and as-of dates (lane 1).
 
-The as-of date of each lane 1 source is the date of its newest download in data/raw/.
-Lane 2's sources and cost_sources are carried over from the app's current meta.json untouched.
+The as-of date of a downloaded source is the date of its newest file in data/raw/; a source looked up by hand
+carries the date of the last check. cost_sources come from data/processed/lane2/cost_sources.json (written by cost.py).
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/meta.py [--publish]
 Output: data/processed/meta.json; --publish also copies it into app/public/data/.
@@ -19,7 +19,7 @@ APP_META = ROOT / "app" / "public" / "data" / "meta.json"
 OUT_FILE = ROOT / "data" / "processed" / "meta.json"
 HIKES_FILE = ROOT / "data" / "processed" / "hikes.json"
 
-PIPELINE_VERSION = "0.1.0"
+PIPELINE_VERSION = "1.0.0"
 
 LANE_1_SOURCES = [
     ("NPS Visitor Use Statistics (IRMA)", "https://irma.nps.gov/STATS/", "nps"),
@@ -37,19 +37,34 @@ LOOKUP_SOURCES = [
     ("NPS Data API, places (trailheads and end points)", "https://www.nps.gov/subjects/developer/api-documentation.htm", "2026-11-25"),
     ("USGS 3DEP Elevation Point Query Service (summit elevations, net gains)", "https://epqs.nationalmap.gov/v1/docs", "2026-11-25"),
     ("USGS GNIS (summit points)", "https://www.usgs.gov/tools/geographic-names-information-system-gnis", "2026-11-24"),
+    ("EPA Automotive Trends Report 2025 (fuel economy)", "https://www.epa.gov/automotive-trends", "2026-12-02"),
+    ("Avis Budget Group and Hertz quarterly results (rental car revenue per day)", "https://www.sec.gov/edgar/search/", "2026-12-02"),
+    ("NPS park fee pages (entrance, permits, parking tags)", "https://www.nps.gov/planyourvisit/fees.htm", "2026-12-02"),
+    ("OSRM on OpenStreetMap data (park-road miles OpenRouteService cannot route)", "https://project-osrm.org/", "2026-12-02"),
+]
+
+# Cost and travel downloads, by their path under data/raw/. OpenRouteService has no raw file on every machine,
+# so it keeps the date already published.
+LANE_2_SOURCES = [
+    ("DOT Consumer Airfare Report, Table 6", "https://www.transportation.gov/policy/aviation-policy/domestic-airline-consumer-airfare-report", "lane2/dot-table6.json"),
+    ("GSA per diem", "https://www.gsa.gov/travel/plan-a-trip/per-diem-rates", "lane2/gsa"),
+    ("EIA gasoline prices", "https://www.eia.gov/petroleum/gasdiesel/", "lane2/eia"),
+    ("OpenRouteService", "https://openrouteservice.org/", None),
 ]
 
 
 def as_of(folder, fallback=None):
-    files = [path for path in (RAW / folder).glob("*") if path.is_file()]
+    path = RAW / folder if folder else None
+    files = []
+    if path and path.is_file():
+        files = [path]
+    elif path:
+        files = [p for p in path.glob("*") if p.is_file()]
     if not files and fallback:  # raw cache not on this machine: keep the date already published
         return fallback
     newest = date.fromtimestamp(max(path.stat().st_mtime for path in files)).isoformat()
     # Another machine may have published from newer downloads; never move the date back.
     return max(newest, fallback) if fallback else newest
-
-
-LANE_2_SOURCES = ("DOT Consumer Airfare Report, Table 6", "GSA per diem", "EIA gasoline prices", "OpenRouteService")
 
 
 def cost_sources(previous):
@@ -59,13 +74,14 @@ def cost_sources(previous):
 
 
 def build(previous, hike_count):
-    own = {name for name, _, _ in LANE_1_SOURCES + LOOKUP_SOURCES}
+    downloaded = LANE_1_SOURCES + LANE_2_SOURCES
+    own = {name for name, _, _ in downloaded + LOOKUP_SOURCES}
     old_dates = {s["name"]: s["as_of"] for s in previous["sources"]}
-    sources = [{"name": name, "url": url, "as_of": as_of(folder, old_dates.get(name))} for name, url, folder in LANE_1_SOURCES]
+    sources = [{"name": name, "url": url, "as_of": as_of(folder, old_dates.get(name))} for name, url, folder in downloaded]
     sources += [{"name": name, "url": url, "as_of": looked_up} for name, url, looked_up in LOOKUP_SOURCES]
-    sources += [dict(source, as_of=date.today().isoformat()) if source["name"] in LANE_2_SOURCES and "fake" in source["as_of"] and (ROOT / "data" / "processed" / "lane2" / "cost_sources.json").exists() else source for source in previous["sources"] if source["name"] not in own]
+    sources += [source for source in previous["sources"] if source["name"] not in own]
     return {
-        "fake": True,  # stays True until every data file is real (cost and profiles of 8 hikes are still placeholders); Plan 4 flips it
+        "fake": False,
         "pipeline_version": PIPELINE_VERSION,
         "generated": date.today().isoformat(),
         "typical_years": previous["typical_years"],

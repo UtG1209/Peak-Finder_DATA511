@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 import build_walk as bw
+import patch_walk_clouds as pwc
 import patch_walk_text as pwt
 
 HTML = """<html><body>Spring Summer Autumn Winter
@@ -31,7 +32,7 @@ def make_walk(root: Path, html=None, photos=("start.jpg", "start_winter.jpg")):
     for p in photos:
         (root / "photos" / p).write_bytes(b"x")
     (root / "clouds" / "mass.webp").write_bytes(b"x")
-    (root / "index.html").write_text(html or pwt.apply_fix(HTML % json.dumps(points())), encoding="utf-8")
+    (root / "index.html").write_text(html or pwc.apply_fix(pwt.apply_fix(HTML % json.dumps(points()))), encoding="utf-8")
 
 
 HIKE = {"id": "t", "name": "Test", "park_name": "Test Park", "route_type": "out-and-back", "length_mi": 0.5, "length_type": "round-trip",
@@ -95,20 +96,25 @@ class Helpers(unittest.TestCase):
 class Compare(unittest.TestCase):
     def test_pass_when_close(self):
         s = bw.route_summary(points())
-        r = {c[0]: c[1] for c in bw.compare_with_hike(s, {**HIKE, "length_mi": 0.5}, fake=False)}
+        r = {c[0]: c[1] for c in bw.compare_with_hike(s, {**HIKE, "length_mi": 0.5})}
         self.assertEqual(r["start near trailhead"], "PASS")
 
-    def test_strict_fails_far_start_but_fake_only_warns(self):
+    def test_far_start_fails(self):
         s = bw.route_summary(points())
         far = {**HIKE, "trailhead": {"name": "TH", "lat": 38.0, "lon": -112.0}}
-        strict = {c[0]: c[1] for c in bw.compare_with_hike(s, far, fake=False)}
-        loose = {c[0]: c[1] for c in bw.compare_with_hike(s, far, fake=True)}
-        self.assertEqual(strict["start near trailhead"], "FAIL")
-        self.assertEqual(loose["start near trailhead"], "WARN")
+        r = {c[0]: c[1] for c in bw.compare_with_hike(s, far)}
+        self.assertEqual(r["start near trailhead"], "FAIL")
+
+    def test_recorded_offset_warns_only_up_to_its_limit(self):
+        s = bw.route_summary(points())
+        far = {**HIKE, "trailhead": {"name": "TH", "lat": 38.0, "lon": -112.0}}
+        for max_m, want in ((10_000_000, "WARN"), (301, "FAIL")):
+            r = bw.compare_with_hike(s, far, {"start": {"max_m": max_m, "reason": "x"}})
+            self.assertEqual(r[0][1], want)
 
     def test_length_ratio_warns_when_far_off(self):
         s = bw.route_summary(points())
-        r = {c[0]: c[1] for c in bw.compare_with_hike(s, {**HIKE, "length_mi": 10}, fake=False)}
+        r = {c[0]: c[1] for c in bw.compare_with_hike(s, {**HIKE, "length_mi": 10})}
         self.assertEqual(r["length vs NPS"], "WARN")
 
 
