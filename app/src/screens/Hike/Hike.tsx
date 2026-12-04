@@ -9,6 +9,7 @@ import type { Quarter } from '../../data/schema'
 import { toLimits } from '../../lib/filters'
 import { QUARTERS } from '../../lib/quarters'
 import { useFilters } from '../../lib/useFilters'
+import { tripTotal } from '../../lib/tripBudget'
 import { walkUrl } from '../../lib/walks'
 import { bestQuarter, computeMatch, quarterValues } from '../../models/match'
 import { headline } from '../../models/headline'
@@ -63,9 +64,9 @@ function HikePage() {
   const mode: TravelMode = modePick ?? travel?.default_mode ?? 'fly'
 
   const matches = useMemo(
-    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits)) : []),
+    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q))) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hike, index, travel, filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel],
+    [hike, index, travel, filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget, filters.from],
   )
   const costs = useMemo(
     () => QUARTERS.map(({ q }) => {
@@ -130,7 +131,7 @@ function HikePage() {
 
         <div className="hp-sec" id="trail"><TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} onQuarter={(q) => update({ q })} /></div>
 
-        <div className="hp-sec" id="cost"><CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} best={best} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} /></div>
+        <div className="hp-sec" id="cost"><CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} /></div>
 
         <div className="hp-sec" id="similar"><SimilarHikes hike={hike} /></div>
       </div>

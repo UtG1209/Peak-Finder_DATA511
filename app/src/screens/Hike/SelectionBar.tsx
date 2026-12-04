@@ -8,7 +8,7 @@ import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { stepMonth } from '../../lib/stepMonth'
 import { checkpointLabel } from '../../lib/trail'
 import { useFilters } from '../../lib/useFilters'
-import { defaultStartMin, formatClock, timeline } from '../../models/checkpoints'
+import { defaultStartMin, formatClock, speedFactorFor, timeline } from '../../models/checkpoints'
 import type { TravelMode } from '../../models/cost'
 import { useSelection } from './selectionContext'
 import { useProfile } from './useProfile'
@@ -25,7 +25,7 @@ interface Props {
 
 export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: Props) {
   const [filters, update] = useFilters()
-  const { month, setMonth, checkpoint, startOverride } = useSelection()
+  const { month, setMonth, checkpoint, startOverride, speedKmh } = useSelection()
   const profile = useProfile(hike.id)
   const qInfo = QUARTERS[filters.q - 1]
   const segRef = useRef<HTMLDivElement>(null)
@@ -35,10 +35,10 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
     if (checkpoint == null || !profile || profile.checkpoints.length < 2 || !mid) return null
     const c = profile.checkpoints[checkpoint]
     if (!c) return null
-    const tl = timeline(profile, startOverride ?? defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back')
+    const tl = timeline(profile, startOverride ?? defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back', speedFactorFor(speedKmh))
     const up = tl.find((e) => e.checkpoint.id === c.id && e.dir === 'up') ?? tl.find((e) => e.checkpoint.id === c.id)
     return { label: `${checkpointLabel(c.id)} ${c.name}`, time: up ? formatClock(up.time) : null }
-  }, [checkpoint, profile, mid, startOverride, hike.route_type])
+  }, [checkpoint, profile, mid, startOverride, speedKmh, hike.route_type])
 
   const onSegKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return

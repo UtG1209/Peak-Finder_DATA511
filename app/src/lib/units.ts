@@ -26,3 +26,10 @@ export const elevUnit = (u: Units) => (u === 'metric' ? 'm' : 'ft')
 export const elevFromM = (m: number, u: Units) => (u === 'metric' ? m : m / FT_TO_M)
 /** Metres to the unit used on the distance axis. */
 export const distFromM = (m: number, u: Units) => (u === 'metric' ? m / 1000 : m / 1609.344)
+
+/** Walking speed. The model keeps km/h; people type mph or km/h to match the page's units. */
+export const KMH_PER_MPH = MI_TO_KM
+export const speedUnit = (u: Units) => (u === 'metric' ? 'km/h' : 'mph')
+export const speedFromKmh = (kmh: number, u: Units) => (u === 'metric' ? kmh : kmh / KMH_PER_MPH)
+export const speedToKmh = (v: number, u: Units) => (u === 'metric' ? v : v * KMH_PER_MPH)
+export const fmtSpeed = (kmh: number, u: Units) => `${speedFromKmh(kmh, u).toFixed(1)} ${speedUnit(u)}`

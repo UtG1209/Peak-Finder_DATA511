@@ -12,6 +12,8 @@ import { reasonRows } from '../../lib/reasons'
 import { useFilters } from '../../lib/useFilters'
 import { defaultQuarter, QUARTERS } from '../../lib/quarters'
 import { fmtLength, fmtTempRange, spokenTemp } from '../../lib/units'
+import { usd } from '../../lib/money'
+import { tripTotal } from '../../lib/tripBudget'
 import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
 import { tripCost } from '../../models/cost'
@@ -140,7 +142,7 @@ export default function Explore() {
 
   // values behind the tiny histograms (all hikes, chosen quarter)
   const dist = useMemo(() => {
-    const temp: number[] = [], smoke: number[] = [], wet: number[] = [], travel: number[] = []
+    const temp: number[] = [], smoke: number[] = [], wet: number[] = [], travel: number[] = [], budget: number[] = []
     for (const r of rows) {
       const q = quarterValues(r.months)
       if (q.temp !== null) temp.push(q.temp)
@@ -148,9 +150,11 @@ export default function Explore() {
       if (q.wet !== null) wet.push(q.wet)
       const t = travelFor(index, r.hike.id, filters.from)
       if (t) travel.push(travelHours(t))
+      const cost = tripTotal(index, r.hike.id, filters.from, filters.q)
+      if (cost !== null) budget.push(cost)
     }
-    return { temp, smoke, wet, travel }
-  }, [rows, index, filters.from])
+    return { temp, smoke, wet, travel, budget }
+  }, [rows, index, filters.from, filters.q])
 
   const points: MapPoint[] = useMemo(
     () => rows.map(({ hike, result, out }) => ({ id: hike.id, name: hike.name, lat: hike.trailhead.lat, lon: hike.trailhead.lon, match: result.match, greyed: out, featured: hike.featured, difficulty: hike.difficulty })),
@@ -173,7 +177,7 @@ export default function Explore() {
     if (!is3d || !shown) return []
     const limits = toLimits(filters)
     const travel = travelFor(index, shown.hike.id, filters.from)
-    return ([1, 2, 3, 4] as Quarter[]).map((q) => computeMatch(quarterMonths(index, shown.hike.id, q), travel, limits).match)
+    return ([1, 2, 3, 4] as Quarter[]).map((q) => computeMatch(quarterMonths(index, shown.hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, shown.hike.id, filters.from, q)).match)
   }, [is3d, shown, filters, index])
 
   const pick = (id: string) => {
@@ -217,7 +221,7 @@ export default function Explore() {
     const i = order.indexOf(sheet)
     setSheet(order[Math.max(0, Math.min(2, i + (d < 0 ? 1 : -1)))])
   }
-  const activeLimits = [filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel].filter((v) => v !== null).length + (filters.diff.length > 0 && filters.diff.length < DIFFICULTIES.length ? 1 : 0) + (filters.has3d ? 1 : 0)
+  const activeLimits = [filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget].filter((v) => v !== null).length + (filters.diff.length > 0 && filters.diff.length < DIFFICULTIES.length ? 1 : 0) + (filters.has3d ? 1 : 0)
 
   const open = (id: string) => {
     const hike = index.hikeById.get(id)
@@ -233,7 +237,7 @@ export default function Explore() {
   const steps: NavStep[] = [
     { id: 'city', label: 'Pick your home city (or skip)', done: filters.from !== null || touched.city },
     { id: 'quarter', label: 'Choose the quarter you can travel', done: touched.quarter || filters.q !== defaultQuarter() },
-    { id: 'limits', label: 'Set what you can live with: heat, crowds, smoke, rain', done: touched.limits || filters.temp !== null || filters.crowd !== null || filters.smoke !== null || filters.rain !== null || filters.travel !== null },
+    { id: 'limits', label: 'Set what you can live with: heat, crowds, smoke, rain', done: touched.limits || filters.temp !== null || filters.crowd !== null || filters.smoke !== null || filters.rain !== null || filters.travel !== null || filters.budget !== null },
   ]
   const tempText = filters.temp ? fmtTempRange(filters.temp[0], filters.temp[1], units) : 'Any'
   const noCity = filters.from === null
@@ -309,6 +313,12 @@ export default function Explore() {
             min={1} max={RANGES.travel[1]} value={filters.travel ?? RANGES.travel[1]} histogram={dist.travel} disabled={noCity} note={noCity ? 'Pick a home city to use this' : undefined}
             spoken={(v) => (v >= RANGES.travel[1] ? 'any travel time' : `up to ${v} hours`)}
             onChange={(v) => change('limits', { travel: (v as number) >= RANGES.travel[1] ? null : (v as number) })}
+          />
+          <RangeSlider
+            label="Max trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
+            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? RANGES.budget[1]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
+            spoken={(v) => (v >= RANGES.budget[1] ? 'any budget' : `up to ${v} dollars`)}
+            onChange={(v) => change('limits', { budget: (v as number) >= RANGES.budget[1] ? null : (v as number) })}
           />
           <div className="ctl-h"><span>Difficulty</span></div>
           <div className="fits" role="group" aria-label="Difficulty">
