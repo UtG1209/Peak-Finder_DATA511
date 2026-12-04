@@ -177,15 +177,26 @@ def season_photo_counts(walk_dir: Path) -> dict:
     return out
 
 
-def compare_with_hike(summary: dict, hike: dict, fake: bool) -> list[tuple[str, str, str]]:
+def compare_with_hike(summary: dict, hike: dict, fake: bool, offsets: dict | None = None) -> list[tuple[str, str, str]]:
     """Returns [(check, status, detail)]. Tolerances are loose while the data is fake (approximate coordinates)."""
     tol_m = 3000 if fake else 300
     out = []
+
+    def near(side: str, name: str, d: float, point: str):
+        detail = f"{d:.0f} m from '{point}' (limit {tol_m} m)"
+        ok = (offsets or {}).get(side)  # accepted offset recorded in walks/manifest.json
+        if d <= tol_m:
+            out.append((name, "PASS", detail))
+        elif ok and d <= ok["max_m"]:
+            out.append((name, "WARN", f"{detail}; accepted up to {ok['max_m']} m: {ok['reason']}"))
+        else:
+            out.append((name, "WARN" if fake else "FAIL", detail))
+
     d0 = haversine_m(*summary["start"], hike["trailhead"]["lat"], hike["trailhead"]["lon"])
-    out.append(("start near trailhead", "PASS" if d0 <= tol_m else "WARN" if fake else "FAIL", f"{d0:.0f} m from '{hike['trailhead']['name']}' (limit {tol_m} m)"))
+    near("start", "start near trailhead", d0, hike["trailhead"]["name"])
     if hike["route_type"] == "out-and-back" or hike["route_type"] == "point-to-point":
         d1 = haversine_m(*summary["end"], hike["end"]["lat"], hike["end"]["lon"])
-        out.append(("end near end point", "PASS" if d1 <= tol_m else "WARN" if fake else "FAIL", f"{d1:.0f} m from '{hike['end']['name']}' (limit {tol_m} m)"))
+        near("end", "end near end point", d1, hike["end"]["name"])
     nps_one_way = hike["length_mi"] * 1609.344 / (2 if hike["route_type"] == "out-and-back" else 1)
     ratio = summary["length_m"] / nps_one_way
     out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km one way (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
@@ -305,7 +316,7 @@ def phase_verify(run: Run, walk_dir: Path, hike: dict | None, legacy: bool, budg
     # C3 route vs hike
     if summary and hike:
         fake = data_is_fake()
-        for name, status, detail in compare_with_hike(summary, hike, fake):
+        for name, status, detail in compare_with_hike(summary, hike, fake, load_manifest()["walks"].get(walk_dir.name, {}).get("offsets")):
             run.add("C3", status, f"{name}: {detail}")
         run.numbers.update(route_km=round(summary["length_m"] / 1000, 2), gain_m=round(summary["gain_m"]), max_elev_m=round(summary["max_elev_m"]))
     elif not hike:
