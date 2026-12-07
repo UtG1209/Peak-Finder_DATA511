@@ -7,7 +7,7 @@ import { ThemeToggle } from '../../components/ThemeToggle'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import { CITIES, cityByCode } from '../../lib/cities'
 import { bestRelaxation, countFitting, evaluate } from '../../lib/explore'
-import { DIFFICULTIES, RANGES, serializeFilters, toLimits, type Difficulty } from '../../lib/filters'
+import { bandOrAny, bandText, DIFFICULTIES, RANGES, serializeFilters, toLimits, type Difficulty } from '../../lib/filters'
 import { reasonRows } from '../../lib/reasons'
 import { useFilters } from '../../lib/useFilters'
 import { defaultQuarter, QUARTERS } from '../../lib/quarters'
@@ -288,10 +288,10 @@ export default function Explore() {
         <section className="group">
           <h2>Limits</h2>
           <RangeSlider
-            label="Max trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
-            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? RANGES.budget[1]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
-            spoken={(v) => (v >= RANGES.budget[1] ? 'any budget' : `up to ${v} dollars`)}
-            onChange={(v) => change('limits', { budget: (v as number) >= RANGES.budget[1] ? null : (v as number) })}
+            label="Trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : bandText(filters.budget, RANGES.budget, usd)} anyActive={noCity || filters.budget === null}
+            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? [RANGES.budget[0], RANGES.budget[1]]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
+            spoken={(v) => `${v} dollars`}
+            onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { budget: bandOrAny(lo, hi, RANGES.budget) }) }}
           />
           <RangeSlider
             label="Typical daytime high" unitLabel={units === 'metric' ? 'degrees Celsius' : 'degrees Fahrenheit'} spoken={(v) => spokenTemp(v, units)} valueText={tempText} anyActive={!filters.temp}
@@ -305,20 +305,20 @@ export default function Explore() {
             </div>
           </div>
           <RangeSlider
-            label="Smoky days in the quarter" unitLabel="smoky days" valueText={filters.smoke === null ? 'Any' : `up to ${filters.smoke}`} anyActive={filters.smoke === null}
-            min={0} max={RANGES.smoke[1]} value={filters.smoke ?? RANGES.smoke[1]} histogram={dist.smoke} spoken={(v) => (v >= RANGES.smoke[1] ? 'any number of smoky days' : `up to ${v} smoky days`)}
-            onChange={(v) => change('limits', { smoke: (v as number) >= RANGES.smoke[1] ? null : (v as number) })}
+            label="Smoky days in the quarter" unitLabel="smoky days" valueText={bandText(filters.smoke, RANGES.smoke)} anyActive={filters.smoke === null}
+            min={RANGES.smoke[0]} max={RANGES.smoke[1]} value={filters.smoke ?? [RANGES.smoke[0], RANGES.smoke[1]]} histogram={dist.smoke} spoken={(v) => `${v} smoky days`}
+            onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { smoke: bandOrAny(lo, hi, RANGES.smoke) }) }}
           />
           <RangeSlider
-            label="Wet days in the quarter" unitLabel="wet days" valueText={filters.rain === null ? 'Any' : `up to ${filters.rain}`} anyActive={filters.rain === null}
-            min={0} max={RANGES.rain[1]} value={filters.rain ?? RANGES.rain[1]} histogram={dist.wet} spoken={(v) => (v >= RANGES.rain[1] ? 'any number of wet days' : `up to ${v} wet days`)}
-            onChange={(v) => change('limits', { rain: (v as number) >= RANGES.rain[1] ? null : (v as number) })}
+            label="Wet days in the quarter" unitLabel="wet days" valueText={bandText(filters.rain, RANGES.rain)} anyActive={filters.rain === null}
+            min={RANGES.rain[0]} max={RANGES.rain[1]} value={filters.rain ?? [RANGES.rain[0], RANGES.rain[1]]} histogram={dist.wet} spoken={(v) => `${v} wet days`}
+            onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { rain: bandOrAny(lo, hi, RANGES.rain) }) }}
           />
           <RangeSlider
-            label="Max travel time, door to trailhead" unitLabel="hours" valueText={noCity ? 'Pick a city' : filters.travel === null ? 'Any' : `up to ${filters.travel} h`} anyActive={noCity || filters.travel === null}
-            min={1} max={RANGES.travel[1]} value={filters.travel ?? RANGES.travel[1]} histogram={dist.travel} disabled={noCity} note={noCity ? 'Pick a home city to use this' : undefined}
-            spoken={(v) => (v >= RANGES.travel[1] ? 'any travel time' : `up to ${v} hours`)}
-            onChange={(v) => change('limits', { travel: (v as number) >= RANGES.travel[1] ? null : (v as number) })}
+            label="Travel time, door to trailhead" unitLabel="hours" valueText={noCity ? 'Pick a city' : bandText(filters.travel, RANGES.travel, (h) => `${h} h`)} anyActive={noCity || filters.travel === null}
+            min={RANGES.travel[0]} max={RANGES.travel[1]} value={filters.travel ?? [RANGES.travel[0], RANGES.travel[1]]} histogram={dist.travel} disabled={noCity} note={noCity ? 'Pick a home city to use this' : undefined}
+            spoken={(v) => `${v} hours`}
+            onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { travel: bandOrAny(lo, hi, RANGES.travel) }) }}
           />
           <div className="ctl-h"><span>Difficulty</span></div>
           <div className="fits" role="group" aria-label="Difficulty">

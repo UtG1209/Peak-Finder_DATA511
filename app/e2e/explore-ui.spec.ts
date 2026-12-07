@@ -47,16 +47,28 @@ test('the bare address opens the welcome page, and the app is still one click or
 
 test('budget filter: needs a home city, then hikes over the budget turn grey and the URL keeps it', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
-  const slider = page.getByLabel(/Max trip budget/)
+  const slider = page.getByLabel('Trip budget (2 people, 3 nights), highest')
   await expect(slider).toBeDisabled()
   await page.getByLabel('Home city').selectOption('SEA')
   await expect(slider).toBeEnabled()
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
   await slider.fill('1500')
-  await expect(page).toHaveURL(/budget=1500/)
+  await expect(page).toHaveURL(/budget=500-1500/)
   await expect.poll(fitting).toBeLessThan(all)
-  await slider.fill('6000') // the far end is "Any"
+  await slider.fill('6000') // both handles at the ends is "Any"
   await expect(page).not.toHaveURL(/budget=/)
+  await expect.poll(fitting).toBe(all)
+})
+
+test('band sliders: the low handle sets a minimum and the URL keeps both ends', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  const fitting = async () => Number(await page.locator('#count b').innerText())
+  const all = await fitting()
+  await page.getByLabel('Wet days in the quarter, lowest').fill('20')
+  await expect(page).toHaveURL(/rain=20-30/)
+  await expect.poll(fitting).toBeLessThan(all)
+  await page.getByLabel('Wet days in the quarter, lowest').fill('0')
+  await expect(page).not.toHaveURL(/rain=/)
   await expect.poll(fitting).toBe(all)
 })

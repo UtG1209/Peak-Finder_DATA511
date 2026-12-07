@@ -54,7 +54,7 @@ describe('evaluate', () => {
   })
 
   it('travel limit is ignored without a home city (UX rule 5: city changes distance)', () => {
-    expect(countFitting(evaluate(data, index, open({ travel: 1 })))).toBe(data.hikes.length)
+    expect(countFitting(evaluate(data, index, open({ travel: [0, 1] })))).toBe(data.hikes.length)
   })
 })
 

@@ -1,6 +1,7 @@
 // All Explore state lives in the URL (CLAUDE.md section 2):
-//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=<id>&view=3d
+//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=<id>&view=3d
 // A missing parameter means "Any" / wide open, so the map is never empty on arrival.
+// Older links wrote a single number (smoke=3): it still reads as "up to 3".
 import type { Quarter } from '../data/schema'
 import type { Difficulty } from './difficulty'
 import { CITIES } from './cities'
@@ -9,6 +10,8 @@ import type { CrowdLimit, Limits } from '../models/match'
 import type { Units } from './units'
 
 export type { Difficulty }
+/** [lowest, highest] a slider allows, both inclusive. */
+export type Band = [number, number]
 export const DIFFICULTIES: Difficulty[] = ['easy', 'moderate', 'hard']
 
 export interface FilterState {
@@ -16,10 +19,10 @@ export interface FilterState {
   q: Quarter
   temp: [number, number] | null // °F band
   crowd: CrowdLimit // 0 Quiet, 1 Moderate, 2 Busy, null Any
-  smoke: number | null
-  rain: number | null
-  travel: number | null // max hours
-  budget: number | null // max typical trip cost in dollars (2 travellers, 3 nights); needs a home city
+  smoke: Band | null // smoky days in the quarter
+  rain: Band | null // wet days in the quarter
+  travel: Band | null // hours door to trailhead
+  budget: Band | null // typical trip cost in dollars (2 travellers, 3 nights); needs a home city
   diff: Difficulty[] // empty = all
   has3d: boolean
   /** `units=metric` switches the words on screen to °C, km and m. The limits themselves stay in °F inside the model. */
@@ -64,6 +67,18 @@ const int = (v: string | null): number | null => {
   return Number.isFinite(n) ? n : null
 }
 
+function parseBand(raw: string | null, lowest: number): Band | null {
+  if (raw === null || raw === '') return null
+  const m = raw.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/)
+  if (m) {
+    const lo = Number(m[1])
+    const hi = Number(m[2])
+    return lo <= hi ? [lo, hi] : null
+  }
+  const hi = int(raw)
+  return hi === null ? null : [lowest, hi]
+}
+
 export function parseFilters(params: URLSearchParams, today = new Date()): FilterState {
   const base = defaultFilters(today)
   const from = params.get('from')
@@ -78,10 +93,10 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
     q: q && q >= 1 && q <= 4 ? (q as Quarter) : base.q,
     temp: temp && temp[0] <= temp[1] ? temp : null,
     crowd: crowd === 0 || crowd === 1 || crowd === 2 ? crowd : null,
-    smoke: int(params.get('smoke')),
-    rain: int(params.get('rain')),
-    travel: int(params.get('travel')),
-    budget: int(params.get('budget')),
+    smoke: parseBand(params.get('smoke'), RANGES.smoke[0]),
+    rain: parseBand(params.get('rain'), RANGES.rain[0]),
+    travel: parseBand(params.get('travel'), RANGES.travel[0]),
+    budget: parseBand(params.get('budget'), RANGES.budget[0]),
     diff,
     has3d: params.get('3d') === '1',
     units: params.get('units') === 'metric' ? 'metric' : 'us',
@@ -98,10 +113,10 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   p.set('q', String(f.q))
   if (f.temp) p.set('temp', `${f.temp[0]}-${f.temp[1]}`)
   if (f.crowd !== null) p.set('crowd', String(f.crowd))
-  if (f.smoke !== null) p.set('smoke', String(f.smoke))
-  if (f.rain !== null) p.set('rain', String(f.rain))
-  if (f.travel !== null) p.set('travel', String(f.travel))
-  if (f.budget !== null) p.set('budget', String(f.budget))
+  if (f.smoke !== null) p.set('smoke', f.smoke.join('-'))
+  if (f.rain !== null) p.set('rain', f.rain.join('-'))
+  if (f.travel !== null) p.set('travel', f.travel.join('-'))
+  if (f.budget !== null) p.set('budget', f.budget.join('-'))
   if (f.diff.length) p.set('diff', f.diff.join(','))
   if (f.has3d) p.set('3d', '1')
   if (f.units === 'metric') p.set('units', 'metric')
@@ -109,6 +124,20 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   if (f.pick) p.set('pick', f.pick)
   if (f.view === '3d') p.set('view', '3d')
   return p
+}
+
+/** A slider's band, or null ("Any") when both handles sit at the ends. */
+export function bandOrAny(lo: number, hi: number, range: readonly [number, number]): Band | null {
+  return lo <= range[0] && hi >= range[1] ? null : [lo, hi]
+}
+
+/** Words for a band slider's value: "Any", "up to 3", "2 or more" or "2–5". */
+export function bandText(band: Band | null, range: readonly [number, number], fmt: (x: number) => string = String): string {
+  if (band === null) return 'Any'
+  const [lo, hi] = band
+  if (lo <= range[0]) return `up to ${fmt(hi)}`
+  if (hi >= range[1]) return `${fmt(lo)} or more`
+  return `${fmt(lo)}–${fmt(hi)}`
 }
 
 /** URL filters -> model limits. Travel only counts when a home city is chosen. */

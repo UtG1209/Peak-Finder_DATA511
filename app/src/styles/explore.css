@@ -50,6 +50,7 @@
 .rng .track { position: absolute; left: 0; right: 0; top: 20px; height: 4px; border-radius: 2px; background: var(--line); }
 .rng .fill { position: absolute; top: 20px; height: 4px; border-radius: 2px; background: var(--accent); }
 input.r { -webkit-appearance: none; appearance: none; background: transparent; width: 100%; height: var(--hit); margin: 0; position: absolute; left: 0; top: 0; pointer-events: none; }
+input.r.top { z-index: 1; }
 input.r::-webkit-slider-runnable-track { background: transparent; height: 4px; }
 input.r::-moz-range-track { background: transparent; height: 4px; }
 input.r::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: var(--bg); border: 3px solid var(--accent); pointer-events: auto; cursor: grab; }

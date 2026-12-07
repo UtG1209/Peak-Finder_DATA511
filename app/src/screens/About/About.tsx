@@ -30,7 +30,7 @@ export default function About() {
     const months = quarterMonths(index, hike.id, 3)
     const q = quarterValues(months)
     const tempOnly = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85] })
-    const withSmoke = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85], smoky: 3 })
+    const withSmoke = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85], smoky: [0, 3] })
     return { hike, q, tempOnly, withSmoke, temp: tempOnly.factors.find((f) => f.key === 'temp')!, smoke: withSmoke.factors.find((f) => f.key === 'smoky')! }
   }, [data, index])
 
@@ -75,8 +75,8 @@ export default function About() {
       <section id="match" aria-labelledby="match-h">
         <h2 id="match-h">How match % works</h2>
         <p>
-          You set limits (a temperature range, the busiest crowd level, smoky days, wet days, travel time). For each limit that is switched on, a hike scores
-          <b> 1</b> inside it and the score falls in a straight line to <b>0</b> at a tolerance beyond it. The match is the average of the scores, times 100:
+          You set limits (the busiest crowd level, and a range with a lowest and a highest end for budget, temperature, smoky days, wet days and travel time). For each limit that is switched on, a hike scores
+          <b> 1</b> inside it and the score falls in a straight line to <b>0</b> at a tolerance beyond either end. The match is the average of the scores, times 100:
         </p>
         <p className="formula">match % = 100 × average over the limits you set of max(0, 1 − distance past the limit ÷ tolerance)</p>
         <table className="cptable about-table narrow">
@@ -85,9 +85,9 @@ export default function About() {
           <tbody>
             <tr><th scope="row">Temperature</th><td>{TOLERANCE.temp}°F outside your range</td></tr>
             <tr><th scope="row">Crowds</th><td>{TOLERANCE.crowd} levels busier (Quiet, Moderate, Busy are one level apart)</td></tr>
-            <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days more in the quarter</td></tr>
-            <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days more in the quarter</td></tr>
-            <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours longer</td></tr>
+            <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days outside your range in the quarter</td></tr>
+            <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days outside your range in the quarter</td></tr>
+            <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours outside your range</td></tr>
           </tbody>
         </table>
         <p className="fine">A limit left on "Any" is not counted. A factor with no data is left out of the match and the hike card says so. The tolerances are our starting values and will be tuned after user testing.</p>
