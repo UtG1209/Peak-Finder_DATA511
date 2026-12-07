@@ -45,7 +45,7 @@ const CROWD_CHIPS: { label: string; value: 0 | 1 | 2 | null }[] = [
   { label: 'Any', value: null },
 ]
 /** Legend marker: the same flat peak the map draws, coloured with the theme's CSS variables. */
-const Peak = ({ kind }: { kind: 'easy' | 'moderate' | 'hard' | 'out' | 'walk' }) => (
+const Peak = ({ kind }: { kind: 'easy' | 'moderate' | 'hard' }) => (
   <svg className={`peakicon pk-${kind}`} width="16" height="14" viewBox="0 0 16 14" aria-hidden="true">
     <path d="M8 1.5 L14.5 12.5 H1.5 Z" strokeLinejoin="round" />
   </svg>
@@ -428,13 +428,7 @@ export default function Explore() {
         {started && (
           <div id="legend" className="pill">
             <div className="lg-title">How to read the map</div>
-            <div className="lg-group">
-              {(['easy', 'moderate', 'hard'] as const).map((d) => <div key={d}><Peak kind={d} /> {DIFFICULTY_LABEL[d]}</div>)}
-              <div className="lg-note">Colour is difficulty. A bigger peak is a better match.</div>
-            </div>
-            <div><Peak kind="out" /> Filtered out</div>
-            <div><Peak kind="walk" /> 3D walk ready</div>
-            <div className="lg-hint">Scroll to zoom, drag to pan. Click a peak to preview it.</div>
+            {(['easy', 'moderate', 'hard'] as const).map((d) => <div key={d}><Peak kind={d} /> {DIFFICULTY_LABEL[d]}</div>)}
           </div>
         )}
         <MapControls apiRef={apiRef} hidden={!started || is3d} resultPoints={() => rows.filter((r) => !r.out).map((r) => ({ lat: r.hike.trailhead.lat, lon: r.hike.trailhead.lon }))} />

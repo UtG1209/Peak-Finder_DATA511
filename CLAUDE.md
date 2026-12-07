@@ -83,7 +83,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - One flat peak (triangle) marker per hike at its trailhead (trailheads that sit within a few pixels are nudged apart at each zoom for display only; data coordinates never change; the hover/selected highlight is an outline ring). Marker **size** (area) = match %, **colour** = difficulty (Easy light teal,
     Moderate gold, Hard violet; always also in words). A hike that fails a limit becomes a small
     hollow grey dot (never disappears). Featured 3D hikes get a thin outer ring. Home city is a marker.
-  - Legend: the three difficulty colours, "Filtered out", "3D walk ready".
+  - Legend: the three difficulty colours only (decided 2026-12-07; the map still draws filtered-out and 3D-walk markers).
   - Controls: + / −, "Zoom to results", "Whole US".
   - Hover a peak or list row → card: photo, name, park, match %, three reasons in words
     ("Typical high 68°F · 1 smoky day · 4.5 h away"), typical cost. Hover one highlights the other.

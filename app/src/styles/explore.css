@@ -171,16 +171,11 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 #legend { position: absolute; left: var(--space-5); bottom: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) var(--space-4); font-size: var(--fs-small); color: var(--text-body); }
 #legend div { display: flex; align-items: center; gap: var(--space-3); }
 #legend .lg-title { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--text); padding: 0 0 var(--space-1); border-bottom: 1px solid var(--line); }
-#legend .lg-group { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-#legend .lg-note { font-size: var(--fs-micro); color: var(--text-muted); max-width: 200px; line-height: var(--lh-snug); }
-#legend .lg-hint { font-size: var(--fs-micro); color: var(--text-muted); max-width: 200px; margin: 0; padding-top: var(--space-2); border-top: 1px solid var(--line); }
 .peakicon { flex: none; display: block; }
 .peakicon path { stroke-linejoin: round; }
 .pk-easy path { fill: var(--diff-easy); stroke: var(--bg); stroke-width: 1.4; }
 .pk-moderate path { fill: var(--diff-moderate); stroke: var(--bg); stroke-width: 1.4; }
 .pk-hard path { fill: var(--diff-hard); stroke: var(--bg); stroke-width: 1.4; }
-.pk-out path { fill: none; stroke: var(--off-line); stroke-width: 1.6; }
-.pk-walk path { fill: var(--off-line); stroke: var(--text); stroke-width: 1.8; }
 
 /* ---------- rail tools: units toggle, share link, wheel button, list states (lane 3) ---------- */
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding-bottom: var(--space-4); }
@@ -264,8 +259,7 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
   .map-top { left: var(--space-3); top: var(--space-3); right: calc(var(--hit) + var(--space-3) * 2); }
   .map-top .tip, .viewtoggle { display: none; }
   #legend { left: var(--space-3); right: calc(var(--hit) + var(--space-3) * 2); top: calc(var(--space-3) + var(--hit) + var(--space-2)); bottom: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) var(--space-3); }
-  #legend .lg-group { display: contents; }
-  #legend .lg-title, #legend .lg-note, #legend .lg-hint { display: none; }
+  #legend .lg-title { display: none; }
   #legend div { gap: var(--space-1); }
 
   /* the tile: only a pinned hike, only while the list is tucked away; a small photo beside the name, then fit, reasons, cost and the button */
