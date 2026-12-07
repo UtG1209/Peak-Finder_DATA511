@@ -5,6 +5,8 @@ const names = (page: Page) => page.locator('.ranked li .name').allTextContents()
 
 test('changing the quarter keeps 23 rows and can change the order', async ({ page }) => {
   await page.goto('./#/?from=SEA&q=1&temp=60-80&go=1')
+  await expect(page.locator('.ranked li')).toHaveCount(7) // few hikes at 100%, so the list is topped up to seven
+  await page.getByRole('button', { name: 'Show all 23 hikes' }).click()
   await expect(page.locator('.ranked li')).toHaveCount(23)
   const q1 = await names(page)
   await page.getByRole('button', { name: /^Q3/ }).click()

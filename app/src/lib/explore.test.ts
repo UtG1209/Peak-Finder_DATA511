@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { indexDataset, type DataIndex, type Dataset } from '../data/loaders'
 import { AdviceSchema, CostSchema, HikeMonthSchema, HikeSchema, MetaSchema, TravelSchema } from '../data/schema'
-import { bestRelaxation, countFitting, evaluate } from './explore'
+import { bestRelaxation, countFitting, evaluate, LIST_MIN, listedRows } from './explore'
 import { defaultFilters, type FilterState } from './filters'
 
 // Uses the data files the app ships (fake or real), so this also guards the contract between lanes.
@@ -71,5 +71,25 @@ describe('bestRelaxation (the empty-state fix)', () => {
   })
   it('returns null when there is nothing to loosen', () => {
     expect(bestRelaxation(data, index, open())).toBeNull()
+  })
+})
+
+describe('listedRows (the ranked list)', () => {
+  const perfect = (rows: ReturnType<typeof evaluate>) => rows.filter((r) => !r.out && Math.round(r.result.match) === 100)
+
+  it('shows every hike at 100%, even past seven', () => {
+    const rows = evaluate(data, index, open())
+    expect(perfect(rows).length).toBeGreaterThan(LIST_MIN)
+    expect(listedRows(rows)).toHaveLength(perfect(rows).length)
+  })
+
+  it('tops up with the next best when fewer than seven are at 100%', () => {
+    const rows = evaluate(data, index, open({ temp: [60, 70], rain: [0, 5] }))
+    expect(perfect(rows).length).toBeLessThan(LIST_MIN)
+    const listed = listedRows(rows)
+    expect(listed).toHaveLength(LIST_MIN)
+    expect(listed.slice(0, perfect(rows).length)).toEqual(perfect(rows))
+    // the e2e quarter test relies on this one being topped up to seven
+    expect(listedRows(evaluate(data, index, open({ from: 'SEA', q: 1, temp: [60, 80] })))).toHaveLength(LIST_MIN)
   })
 })

@@ -6,7 +6,7 @@ import { useData } from '../../data/DataContext'
 import { ThemeToggle } from '../../components/ThemeToggle'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import { CITIES, cityByCode } from '../../lib/cities'
-import { bestRelaxation, countFitting, evaluate } from '../../lib/explore'
+import { bestRelaxation, countFitting, evaluate, listedRows } from '../../lib/explore'
 import { bandOrAny, bandText, DIFFICULTIES, RANGES, serializeFilters, toLimits, type Difficulty } from '../../lib/filters'
 import { reasonRows } from '../../lib/reasons'
 import { useFilters } from '../../lib/useFilters'
@@ -121,6 +121,10 @@ export default function Explore() {
     rowRefs.current.get(hoverId)?.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' })
   }, [hoverId])
   const fitting = countFitting(rows)
+  // the list is also the screen-reader and no-WebGL version of the map, so every hike stays one click away
+  const [showAll, setShowAll] = useState(false)
+  const short = listedRows(rows)
+  const listed = showAll ? rows : short
   // FLIP re-sort: remember where each row was, and slide it from there when quarter or filters change the order.
   const listRef = useRef<HTMLOListElement | null>(null)
   const prevTops = useRef<Map<string, number> | null>(null)
@@ -363,7 +367,7 @@ export default function Explore() {
           <button type="button" className="fit wide" disabled={wheelHikes.length === 0} onClick={() => setWheelOpen(true)}><Icon name="shuffle" size={18} /> Not sure? Spin the wheel</button>
           {wheelHikes.length === 0 && <p className="hintline">Nothing fits yet, so there is nothing to spin. Loosen a limit first.</p>}
           <ol className="ranked" ref={listRef}>
-            {rows.map(({ hike, result, out }) => (
+            {listed.map(({ hike, result, out }) => (
               <li
                 key={hike.id} data-id={hike.id} className={`${hoverId === hike.id ? 'hot' : ''}${filters.pick === hike.id ? ' sel' : ''}`}
                 ref={(el) => { if (el) rowRefs.current.set(hike.id, el); else rowRefs.current.delete(hike.id) }}
@@ -378,6 +382,11 @@ export default function Explore() {
               </li>
             ))}
           </ol>
+          {short.length < rows.length && (
+            <button type="button" className="linkbtn" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+              {showAll ? 'Show only the best hikes' : `Show all ${rows.length} hikes`}
+            </button>
+          )}
           <button type="button" className="linkbtn" onClick={reset}>Reset filters</button>
           <p className="fine">Match % is how well a hike's typical conditions, from past years, fit your limits. <Link to="/about">About the data</Link></p>
           </div>

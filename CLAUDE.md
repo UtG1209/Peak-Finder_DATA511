@@ -76,7 +76,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     - Trip budget: dollars, typical trip for 2 travellers and 3 nights by the hike's default way of getting there (`lib/tripBudget.ts`, the same trip the hover card quotes); also greyed without a home city. A match factor like the others (tolerance $500 outside the range).
     - Difficulty chips (Easy / Moderate / Hard) and a "Has 3D walk" switch.
     - Each slider shows a tiny histogram of how many hikes sit at each value.
-  - **Ranked list** of matching peaks with match % (replaces the paper's "Filtered parks" chips; it is also
+  - **Ranked list** of matching peaks with match % (`listedRows` in `lib/explore.ts`, decided 2026-12-07): every fitting hike at 100%, topped up with the next best to at least 7, and a "Show all 23 hikes" button under it (replaces the paper's "Filtered parks" chips; it is also
     the screen-reader version of the map).
   - "Reset filters" link.
 - **Map** ("Click on a peak")
