@@ -1,8 +1,7 @@
 // "When" (v2): the answer sentence, four quarter cards (match %, one "why" line in words) aligned over their three
-// columns of ONE month chart, hazard chips, a "Show as table" toggle and the sources. The quarter lives in the URL (`q`);
+// columns of ONE month chart, hazard chips and a "Show as table" toggle. The quarter lives in the URL (`q`);
 // the picked month is the page's linked selection (useSelection), and picking a month in another quarter moves the quarter too.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { Link } from 'react-router-dom'
 import type { Hike, HikeMonth, Quarter } from '../../data/schema'
 import { Icon } from '../../components/Icon'
 import { MonthChart } from '../../components/charts/MonthChart'
@@ -46,10 +45,12 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
   }
 
   const quarters = year ? QUARTERS.map(({ monthNumbers }) => year.filter((m) => monthNumbers.includes(m.month))) : QUARTERS.map(({ q }) => (q === filters.q ? months : []))
-  const answer = year ? whenAnswer(matches, quarters, best, filters) : null
+  const tempUnits = filters.tempUnits ?? filters.units
+  const whenFilters = { ...filters, units: tempUnits }
+  const answer = year ? whenAnswer(matches, quarters, best, whenFilters) : null
   const known = costs?.filter((c): c is number => c != null) ?? []
   const cheapest = known.length > 0 && costs?.[best - 1] === Math.min(...known)
-  const chips = year ? hazardChips(year, filters.units) : []
+  const chips = year ? hazardChips(year, tempUnits) : []
 
   const onCardKey = (e: KeyboardEvent, i: number) => {
     const to = e.key === 'ArrowRight' ? (i + 1) % 4 : e.key === 'ArrowLeft' ? (i + 3) % 4 : e.key === 'Home' ? 0 : e.key === 'End' ? 3 : null
@@ -59,7 +60,6 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
   return (
     <section aria-labelledby="fit-h" className="when">
       <div className="when-head">
-        <p className="when-eyebrow">When</p>
         <h2 id="fit-h">{answer?.title ?? 'Which quarter fits you?'}</h2>
         {answer && <p className="when-ans">{answer.answer}</p>}
       </div>
@@ -67,7 +67,7 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
         <div className="when-q" role="group" aria-label="Pick a quarter">
           {QUARTERS.map(({ q, label, months: m, season }, i) => {
             const r = matches[i]
-            const why = quarters[i].length ? quarterWhy(r, quarters[i], filters) : null
+            const why = quarters[i].length ? quarterWhy(r, quarters[i], whenFilters) : null
             const on = filters.q === q
             return (
               <button
@@ -105,16 +105,11 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
         )}
 
         {hike && year && (table
-          ? <MonthStrip columns={stripColumns(year, filters, filters.units)} chosenLabel={QUARTERS[filters.q - 1].label} />
-          : <MonthChart year={year} q={filters.q} limit={filters.temp} units={filters.units} heatMonths={chips.find((c) => c.key === 'heat')?.months ?? []} month={month} onMonth={onMonth} hoverQ={hoverQ} hikeName={hike.name} />)}
+          ? <MonthStrip columns={stripColumns(year, whenFilters, tempUnits)} chosenLabel={QUARTERS[filters.q - 1].label} />
+          : <MonthChart year={year} q={filters.q} limit={filters.temp} units={tempUnits} heatMonths={chips.find((c) => c.key === 'heat')?.months ?? []} month={month} onMonth={onMonth} hoverQ={hoverQ} hikeName={hike.name} />)}
 
         {hike && year && (
           <div className="when-foot">
-            <p className="fine">
-              Typical, past years (2015 to 2024, without 2020), not a forecast.{' '}
-              {hike.station ? `Weather: NOAA GHCN-Daily, station ${hike.station.name}, ${hike.station.dist_km.toFixed(1)} km away.` : 'Weather: no NOAA GHCN-Daily station within 50 km, so temperature and rain are left out.'}{' '}
-              Crowds: NPS IRMA, park level. Smoke: EPA AirData, {hike.aqi_county.name}. <Link to="/about">About the data</Link>
-            </p>
             <button type="button" className="when-btn" aria-expanded={table} onClick={() => setTable((t) => !t)}>{table ? 'Show as chart' : 'Show as table'}</button>
           </div>
         )}

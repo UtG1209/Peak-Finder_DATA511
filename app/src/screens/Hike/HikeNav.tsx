@@ -5,11 +5,11 @@ import { Icon } from '../../components/Icon'
 import { ShareButton } from '../../components/RailTools'
 import { ThemeToggle } from '../../components/ThemeToggle'
 
-interface Props { backTo: To; hasAdvice: boolean }
+interface Props { backTo: To }
 
-export function HikeNav({ backTo, hasAdvice }: Props) {
+export function HikeNav({ backTo }: Props) {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-  const links = [['when', 'When'], ...(hasAdvice ? [['advice', 'Advice vs data']] : []), ['trail', 'On the trail'], ['cost', 'How much'], ['similar', 'Similar']]
+  const links = [['when', 'When to go'], ['trail', 'Your route'], ['cost', 'Trip cost'], ['similar', 'Similar hikes']]
   return (
     <nav className="hp-nav" aria-label="Page">
       <Link to={backTo} className="back"><Icon name="arrow-left" />Back to map</Link>

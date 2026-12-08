@@ -12,20 +12,33 @@ test('keyboard: Tab to a cost row, Enter opens its quarterly numbers and sources
   await page.keyboard.press('Enter')
   await expect(page.locator('.costdetail li').first()).toBeVisible()
   await expect(page.locator('.costdetail h3')).toContainText('Lodging')
-  await expect(page.locator('.costdetail')).toContainText('Q1')
+  await expect(page.locator('.costdetail')).toContainText('Q3')
   await page.keyboard.press('Escape')
   await expect(page.locator('.costdetail h3')).toContainText('Pick a row')
 })
 
-test('the cost chart shows average and variance, not one bar per quarter', async ({ page }) => {
+test('the cost summary and stacked bars follow the selected quarter while the comparison remains across quarters', async ({ page }) => {
   await page.goto(URL)
   const chart = page.locator('.costspread')
   await expect(chart).toBeVisible()
-  await expect(chart.locator('.sp-stack')).toHaveCount(2) // the average trip, stacked, flying and driving
+  await expect(chart.locator('.sp-eyebrow')).toContainText('Q3')
+  const q3Total = await chart.locator('.sp-big').textContent()
+  const q3Transport = await chart.locator('.sp-seg.p-transport').first().getAttribute('aria-label')
+  await expect(chart.locator('.sp-stack')).toHaveCount(2) // selected-quarter totals, stacked for flying and driving
   await expect(chart.locator('.sp-seg').first()).toBeVisible()
   await expect(chart.locator('.sp-row')).toHaveCount(6) // 5 parts and the whole trip, each with its own movement strip
   await expect(chart.locator('.sp-row').last()).toContainText('±')
+  const selectedDotCount = await chart.locator('.sp-dot.selected').count()
+  expect(selectedDotCount).toBeGreaterThan(0)
+  const q3SelectedTransportDot = await chart.locator('.sp-row[data-spread="transport"] .sp-dot.selected').getAttribute('style')
+  await page.locator('.selbar [data-q="1"]').click()
+  await expect(chart.locator('.sp-eyebrow')).toContainText('Q1')
+  await expect(chart.locator('.sp-big')).not.toHaveText(q3Total ?? '')
+  await expect(chart.locator('.sp-seg.p-transport').first()).not.toHaveAttribute('aria-label', q3Transport ?? '')
+  await expect(chart.locator('.sp-row[data-spread="transport"] .sp-dot.selected')).not.toHaveAttribute('style', q3SelectedTransportDot ?? '')
+  expect(await chart.locator('.sp-dot.selected').count()).toBe(selectedDotCount)
   await expect(page.locator('.costbars')).toHaveCount(0)
+  await expect(page.locator('.cost-cap')).toHaveCount(0)
   await expect(chart.getByText('Show as table')).toBeVisible()
 })
 
@@ -37,6 +50,18 @@ test('the cost bar fills follow the theme', async ({ page }) => {
   await toggle.click()
   await expect.poll(fill).not.toBe(before)
   expect(await page.locator('html').getAttribute('data-theme')).toMatch(/light|dark/)
+})
+
+test('missing selected-quarter prices are stated while the available quarter comparison remains', async ({ page }) => {
+  await page.route('**/data/cost.json', async (route) => {
+    const rows = await (await route.fetch()).json() as Record<string, unknown>[]
+    await route.fulfill({ json: rows.filter((row) => !(row.hike_id === 'angels-landing' && row.city === 'SEA' && row.quarter === 1)) })
+  })
+  await page.goto('./#/hike/angels-landing?from=SEA&q=1&go=1')
+  await expect(page.locator('.sp-missing')).toContainText('Q1')
+  await expect(page.locator('.sp-stack')).toHaveCount(0)
+  await expect(page.locator('.sp-row')).toHaveCount(6)
+  await expect(page.locator('.sp-dot.selected')).toHaveCount(0)
 })
 
 test('no placeholder or internal wording is shown, and Back to map works', async ({ page }) => {
@@ -176,34 +201,52 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   expect(await scale()).toBe(1)
 })
 
-test('sections are numbered 1 to 5 on one ruled line and the nav links scroll to them', async ({ page }) => {
+test('the four fixed section labels and nav links match on every hike', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('#similar')).toBeAttached()
-  // the number is a CSS counter (a hike with no advice card is still 1 to 4), so check the five sections and their ::before
-  const parts = await page.locator('.hp-sec').evaluateAll((els) => els.map((el) => [el.id, getComputedStyle(el, '::before').content]))
-  expect(parts.map(([id]) => id)).toEqual(['when', 'advice', 'trail', 'cost', 'similar']) // Angels Landing has advice cards
-  expect(parts.every(([, c]) => c === 'counter(sec)')).toBe(true)
+  const labels = await page.locator('.hp-sec-label').evaluateAll((els) => els.map((el) => Array.from(el.children).filter((child) => !child.matches('button')).map((child) => child.textContent?.trim() ?? '').join(' ')))
+  expect(labels).toEqual([
+    '1 | WHEN TO GO', '2 | YOUR ROUTE', '3 | TRIP COST', '4 | SIMILAR HIKES',
+  ])
+  const headingRules = await page.locator('.hp-sec').evaluateAll((sections) => sections.slice(0, 3).map((section) => {
+    const heading = section.querySelector('h2')
+    return heading ? getComputedStyle(heading).borderTopWidth : null
+  }))
+  expect(headingRules).toEqual(['0px', '0px', '0px'])
+  const labelRules = await page.locator('.hp-sec-label').evaluateAll((labels) => labels.map((label) => getComputedStyle(label).borderBottomWidth))
+  expect(labelRules).toEqual(['1px', '1px', '1px', '1px'])
+  const labelBox = await page.locator('#when > .hp-sec-label').boundingBox()
+  const answerBox = await page.locator('#when .when-ans').boundingBox()
+  const selectionBox = await page.locator('.selbar').boundingBox()
+  const toggleBox = await page.locator('.selbar-unit').boundingBox()
+  expect(labelBox).not.toBeNull()
+  expect(answerBox).not.toBeNull()
+  expect(toggleBox).not.toBeNull()
+  expect(selectionBox).not.toBeNull()
+  expect(toggleBox!.y).toBeGreaterThanOrEqual(selectionBox!.y)
+  expect(toggleBox!.y + toggleBox!.height).toBeLessThanOrEqual(selectionBox!.y + selectionBox!.height)
+  expect(Math.abs(toggleBox!.x + toggleBox!.width - (selectionBox!.x + selectionBox!.width - 12))).toBeLessThanOrEqual(2)
+  await expect(page.locator('.selbar-note')).toHaveCount(0)
+  await expect(page.locator('.selbar')).not.toContainText('Every chart follows this')
+  await expect(page.locator('#advice')).toHaveCount(0)
+  await expect(page.locator('.hp-nav ul button')).toHaveText(['When to go', 'Your route', 'Trip cost', 'Similar hikes'])
   await page.locator('.hp-nav').evaluate((el) => (el as HTMLElement).scrollIntoView())
-  await page.getByRole('button', { name: 'How much' }).click()
+  await page.getByRole('button', { name: 'Trip cost' }).click()
   await expect(page.locator('#cost')).toBeInViewport({ timeout: 5000 })
 })
 
-test('no sideways scroll on a phone, Similar hikes is the last section, and the note is in the footer', async ({ page }) => {
+test('no sideways scroll on a phone, and Similar hikes is the last section without closing notes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await page.goto(URL)
   await expect(page.locator('.hp-head h1')).toBeVisible()
+  await expect(page.locator('.selbar-unit')).toBeHidden()
   const over = await page.locator('.hikepage').evaluate((el) => el.scrollWidth - el.clientWidth)
   expect(over).toBeLessThanOrEqual(1)
   await expect(page.locator('.cut')).toHaveCount(0)
-  await expect(page.locator('.hp-foot')).toBeVisible()
+  await expect(page.locator('.hp-foot')).toHaveCount(0)
   await expect(page.locator('.hp-sec').last()).toHaveAttribute('id', 'similar')
-  await expect(page.locator('.hikepage > footer')).toContainText('Every number on this page is typical')
-  const similarPrecedesFooter = await page.locator('.hikepage').evaluate((el) => {
-    const footer = el.querySelector(':scope > footer')
-    const similar = el.querySelector('.similarsec')
-    return !!footer && !!similar && !!(similar.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING)
-  })
-  expect(similarPrecedesFooter).toBe(true)
+  await expect(page.locator('.hikepage > footer')).toHaveCount(0)
+  await expect(page.locator('.similarsec')).not.toContainText('Matched mostly on length')
 })
 
 test('cost facts: with Drive chosen the page shows distance, hours, average speed, fuel price and economy with their sources', async ({ page }) => {
@@ -227,7 +270,7 @@ test('keyboard: the nav links jump to their section, and the hero frame opens th
   await page.setViewportSize({ width: 1400, height: 850 })
   await page.goto(URL)
   await expect(page.locator('.hp-head h1')).toBeVisible()
-  const nav = page.getByRole('button', { name: 'On the trail' })
+  const nav = page.getByRole('button', { name: 'Your route' })
   await nav.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('#trail')).toBeInViewport({ timeout: 5000 })

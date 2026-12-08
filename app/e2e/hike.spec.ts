@@ -40,12 +40,59 @@ test('when: four quarter cards, one best, the chosen one framed, and a card chan
   await expect(page.locator('.wq.on')).toContainText('Q1')
 })
 
+test('quarter frames overlay chart marks and contain month highlights', async ({ page }) => {
+  await page.goto(URL)
+  const expectFrameAboveLabel = async (quarter: number, season: string, selector: string) => {
+    const frame = await page.locator(selector).boundingBox()
+    const label = await page.getByText(`Q${quarter} · ${season}`, { exact: true }).boundingBox()
+    expect(frame).not.toBeNull()
+    expect(label).not.toBeNull()
+    expect(frame!.y + frame!.height).toBeLessThan(label!.y)
+  }
+  const expectFramesAboveChart = async () => {
+    const above = await page.locator('.wc-svg').evaluate((svg) => {
+      const marks = [...svg.querySelectorAll('.wc-grid, .wc-line')]
+      const frames = [...svg.querySelectorAll('.wc-frame')]
+      return frames.length > 0 && marks.every((mark) => frames.every((frame) => Boolean(mark.compareDocumentPosition(frame) & Node.DOCUMENT_POSITION_FOLLOWING)))
+    })
+    expect(above).toBe(true)
+  }
+
+  await expectFrameAboveLabel(3, 'Summer', '.wc-frame:not(.wc-frame-hover)')
+  await expectFramesAboveChart()
+  await page.locator('.when-q').getByRole('button', { name: /Q1/ }).click()
+  await expectFrameAboveLabel(1, 'Winter', '.wc-frame:not(.wc-frame-hover)')
+  await page.locator('.wc-col').nth(2).click() // March: its shading stays inside the Q1 outline
+  const frame = page.locator('.wc-frame:not(.wc-frame-hover)')
+  const picked = page.locator('.wc-picked')
+  await expect(picked).toHaveAttribute('height', await frame.getAttribute('height') ?? '')
+  const [frameX, frameWidth, pickedX, pickedWidth] = await Promise.all([
+    frame.getAttribute('x'), frame.getAttribute('width'), picked.getAttribute('x'), picked.getAttribute('width'),
+  ])
+  expect(Number(pickedX)).toBeGreaterThanOrEqual(Number(frameX))
+  expect(Number(pickedX) + Number(pickedWidth)).toBeLessThanOrEqual(Number(frameX) + Number(frameWidth))
+  await expectFramesAboveChart()
+  await page.locator('.when-q').getByRole('button', { name: /Q2/ }).focus()
+  await expect(page.locator('.wc-frame-hover')).toBeVisible()
+  await expectFrameAboveLabel(2, 'Spring', '.wc-frame-hover')
+  await expectFramesAboveChart()
+})
+
 test('month by month: 12 month buttons, the table behind "Show as table", past-limit cells marked in words', async ({ page }) => {
   await page.goto(URL)
+  await expect(page.locator('.when-foot .fine')).toHaveCount(0)
+  const tableToggle = page.locator('.when-btn')
+  await expect(tableToggle).toHaveText('Show as table')
+  const footBox = await page.locator('.when-foot').boundingBox()
+  const toggleBox = await tableToggle.boundingBox()
+  expect(footBox).not.toBeNull()
+  expect(toggleBox).not.toBeNull()
+  expect(Math.abs(toggleBox!.x + toggleBox!.width - (footBox!.x + footBox!.width))).toBeLessThanOrEqual(1)
   await expect(page.locator('.wc-col')).toHaveCount(12)
   await page.locator('.wc-col').nth(9).click() // October
   await expect(page.locator('.wc-col').nth(9)).toHaveAttribute('aria-pressed', 'true')
-  await page.locator('.when-btn').click()
+  await tableToggle.click()
+  await expect(tableToggle).toHaveText('Show as chart')
   const strip = page.locator('table.strip')
   await expect(strip.locator('thead th[scope="col"]')).toHaveCount(12)
   await expect(strip.locator('thead th.inq')).toHaveCount(3)
@@ -55,10 +102,10 @@ test('month by month: 12 month buttons, the table behind "Show as table", past-l
   await expect(strip.locator('thead th.inq')).toContainText(['Jan', 'Feb', 'Mar'])
 })
 
-test('month by month: the "Advice vs data" card shows when the hike has one', async ({ page }) => {
+test('advice cards are not presented on the Hike page', async ({ page }) => {
   await page.goto(URL)
-  await expect(page.locator('.advice')).toContainText('Advice vs data')
-  await expect(page.locator('.advice a')).toHaveAttribute('href', /.+/)
+  await expect(page.locator('#advice')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Advice vs data' })).toHaveCount(0)
 })
 
 test('on the trail: checkpoint times going up and coming back, and a before-dark verdict', async ({ page }) => {
@@ -180,6 +227,21 @@ test('metric units reach the strip, the profile axes and the facts', async ({ pa
   await expect(page.locator('.elevchart')).toContainText('Elevation (m)')
 })
 
+test('selection bar temperature switch is independent of other units and persists in the URL', async ({ page }) => {
+  await page.goto(URL + '&units=metric')
+  await expect(page.locator('.selbar-unit')).toHaveText('Show °F')
+  await page.locator('.selbar-unit').click()
+  await expect(page).toHaveURL(/tempunit=f/)
+  await expect(page.locator('.wc-svg')).toContainText('°F')
+  await expect(page.locator('.wc-svg')).not.toContainText('°C')
+  await expect(page.locator('.facts')).toContainText('km')
+  await ready(page)
+  await expect(page.locator('.elevchart')).toContainText('Distance walked (km)')
+  await page.reload()
+  await expect(page.locator('.selbar-unit')).toHaveText('Show °C')
+  await expect(page.locator('.wc-svg')).toContainText('°F')
+})
+
 test('what it costs still works: click a row for its quarterly numbers, line items and source', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('#cost-h')).toBeVisible()
@@ -189,9 +251,8 @@ test('what it costs still works: click a row for its quarterly numbers, line ite
   await expect(page.locator('.costdetail')).toContainText('Source:')
 })
 
-test('About: sources with dates, the worked match example, honest limits, and a way in from the hike page', async ({ page }) => {
-  await page.goto(URL)
-  await page.getByRole('link', { name: 'About the data', exact: true }).click()
+test('About: sources with dates, the worked match example and honest limits', async ({ page }) => {
+  await page.goto('./#/about')
   await expect(page).toHaveURL(/#\/about/)
   await expect(page.getByRole('heading', { name: 'About the data' })).toBeVisible()
   await expect(page.locator('.about-sources li').first()).toContainText('as of')
@@ -199,9 +260,10 @@ test('About: sources with dates, the worked match example, honest limits, and a 
   await expect(page.locator('.worked')).toContainText('60 to 85°F')
   await expect(page.locator('.worked')).toContainText('hollow grey peak') // Angels Landing Q3: temperature scores 0
   await expect(page.locator('.worked')).toContainText(/= \d+%/)
-  for (const h of ['Sources', 'How match % works', 'How costs are made', 'How hike times are made', 'Honest limits', 'Advice vs data']) {
+  for (const h of ['Sources', 'How match % works', 'How costs are made', 'How hike times are made', 'Honest limits']) {
     await expect(page.getByRole('heading', { name: h })).toBeVisible()
   }
+  await expect(page.getByRole('heading', { name: 'Advice vs data' })).toHaveCount(0)
   await expect(page.locator('#limits')).toContainText(/whole park/)
   await expect(page.locator('#limits')).toContainText(/county/)
   await expect(page.locator('#times')).toContainText(/Global time correction/)
@@ -222,6 +284,10 @@ test('similar hikes: three photo cards with a reason, one from another park, lin
   await expect(cards).toHaveCount(3)
   await expect(cards.first().locator('.twin-why')).toContainText(/similar/i)
   await expect(section.locator('.twin-sub', { hasText: 'same park' })).not.toHaveCount(3)
+  await expect(section).not.toContainText('Matched mostly on length')
+  await expect(page.locator('.hp-foot')).toHaveCount(0)
+  await expect(page.locator('.hikepage > footer')).toHaveCount(0)
+  await expect(page.locator('.hikepage')).not.toContainText('Every number on this page is typical')
   await cards.first().focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#\/hike\/(?!angels-landing)/)

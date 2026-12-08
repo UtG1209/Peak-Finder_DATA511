@@ -37,7 +37,7 @@ export interface Column {
   hazards: Hazard[]
 }
 
-type StripFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'q' | 'units'>
+type StripFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'q'>
 
 const SHARE = 3 // quarter limits on days are spread over 3 months: a month is marked when it alone is above one third
 

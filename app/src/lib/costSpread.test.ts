@@ -36,11 +36,13 @@ describe('partSpreads and modeSpreads', () => {
   it('skips quarters with no cost row and returns null with none', () => {
     expect(partSpreads([null, null, null, null])).toBeNull()
     expect(partSpreads([costs[0], null, null, null])![0].spread.values).toHaveLength(1)
+    expect(partSpreads([null, null, costs[2], null])![0].spread.quarters).toEqual([3])
   })
   it('compares fly and drive over the same quarters', () => {
     const m = modeSpreads([q(100), q(120), null, q(160)], trip)
     expect(m.map((x) => x.mode)).toEqual(['fly', 'drive'])
     expect(m[0].total.values).toHaveLength(3)
+    expect(m[0].total.quarters).toEqual([1, 2, 4])
     expect(m[1].transport.sd).toBeCloseTo(0, 6) // gas does not depend on the fare
   })
   it('words name the biggest and the most moving part', () => {
