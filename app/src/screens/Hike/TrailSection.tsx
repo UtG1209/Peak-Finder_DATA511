@@ -9,6 +9,7 @@ import type { Hike, HikeMonth, Profile, Quarter } from '../../data/schema'
 import { DaylightBand } from '../../components/charts/DaylightBand'
 import { ElevationProfile } from '../../components/charts/ElevationProfile'
 import { Icon } from '../../components/Icon'
+import { UnitsToggle } from '../../components/RailTools'
 import { StatusIcon } from '../../components/StatusIcon'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { checkpointLabel, daylightVerdict, durationLabel, latestStart, trailCurve, trailHeadline, turnaroundEvent } from '../../lib/trail'
@@ -23,6 +24,8 @@ interface Props {
   quarterMonths: HikeMonth[][]
   q: Quarter
   units: Units
+  /** Switches the whole page between mi, ft, °F and km, m, °C (the URL's `units`). */
+  onUnits?: (u: Units) => void
 }
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
@@ -33,7 +36,7 @@ const PLAY_MS = 6000
 
 type Loaded = { id: string; attempt: number; profile: Profile | null; error: string | null }
 
-export function TrailSection({ hike, quarterMonths, q, units }: Props) {
+export function TrailSection({ hike, quarterMonths, q, units, onUnits }: Props) {
   const [attempt, setAttempt] = useState(0)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   useEffect(() => {
@@ -62,12 +65,12 @@ export function TrailSection({ hike, quarterMonths, q, units }: Props) {
           </p>
         </>
       )}
-      {ready?.profile && <Trail key={hike.id} hike={hike} profile={ready.profile} quarterMonths={quarterMonths} q={q} units={units} />}
+      {ready?.profile && <Trail key={hike.id} hike={hike} profile={ready.profile} quarterMonths={quarterMonths} q={q} units={units} onUnits={onUnits} />}
     </section>
   )
 }
 
-function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Profile }) {
+function Trail({ hike, profile, quarterMonths, q, units, onUnits }: Props & { profile: Profile }) {
   const roundTrip = hike.route_type === 'out-and-back'
   const mid = quarterMonths[q - 1][1] // the quarter's middle month: its sunrise and sunset stand for the quarter
   const defaultStart = defaultStartMin(mid.sunrise)
@@ -193,8 +196,12 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
 
   return (
     <>
-      <div className="tr-sh trail-verdict" aria-live="polite">
+      {/* outside the live region, so pressing the toggle does not re-announce the verdict twice */}
+      <div className="tr-top">
         <p className="eyebrow">On the trail</p>
+        {onUnits && <UnitsToggle units={units} onChange={onUnits} />}
+      </div>
+      <div className="tr-sh trail-verdict" aria-live="polite">
         <h2 id="trail-h">{trailHeadline(verdict, roundTrip, formatClock)}</h2>
         <p className="tr-ans">
           Start {formatClock(start)}{startOverride === null ? ', an hour after sunrise' : ''} in {monthWord} ({sel.label}'s middle month). Reach {summitWord} at about {formatClock(turn.time)}

@@ -4,6 +4,8 @@
 
 .hikepage .when-head { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--line-strong); }
 .hikepage .when-head h2 { margin: 0; padding: 0; border: 0; }
+.hikepage .when-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.hikepage .when-top .units { flex: none; flex-wrap: nowrap; }
 .when-eyebrow { margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
 .when-ans { margin: 0; max-width: 62ch; font-family: var(--font-display); font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-body); text-wrap: pretty; }
 

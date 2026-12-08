@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Hike, HikeMonth, Quarter } from '../../data/schema'
 import { Icon } from '../../components/Icon'
+import { UnitsToggle } from '../../components/RailTools'
+import type { Units } from '../../lib/units'
 import { MonthChart } from '../../components/charts/MonthChart'
 import { MonthStrip } from '../../components/charts/MonthStrip'
 import type { FilterState } from '../../lib/filters'
@@ -28,9 +30,11 @@ interface Props {
   year?: HikeMonth[]
   /** Typical trip total per quarter, to tag the best quarter "cheapest" too. */
   costs?: (number | null)[]
+  /** Switches the whole page between °F, mi, ft and °C, km, m (the URL's `units`). */
+  onUnits?: (u: Units) => void
 }
 
-export function FitSection({ matches, best, months, filters, onQuarter, hike, year, costs }: Props) {
+export function FitSection({ matches, best, months, filters, onQuarter, hike, year, costs, onUnits }: Props) {
   const { month, setMonth } = useSelection()
   const [table, setTable] = useState(false)
   const [hoverQ, setHoverQ] = useState<Quarter | null>(null) // the card under the pointer or focus: its three months are framed on the chart
@@ -59,7 +63,10 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
   return (
     <section aria-labelledby="fit-h" className="when">
       <div className="when-head">
-        <p className="when-eyebrow">When</p>
+        <div className="when-top">
+          <p className="when-eyebrow">When</p>
+          {onUnits && <UnitsToggle units={filters.units} onChange={onUnits} />}
+        </div>
         <h2 id="fit-h">{answer?.title ?? 'Which quarter fits you?'}</h2>
         {answer && <p className="when-ans">{answer.answer}</p>}
       </div>
