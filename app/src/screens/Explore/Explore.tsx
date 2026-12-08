@@ -389,8 +389,8 @@ export default function Explore() {
                 onFocus={() => hover(hike.id, 'list')} onBlur={() => hover(null, 'list')}
               >
                 <button type="button" aria-pressed={filters.pick === hike.id} onClick={() => pick(hike.id)}>
-                  <span className="name">{hike.name}{hike.featured && <em title="Has a 3D walk"><Icon name="walk3d" size={12} />3D walk</em>}</span>
-                  <span className="park"><i className={`dd d-${hike.difficulty}`} />{hike.park_name} · {DIFFICULTY_LABEL[hike.difficulty]} · {fmtLength(hike.length_mi, units)}</span>
+                  <span className="row-top">{hike.park_name}{hike.featured && <em title="Has a 3D walk"><Icon name="walk3d" size={12} />3D walk</em>}</span>
+                  <span className="row-sub"><i className={`dd d-${hike.difficulty}`} /><span><span className="name">{hike.name}</span> · {DIFFICULTY_LABEL[hike.difficulty]} · {fmtLength(hike.length_mi, units)}</span></span>
                   <span className={`pct${out ? ' out' : ''}`}>{Math.round(result.match)}%{out && <small aria-hidden="true">past a limit</small>}<span className="sr-only"> match{out ? ', past a limit' : ''}</span></span>
                 </button>
               </li>
