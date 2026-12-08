@@ -126,7 +126,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a till slip with every line item and its arithmetic, subtotal, 15% buffer, total and per traveller, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights step in halves** (1½ nights); the rental car is charged by the started day.
   - Click (or Enter on) a row → the four quarterly numbers, its variance and the line items with their sources. Rows are keyboard buttons and Esc closes the detail.
   - Label: "Typical, from past data. Not a price quote."
-- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length, gain, top elevation and the 12 monthly highs; at least one from another park).
+- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length and gain, difficulty, route type and high point lead; the 12 monthly highs are one light feature, so temperature cannot decide it; at least one from another park).
 
 ### 3D trail walk (featured hikes only)
 
@@ -250,7 +250,7 @@ and note it on the About page.
 - Activity: entry fee per vehicle (cap at the $80 annual pass) + permits.
 - Buffer: 15% of the sum.
 
-**Hike twins** (later): z-score length, gain, top elevation and 12 monthly highs; 3 nearest, ≥1 from another park.
+**Hike twins** (`models/twins.ts`): weighted distance on z-scored length (1) and gain (1), difficulty step (0.75), route type (0.5), high point (0.5) and ONE temperature-pattern distance (0.5); 3 nearest, ≥1 from another park.
 
 ## 6. Data sources and known traps
 

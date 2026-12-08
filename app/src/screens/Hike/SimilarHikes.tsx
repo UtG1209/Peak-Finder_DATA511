@@ -12,6 +12,7 @@ const PHRASE: Record<TwinFactor, (a: Hike, b: Hike, u: 'us' | 'metric') => strin
   length: (a, b, u) => `similar length (${fmtLength(b.length_mi, u)} and ${fmtLength(a.length_mi, u)})`,
   gain: (a, b, u) => `similar climb (${fmtElev(b.gain_ft, u)} and ${fmtElev(a.gain_ft, u)})`,
   top: (a, b, u) => `similar high point (${fmtElev(b.max_elev_ft, u)} and ${fmtElev(a.max_elev_ft, u)})`,
+  difficulty: (a, b) => (a.difficulty === b.difficulty ? `the same difficulty (${DIFFICULTY_LABEL[a.difficulty]})` : `a close difficulty (${DIFFICULTY_LABEL[b.difficulty]} and ${DIFFICULTY_LABEL[a.difficulty]})`),
   climate: () => 'a similar pattern of typical temperatures through the year',
 }
 const whyLine = (a: Hike, b: Hike, t: Twin, u: 'us' | 'metric') => `${PHRASE[t.why[0]](a, b, u)} and ${PHRASE[t.why[1]](a, b, u)}.`.replace(/^./, (c) => c.toUpperCase())
@@ -47,7 +48,7 @@ export function SimilarHikes({ hike }: { hike: Hike }) {
               )
             })}
           </ul>
-          <p className="fine">Matched on length, climb, high point and typical highs in each month{noMonths ? '. This hike has no monthly temperatures, so temperature was left out for it' : ''}. Typical, from past years.</p>
+          <p className="fine">Matched mostly on length, climb, difficulty and route shape, then high point, with typical temperature as a small tie-break{noMonths ? '. This hike has no monthly temperatures, so temperature was left out for it' : ''}. Typical, from past years.</p>
         </>
       )}
     </section>
