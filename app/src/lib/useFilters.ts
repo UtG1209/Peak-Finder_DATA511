@@ -12,7 +12,7 @@ export function useFilters(): [FilterState, (patch: Partial<FilterState>) => voi
   )
   // "Reset filters" keeps the home city and quarter, clears the limits.
   const reset = useCallback(
-    () => setParams(serializeFilters({ ...filters, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [], has3d: false })),
+    () => setParams(serializeFilters({ ...filters, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [] })),
     [filters, setParams],
   )
   return [filters, update, reset]

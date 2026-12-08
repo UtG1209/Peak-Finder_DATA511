@@ -46,11 +46,9 @@ describe('evaluate', () => {
     expect(rows.some((r) => r.out)).toBe(true)
   })
 
-  it('category filters (difficulty, 3D walk) mark other hikes as out', () => {
+  it('category filters (difficulty) mark other hikes as out', () => {
     const hard = evaluate(data, index, open({ diff: ['hard'] }))
     for (const r of hard) expect(r.out).toBe(r.hike.difficulty !== 'hard')
-    const only3d = evaluate(data, index, open({ has3d: true }))
-    for (const r of only3d) expect(r.out).toBe(!r.hike.featured)
   })
 
   it('travel limit is ignored without a home city (UX rule 5: city changes distance)', () => {
