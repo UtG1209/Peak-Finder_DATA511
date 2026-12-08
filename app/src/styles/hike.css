@@ -196,3 +196,7 @@ table.strip .hazard-row th { vertical-align: top; padding-top: var(--space-3); }
 .twin-name { font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); }
 .twin-sub { font-size: var(--fs-small); color: var(--text-muted); }
 .twin-why { font-size: var(--fs-body); color: var(--text-body); line-height: var(--lh-body); }
+
+/* The facts band starts at the same left edge as the hero's text (the page gutter), not in the centred content column below it. */
+.hp-facts-wrap { padding: 0 var(--space-6); margin-bottom: var(--space-12); }
+@media (max-width: 860px) { .hp-facts-wrap { padding: 0 var(--space-4); margin-bottom: var(--space-8); } }

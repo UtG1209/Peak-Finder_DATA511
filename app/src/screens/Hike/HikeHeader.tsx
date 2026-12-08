@@ -153,7 +153,6 @@ export function HikeFacts({ hike, units }: Pick<Props, 'hike' | 'units'>) {
             {hike.closure_note && <p className="hz"><Icon name="alert" size={18} /><span><b>Closure.</b> {hike.closure_note}</span></p>}
           </div>
         )}
-        <p className="cap">Typical, from past years (2015 to 2024, 2020 left out). Hover any number for its source.</p>
       </div>
     </div>
   )
