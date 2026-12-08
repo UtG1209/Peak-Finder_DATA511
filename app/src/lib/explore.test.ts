@@ -71,3 +71,12 @@ describe('bestRelaxation (the empty-state fix)', () => {
     expect(bestRelaxation(data, index, open())).toBeNull()
   })
 })
+
+describe('budget follows the chosen trip', () => {
+  it('a bigger party and more nights cost more, so the same budget keeps fewer hikes', () => {
+    const base = { from: 'SEA', q: 3 as const, budget: 3000 }
+    const small = countFitting(evaluate(data, index, open({ ...base, people: 1, nights: 2 })))
+    const big = countFitting(evaluate(data, index, open({ ...base, people: 6, nights: 7 })))
+    expect(big).toBeLessThan(small)
+  })
+})

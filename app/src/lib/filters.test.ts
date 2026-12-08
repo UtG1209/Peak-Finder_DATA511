@@ -7,7 +7,7 @@ const params = (s: string) => new URLSearchParams(s)
 describe('URL filter state', () => {
   it('parses the CLAUDE.md example URL', () => {
     const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate'))
-    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: 3, rain: 10, travel: 8, budget: null, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
+    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: 3, rain: 10, travel: 8, budget: null, people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
   })
 
   it('pick keeps the open tile through a round trip and ignores junk', () => {
@@ -84,7 +84,7 @@ describe('units and Share links', () => {
 
   it('a pasted Share link restores every control', () => {
     const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&units=metric&go=1'))
-    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: 2, rain: 8, travel: 6, budget: null, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
+    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: 2, rain: 8, travel: 6, budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
     expect(parseFilters(serializeFilters(f))).toEqual(f)
   })
 })
@@ -97,5 +97,19 @@ describe('budget filter', () => {
     expect(toLimits(f).budget).toBe(2500)
     expect(toLimits({ ...f, from: null }).budget).toBeNull()
     expect(serializeFilters(defaultFilters()).has('budget')).toBe(false)
+  })
+})
+
+describe('budget trip (people, nights)', () => {
+  it('defaults to 1 person and 1 night, writes only non-default values, and ignores junk', () => {
+    const d = parseFilters(params('q=2'))
+    expect([d.people, d.nights]).toEqual([1, 1])
+    expect(serializeFilters(d).has('people')).toBe(false)
+    const f = parseFilters(params('q=2&people=4&nights=7'))
+    expect([f.people, f.nights]).toEqual([4, 7])
+    const out = serializeFilters(f)
+    expect([out.get('people'), out.get('nights')]).toEqual(['4', '7'])
+    const junk = parseFilters(params('people=0&nights=99'))
+    expect([junk.people, junk.nights]).toEqual([1, 1])
   })
 })

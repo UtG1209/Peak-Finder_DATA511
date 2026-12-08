@@ -53,10 +53,17 @@ test('budget filter: needs a home city, then hikes over the budget turn grey and
   await expect(slider).toBeEnabled()
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
+  // the default trip is 1 person, 1 night: pick a bigger party and more nights, so $1,500 is a real limit
+  await expect(page.getByLabel(/Max trip budget \(1 person, 1 night\)/)).toBeVisible()
+  await page.getByLabel('Travellers').selectOption('4')
+  await page.getByLabel('Nights').selectOption('5')
+  await expect(page).toHaveURL(/people=4/)
+  await expect(page).toHaveURL(/nights=5/)
+  await expect(page.getByLabel(/Max trip budget \(4 people, 5 nights\)/)).toBeVisible()
   await slider.fill('1500')
   await expect(page).toHaveURL(/budget=1500/)
   await expect.poll(fitting).toBeLessThan(all)
-  await slider.fill('6000') // the far end is "Any"
+  await slider.fill((await slider.getAttribute('max'))!) // the far end is "Any" (it grows with a bigger trip)
   await expect(page).not.toHaveURL(/budget=/)
   await expect.poll(fitting).toBe(all)
 })

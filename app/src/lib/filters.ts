@@ -19,7 +19,10 @@ export interface FilterState {
   smoke: number | null
   rain: number | null
   travel: number | null // max hours
-  budget: number | null // max typical trip cost in dollars (2 travellers, 3 nights); needs a home city
+  budget: number | null // max typical trip cost in dollars for `people` travellers and `nights` nights; needs a home city
+  /** Party size and nights behind the budget (URL `people`, `nights`; written only when not the default 1 and 1). */
+  people: number
+  nights: number
   diff: Difficulty[] // empty = all
   /** `units=metric` switches the words on screen to °C, km and m. The limits themselves stay in °F inside the model. */
   units: Units
@@ -49,6 +52,8 @@ export const defaultFilters = (today = new Date()): FilterState => ({
   rain: null,
   travel: null,
   budget: null,
+  people: 1,
+  nights: 1,
   diff: [],
   units: 'us',
   go: false,
@@ -80,6 +85,8 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
     rain: int(params.get('rain')),
     travel: int(params.get('travel')),
     budget: int(params.get('budget')),
+    people: (() => { const n = int(params.get('people')); return n !== null && n >= 1 && n <= 8 ? n : 1 })(),
+    nights: (() => { const n = int(params.get('nights')); return n !== null && n >= 1 && n <= 14 ? n : 1 })(),
     diff,
     units: params.get('units') === 'metric' ? 'metric' : 'us',
     go: params.get('go') === '1',
@@ -99,6 +106,8 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   if (f.rain !== null) p.set('rain', String(f.rain))
   if (f.travel !== null) p.set('travel', String(f.travel))
   if (f.budget !== null) p.set('budget', String(f.budget))
+  if (f.people !== 1) p.set('people', String(f.people))
+  if (f.nights !== 1) p.set('nights', String(f.nights))
   if (f.diff.length) p.set('diff', f.diff.join(','))
   if (f.units === 'metric') p.set('units', 'metric')
   if (f.go) p.set('go', '1')
@@ -108,6 +117,8 @@ export function serializeFilters(f: FilterState): URLSearchParams {
 }
 
 /** URL filters -> model limits. Travel only counts when a home city is chosen. */
+export const tripOf = (f: FilterState) => ({ travellers: f.people, nights: f.nights })
+
 export const toLimits = (f: FilterState): Limits => ({
   temp: f.temp,
   crowd: f.crowd,

@@ -73,7 +73,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     - Air quality: max smoky days in the quarter.
     - Rain: max wet days in the quarter.
     - Max travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
-    - Max trip budget: dollars, typical trip for 2 travellers and 3 nights by the hike's default way of getting there (`lib/tripBudget.ts`, the same trip the hover card quotes); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
+    - Max trip budget: dollars, typical trip for the chosen travellers (1 to 8) and nights (1 to 14), default 1 person and 1 night, by the hike's default way of getting there (`lib/tripBudget.ts`; two selects above the slider, URL `people` and `nights`, written only when not 1 and 1); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
     - Difficulty chips (Easy / Moderate / Hard).
     - Each slider shows a tiny histogram of how many hikes sit at each value.
   - **Ranked list** of matching peaks with match % (replaces the paper's "Filtered parks" chips; it is also
@@ -93,7 +93,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 - **"Not sure? Spin the wheel"** button opens the random picker: a wheel of the top 12 matching hikes,
   weighted by match %; lands, shows the card with Open / Spin again. Reduced motion → picks at once.
 - **Empty state**: never blank. "No hike fits all your limits. Allowing Busy crowds adds 6." with a one-click fix.
-- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&diff=easy,moderate&units=metric&go=1&pick=angels-landing`),
+- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=angels-landing`),
   plus a Share link button (it copies the link with `go=1`, so it opens unblurred). `units=metric` switches °F/mi/ft to °C/km/m on the card, list and sliders. Back always works.
 
 ### Hike page (one scrolling page)
@@ -122,7 +122,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a till slip with every line item and its arithmetic, subtotal, 15% buffer, total and per traveller, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights step in halves** (1½ nights); the rental car is charged by the started day.
   - Click (or Enter on) a row → the four quarterly numbers, its variance and the line items with their sources. Rows are keyboard buttons and Esc closes the detail.
   - Label: "Typical, from past data. Not a price quote."
-- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length, gain, top elevation and the 12 monthly highs; at least one from another park).
+- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length and gain, difficulty, route type and high point lead; the 12 monthly highs are one light feature, so temperature cannot decide it; at least one from another park).
 
 ### 3D trail walk (featured hikes only)
 
@@ -246,7 +246,7 @@ and note it on the About page.
 - Activity: entry fee per vehicle (cap at the $80 annual pass) + permits.
 - Buffer: 15% of the sum.
 
-**Hike twins** (later): z-score length, gain, top elevation and 12 monthly highs; 3 nearest, ≥1 from another park.
+**Hike twins** (`models/twins.ts`): weighted distance on z-scored length (1) and gain (1), difficulty step (0.75), route type (0.5), high point (0.5) and ONE temperature-pattern distance (0.5); 3 nearest, ≥1 from another park.
 
 ## 6. Data sources and known traps
 

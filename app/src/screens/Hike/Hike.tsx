@@ -6,7 +6,7 @@ import { useData } from '../../data/DataContext'
 import { Icon } from '../../components/Icon'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import type { Quarter } from '../../data/schema'
-import { toLimits } from '../../lib/filters'
+import { toLimits, tripOf } from '../../lib/filters'
 import { QUARTERS } from '../../lib/quarters'
 import { useFilters } from '../../lib/useFilters'
 import { tripTotal } from '../../lib/tripBudget'
@@ -63,7 +63,7 @@ function HikePage() {
   const mode: TravelMode = modePick ?? travel?.default_mode ?? 'fly'
 
   const matches = useMemo(
-    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q))) : []),
+    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q, tripOf(filters)))) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hike, index, travel, filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget, filters.from],
   )

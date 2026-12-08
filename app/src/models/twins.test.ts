@@ -24,4 +24,14 @@ describe('findTwins', () => {
     expect(findTwins('a', hikes, months)[0].why).toHaveLength(2)
     expect(findTwins('zzz', hikes, months)).toEqual([])
   })
+  it('shape beats temperature: a hike with the same shape in a different climate outranks a different hike with the same climate', () => {
+    const hs = [
+      { ...hike('a', 'P1', 5, 1000, 5000), difficulty: 'moderate', route_type: 'loop' },
+      { ...hike('cold-same-shape', 'P2', 5.1, 1020, 5100), difficulty: 'moderate', route_type: 'loop' },
+      { ...hike('warm-other-shape', 'P3', 12, 4000, 5000), difficulty: 'hard', route_type: 'out-and-back' },
+      { ...hike('filler', 'P4', 2, 100, 3000), difficulty: 'easy', route_type: 'loop' },
+    ] as Hike[]
+    const m = new Map<string, HikeMonth[]>([['a', year('a', 60)], ['cold-same-shape', year('cold-same-shape', 30)], ['warm-other-shape', year('warm-other-shape', 60)], ['filler', year('filler', 60)]])
+    expect(findTwins('a', hs, m, 1)[0].id).toBe('cold-same-shape')
+  })
 })
