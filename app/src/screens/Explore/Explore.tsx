@@ -7,12 +7,12 @@ import { ThemeToggle } from '../../components/ThemeToggle'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import { CITIES, cityByCode } from '../../lib/cities'
 import { bestRelaxation, countFitting, evaluate } from '../../lib/explore'
-import { DIFFICULTIES, RANGES, serializeFilters, toLimits, type Difficulty } from '../../lib/filters'
+import { DIFFICULTIES, RANGES, serializeFilters, toLimits, tripOf, type Difficulty } from '../../lib/filters'
 import { reasonRows } from '../../lib/reasons'
 import { useFilters } from '../../lib/useFilters'
 import { defaultQuarter, QUARTERS } from '../../lib/quarters'
 import { fmtLength, fmtTempRange, spokenTemp } from '../../lib/units'
-import { usd } from '../../lib/money'
+import { fmtNights, usd } from '../../lib/money'
 import { tripTotal } from '../../lib/tripBudget'
 import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
@@ -150,11 +150,15 @@ export default function Explore() {
       if (q.wet !== null) wet.push(q.wet)
       const t = travelFor(index, r.hike.id, filters.from)
       if (t) travel.push(travelHours(t))
-      const cost = tripTotal(index, r.hike.id, filters.from, filters.q)
+      const cost = tripTotal(index, r.hike.id, filters.from, filters.q, { travellers: filters.people, nights: filters.nights })
       if (cost !== null) budget.push(cost)
     }
     return { temp, smoke, wet, travel, budget }
-  }, [rows, index, filters.from, filters.q])
+  }, [rows, index, filters.from, filters.q, filters.people, filters.nights])
+
+  // the budget slider grows with the trip (6 people for 7 nights costs far more than 2 for 3): never a hike past the far end
+  const budgetMax = Math.max(RANGES.budget[1], Math.ceil(Math.max(0, ...dist.budget) / 500) * 500)
+  const budgetMin = Math.min(RANGES.budget[0], dist.budget.length ? Math.floor(Math.min(...dist.budget) / 100) * 100 : RANGES.budget[0])
 
   const points: MapPoint[] = useMemo(
     () => rows.map(({ hike, result, out }) => ({ id: hike.id, name: hike.name, lat: hike.trailhead.lat, lon: hike.trailhead.lon, match: result.match, greyed: out, featured: hike.featured, difficulty: hike.difficulty })),
@@ -177,7 +181,7 @@ export default function Explore() {
     if (!is3d || !shown) return []
     const limits = toLimits(filters)
     const travel = travelFor(index, shown.hike.id, filters.from)
-    return ([1, 2, 3, 4] as Quarter[]).map((q) => computeMatch(quarterMonths(index, shown.hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, shown.hike.id, filters.from, q)).match)
+    return ([1, 2, 3, 4] as Quarter[]).map((q) => computeMatch(quarterMonths(index, shown.hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, shown.hike.id, filters.from, q, tripOf(filters))).match)
   }, [is3d, shown, filters, index])
 
   const pick = (id: string) => {
@@ -287,11 +291,23 @@ export default function Explore() {
 
         <section className="group">
           <h2>Limits</h2>
+          <div className="trip-pick">
+            <label><span>Travellers</span>
+              <select className="select" disabled={noCity} value={filters.people} onChange={(e) => change('limits', { people: Number(e.target.value) })}>
+                {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+            <label><span>Nights</span>
+              <select className="select" disabled={noCity} value={filters.nights} onChange={(e) => change('limits', { nights: Number(e.target.value) })}>
+                {Array.from({ length: 14 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+              </select>
+            </label>
+          </div>
           <RangeSlider
-            label="Max trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
-            min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? RANGES.budget[1]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
-            spoken={(v) => (v >= RANGES.budget[1] ? 'any budget' : `up to ${v} dollars`)}
-            onChange={(v) => change('limits', { budget: (v as number) >= RANGES.budget[1] ? null : (v as number) })}
+            label={`Max trip budget (${filters.people} ${filters.people === 1 ? 'person' : 'people'}, ${fmtNights(filters.nights)})`} unitLabel="dollars" valueText={noCity ? 'Pick a city' : filters.budget === null ? 'Any' : `up to ${usd(filters.budget)}`} anyActive={noCity || filters.budget === null}
+            min={budgetMin} max={budgetMax} step={100} value={filters.budget === null ? budgetMax : Math.min(filters.budget, budgetMax)} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
+            spoken={(v) => (v >= budgetMax ? 'any budget' : `up to ${v} dollars`)}
+            onChange={(v) => change('limits', { budget: (v as number) >= budgetMax ? null : (v as number) })}
           />
           <RangeSlider
             label="Typical daytime high" unitLabel={units === 'metric' ? 'degrees Celsius' : 'degrees Fahrenheit'} spoken={(v) => spokenTemp(v, units)} valueText={tempText} anyActive={!filters.temp}

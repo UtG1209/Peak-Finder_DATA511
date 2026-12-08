@@ -73,7 +73,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     - Air quality: max smoky days in the quarter.
     - Rain: max wet days in the quarter.
     - Max travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
-    - Max trip budget: dollars, typical trip for 2 travellers and 3 nights by the hike's default way of getting there (`lib/tripBudget.ts`, the same trip the hover card quotes); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
+    - Max trip budget: dollars, typical trip for the chosen travellers (1 to 8) and nights (1 to 14), default 1 person and 1 night, by the hike's default way of getting there (`lib/tripBudget.ts`; two selects above the slider, URL `people` and `nights`, written only when not 1 and 1); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
     - Difficulty chips (Easy / Moderate / Hard) and a "Has 3D walk" switch.
     - Each slider shows a tiny histogram of how many hikes sit at each value.
   - **Ranked list** of matching peaks with match % (replaces the paper's "Filtered parks" chips; it is also
@@ -97,7 +97,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 - **"Not sure? Spin the wheel"** button opens the random picker: a wheel of the top 12 matching hikes,
   weighted by match %; lands, shows the card with Open / Spin again. Reduced motion → picks at once.
 - **Empty state**: never blank. "No hike fits all your limits. Allowing Busy crowds adds 6." with a one-click fix.
-- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=angels-landing&view=3d`; `view=3d` only when the 3D view is on),
+- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&people=2&nights=3&diff=easy,moderate&3d=1&units=metric&go=1&pick=angels-landing&view=3d`; `view=3d` only when the 3D view is on),
   plus a Share link button (it copies the link with `go=1`, so it opens unblurred). `units=metric` switches °F/mi/ft to °C/km/m on the card, list and sliders. Back always works.
 
 ### Hike page (one scrolling page)
