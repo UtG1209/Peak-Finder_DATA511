@@ -17,11 +17,7 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
   await expect(page.locator('.facts')).toContainText('Summit elevation')
   await expect(page.locator('.gear li')).toHaveCount(3)
   await expect(page.locator('.gear')).toContainText('Chains')
-  await expect(page.locator('.photocap')).toContainText(/CC0|CC BY/)
-  await expect(page.locator('.photocap a', { hasText: 'Wikimedia Commons' })).toHaveAttribute('href', /.+/)
   await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
-  await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1) // facts-band CTA; no duplicate at page end
   await page.getByRole('link', { name: /Back to map/ }).first().click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/) // returns to the same map state
 })
@@ -30,7 +26,7 @@ test('a hike without a 3D walk has no 3D button', async ({ page }) => {
   await withoutWalk(page, 'anhinga-trail')
   await page.goto('./#/hike/anhinga-trail?q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ }).first()).toHaveCount(0)
+  await expect(page.locator('.hero a.hero-frame')).toHaveCount(0)
 })
 
 test('when: four quarter cards, one best, the chosen one framed, and a card changes the quarter', async ({ page }) => {
@@ -249,7 +245,7 @@ test('Walk it in 3D opens the walk at once; coming back restores the same scroll
   await ready(page)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 900 }) // the page scrolls inside .hikepage
   // a real click would scroll the link into view first; click it in place so the saved position is the 900 we set
-  await page.getByRole('link', { name: /Walk it in 3D/ }).first().evaluate((a: HTMLElement) => a.click())
+  await page.locator('.hero a.hero-frame').evaluate((a: HTMLElement) => a.click())
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
   await page.goBack()
   await expect(page.locator('.hp-head h1')).toHaveText('Angels Landing')

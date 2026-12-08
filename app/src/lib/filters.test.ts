@@ -6,8 +6,8 @@ const params = (s: string) => new URLSearchParams(s)
 
 describe('URL filter state', () => {
   it('parses the CLAUDE.md example URL', () => {
-    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate&3d=1'))
-    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: 3, rain: 10, travel: 8, budget: null, diff: ['easy', 'moderate'], has3d: true, units: 'us', go: false, pick: null, view: '2d' })
+    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate'))
+    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: 3, rain: 10, travel: 8, budget: null, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
   })
 
   it('pick keeps the open tile through a round trip and ignores junk', () => {
@@ -43,7 +43,7 @@ describe('URL filter state', () => {
 
   it('an empty URL means everything wide open', () => {
     const f = parseFilters(params(''), new Date(2026, 10, 18))
-    expect(f).toMatchObject({ from: null, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [], has3d: false })
+    expect(f).toMatchObject({ from: null, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [] })
     expect(f.q).toBe(1) // November is Q4, so the next quarter is Q1
   })
 
@@ -83,8 +83,8 @@ describe('units and Share links', () => {
   })
 
   it('a pasted Share link restores every control', () => {
-    const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&3d=1&units=metric&go=1'))
-    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: 2, rain: 8, travel: 6, budget: null, diff: ['hard'], has3d: true, units: 'metric', go: true, pick: null, view: '2d' })
+    const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&units=metric&go=1'))
+    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: 2, rain: 8, travel: 6, budget: null, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
     expect(parseFilters(serializeFilters(f))).toEqual(f)
   })
 })

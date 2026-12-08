@@ -2,7 +2,7 @@
 // the loop clip when the hike has one), the name, answer sentence and three ruled numbers sit on the quiet side. The hero holds for a short scroll (see
 // useScrollProgress), then the page carries on with HikeFacts (four specs, gear, the permit). A hike without a walk is a plain still photo: no link,
 // no badge, no tag. Look: hero.css.
-import { useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react'
+import { useMemo, useRef, type KeyboardEvent, type Ref } from 'react'
 import { line, scaleLinear } from 'd3'
 import type { Hike, Quarter } from '../../data/schema'
 import { GearList } from '../../components/GearList'
@@ -21,7 +21,7 @@ import { useScrollProgress } from './useScrollProgress'
 import './hero.css'
 
 /** How far the hero holds, in px of scroll. Matches --hero-hold in tokens.css. */
-const HOLD_PX = 220
+const HOLD_PX = 40
 
 interface Props {
   hike: Hike
@@ -51,11 +51,9 @@ const GLYPH_H = 48
 const escBlur = (e: KeyboardEvent<HTMLElement>) => { if (e.key === 'Escape') e.currentTarget.blur() }
 
 export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, onWalkStart, best, bestMatch = null, tieNote = null, trip = null }: Props) {
-  const p = hike.photo
   const root = useRef<HTMLElement>(null)
   useScrollProgress(root, HOLD_PX)
   const profile = useProfile(hike.id)
-  const [hasClip, setHasClip] = useState(false)
   const bq = best ? QUARTERS[best - 1] : null
   const stops = profile?.checkpoints.length ?? 0
   const label = `${hike.name}, ${hike.park_name}`
@@ -64,7 +62,7 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
     <header ref={root} className="hp-head hero hero-pin">
       <div className="stage">
         {walkHref ? (
-          <HeroClip hikeId={hike.id} poster={photoUrl(hike)} label={label} href={walkHref} className="shot" onClick={walkClick(onWalkStart)} onHasClip={setHasClip}>
+          <HeroClip hikeId={hike.id} poster={photoUrl(hike)} label={label} href={walkHref} className="shot" onClick={walkClick(onWalkStart)}>
             <Viewfinder>
               <span className="tag">
                 <b>Walk this trail in 3D</b>
@@ -76,12 +74,6 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
         ) : (
           <div className="shot"><img src={photoUrl(hike)} alt={label} /></div>
         )}
-        <p className="photocap">
-          {walkHref && hasClip && <>Clip: <b>the 3D walk itself</b>. Terrain: USGS The National Map, Mapzen/AWS Terrain Tiles, trail © OpenStreetMap.<br /></>}
-          {walkHref && hasClip ? 'Still' : 'Photo'}: {p.author} · {p.license_url ? <a href={p.license_url} target="_blank" rel="noreferrer">{p.license}</a> : p.license}
-          {p.page && <> · <a href={p.page} target="_blank" rel="noreferrer">Wikimedia Commons</a></>}
-        </p>
-
         <div className="copy">
           <p className="eyebrow">
             <span>{hike.park_name}, {hike.state}</span>
@@ -116,7 +108,7 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
 }
 
 /** Under the hero: the four NPS specs with the route shape, gear, permit and closure notes, and the one primary button. */
-export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: Pick<Props, 'hike' | 'units' | 'walkHref' | 'seasonLabel' | 'onWalkStart'>) {
+export function HikeFacts({ hike, units }: Pick<Props, 'hike' | 'units'>) {
   const profile = useProfile(hike.id)
   const roundTrip = hike.route_type === 'out-and-back'
   const route = useMemo(() => {
@@ -136,13 +128,13 @@ export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: P
       <div className="facts-main">
       <dl className="facts">
         <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Length from the National Park Service page, not the length measured from the map">
-          <dt>{lengthWord}, NPS</dt><dd className="num">{fmtLength(hike.length_mi, units)}</dd>
+          <dt>{lengthWord}</dt><dd className="num">{fmtLength(hike.length_mi, units)}</dd>
         </div>
-        <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Total climbing, from the National Park Service"><dt>Gain, NPS</dt><dd className="num">{fmtElev(hike.gain_ft, units)}</dd></div>
-        <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Highest point of the route, from the National Park Service"><dt>Summit elevation, NPS</dt><dd className="num">{fmtElev(hike.max_elev_ft, units)}</dd></div>
+        <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Total climbing, from the National Park Service"><dt>Gain</dt><dd className="num">{fmtElev(hike.gain_ft, units)}</dd></div>
+        <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Highest point of the route, from the National Park Service"><dt>Summit elevation</dt><dd className="num">{fmtElev(hike.max_elev_ft, units)}</dd></div>
         {route?.minutes != null && (
           <div className="srcfocus" tabIndex={0} onKeyDown={escBlur} title="Typical moving time at an average pace (Tobler's hiking function), scaled to the NPS length, with 10 minutes at each stop">
-            <dt>Typical pace, stops incl.</dt><dd className="num">{durationLabel(route.minutes)}</dd>
+            <dt>Typical pace</dt><dd className="num">{durationLabel(route.minutes)}</dd>
           </div>
         )}
       </dl>
@@ -153,14 +145,6 @@ export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: P
           </svg>
         )}
       </div>
-      <div className="acts">
-        {walkHref && (
-          <a className="go" href={walkHref} onClick={walkClick(onWalkStart)}>
-            <Icon name="walk3d" />Walk it in 3D<span className="sr-only"> ({seasonLabel} view)</span>
-          </a>
-        )}
-        <a className="hero-btn" href={hike.nps_url} target="_blank" rel="noreferrer">NPS trail page</a>
-      </div>
       <div className="band2">
         <GearList gear={hike.gear} />
         {(hike.permit_note || hike.closure_note) && (
@@ -169,7 +153,6 @@ export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: P
             {hike.closure_note && <p className="hz"><Icon name="alert" size={18} /><span><b>Closure.</b> {hike.closure_note}</span></p>}
           </div>
         )}
-        <p className="cap">Typical, from past years (2015 to 2024, 2020 left out). Hover any number for its source.</p>
       </div>
     </div>
   )
