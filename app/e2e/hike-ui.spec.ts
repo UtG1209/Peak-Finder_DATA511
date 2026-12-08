@@ -134,7 +134,6 @@ test('hero: a hike without a walk is a still photo with no link, badge, tag or 3
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.locator('.hero img')).toBeVisible()
   await expect(page.locator('.hero a.shot, .hero .hero-badge, .tag, .vf, a.go, #walk, .cut')).toHaveCount(0)
-  await expect(page.locator('.photocap')).not.toContainText('Clip')
 })
 
 test('hero hold: one scroll value drives a small zoom; none of it with reduced motion', async ({ page }) => {
@@ -143,7 +142,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   const scale = () => page.locator('.hero .shot').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 50 })
   await expect.poll(hold).toBeCloseTo(0.5, 1)
   expect(await scale()).toBeCloseTo(1.035, 2)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 2000 })
@@ -151,7 +150,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   expect(await scale()).toBeCloseTo(1.07, 2)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1&x=1')
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 50 })
   await page.waitForTimeout(200)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)

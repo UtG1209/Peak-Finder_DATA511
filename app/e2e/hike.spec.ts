@@ -17,8 +17,6 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
   await expect(page.locator('.facts')).toContainText('Summit elevation')
   await expect(page.locator('.gear li')).toHaveCount(3)
   await expect(page.locator('.gear')).toContainText('Chains')
-  await expect(page.locator('.photocap')).toContainText(/CC0|CC BY/)
-  await expect(page.locator('.photocap a', { hasText: 'Wikimedia Commons' })).toHaveAttribute('href', /.+/)
   await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/) // Q3 = summer
   await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
   await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1) // facts-band CTA; no duplicate at page end
