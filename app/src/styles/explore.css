@@ -142,8 +142,8 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 #detail .ph-cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) var(--space-4); background: var(--scrim); border-top: 1px solid var(--line); }
 #detail .photo-credit { margin: 0; font-size: var(--fs-micro); line-height: 1.4; color: var(--muted); }
 #detail .ph-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-micro); font-weight: var(--fw-semibold); color: var(--accent-text); }
-#detail h3 { margin: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-tight) var(--font-display); color: var(--text); text-wrap: balance; }
-#detail .sub { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
+#detail .ph-title { margin: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-tight) var(--font-display); color: var(--text); text-wrap: balance; }
+#detail .sub { margin: 0; font: var(--fw-regular) var(--fs-small) / var(--lh-snug) var(--font-body); color: var(--text-muted); }
 #detail .tile-x { position: absolute; top: var(--space-2); right: var(--space-2); z-index: 1; width: var(--hit); height: var(--hit); min-height: 0; border-radius: var(--radius-3); border: 1px solid var(--line-strong); background: var(--scrim); color: var(--text); font-size: var(--fs-h2); line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; }
 #detail .tile-x:hover { background: var(--surface-2); }
 #detail .in { padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-3); }
@@ -263,7 +263,7 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
   #detail .ph img { position: static; flex: none; width: 88px; height: 88px; border-radius: var(--radius-2); }
   #detail .ph-cap { position: static; flex: 1; min-width: 0; justify-content: center; padding: 0 var(--hit) 0 0; background: none; border: 0; }
   #detail .ph-tag { display: none; }
-  #detail h3 { font-size: var(--fs-h3); }
+  #detail .ph-title { font-size: var(--fs-h3); }
   #detail .tile-x { top: var(--space-1); right: var(--space-1); }
   #detail .in { padding: var(--space-3); gap: var(--space-2); }
   #detail .rows .row { min-height: 32px; }
