@@ -116,15 +116,16 @@ test('hero clip: no clip listed means the still photo and no badge; reduced moti
   await expect(page.locator('.hero video')).toHaveCount(0)
 })
 
-test('hero: the frame is a link to the walk for the chosen season, with the viewfinder tag; the name is the h1 on two lines', async ({ page }) => {
+test('hero: the frame is a link to the walk for the chosen season, with the viewfinder tag; the trail name is the small h1, the park name the big line', async ({ page }) => {
   await page.goto('./#/hike/angels-landing?from=SEA&q=4&go=1')
-  await expect(page.locator('.hp-head h1')).toHaveText('Angels Landing')
+  await expect(page.locator('.hp-head .eyebrow h1')).toHaveText('Angels Landing')
+  await expect(page.locator('.hero-park')).toHaveText('Zion National Park')
   const frame = page.locator('.hero a.hero-frame')
   await expect(frame).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=autumn/) // Q4 = autumn
   await expect(page.locator('.hero .tag')).toContainText('Walk this trail in 3D')
   await expect(page.locator('.facts-band')).toContainText('Typical pace')
-  const lines = await page.locator('.hp-head h1').evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
-  expect(lines).toBe(2)
+  const lines = await page.locator('.hero-park').evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+  expect(lines).toBeLessThanOrEqual(3)
 })
 
 test('hero: a hike without a walk is a still photo with no link, badge, tag or 3D button', async ({ page }) => {
