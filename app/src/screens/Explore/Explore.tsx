@@ -51,6 +51,11 @@ const Peak = ({ kind }: { kind: 'easy' | 'moderate' | 'hard' }) => (
   </svg>
 )
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+const STEP_CUES = [
+  'Step 1 of 3: pick your home city, for travel time and cost.',
+  'Step 2 of 3: pick the quarter you can travel.',
+  'Step 3 of 3: set what you can live with, then press Show hikes.',
+]
 
 // Where the map was looking when the user opened a hike, so Back returns to the same view (not the whole US).
 const VIEW_KEY = 'pf-map-view'
@@ -243,6 +248,11 @@ export default function Explore() {
     { id: 'quarter', label: 'Choose the quarter you can travel', done: touched.quarter || filters.q !== defaultQuarter() },
     { id: 'limits', label: 'Set what you can live with: heat, crowds, smoke, rain', done: touched.limits || filters.temp !== null || filters.crowd !== null || filters.smoke !== null || filters.rain !== null || filters.travel !== null || filters.budget !== null },
   ]
+  // Before "Show hikes" the rail opens one step at a time: city, then quarter, then limits. A shared link with go=1 opens it all.
+  const firstOpen = steps.findIndex((s) => !s.done)
+  const stage = started || firstOpen === -1 ? steps.length : firstOpen
+  const locked = (i: number) => i > stage
+  const cue = (i: number) => (i === stage ? <p className="stepcue" role="status">{STEP_CUES[i]}{i === 0 && <button type="button" className="linkbtn" onClick={() => touch('city')}>Skip this step</button>}</p> : null)
   const tempText = filters.temp ? fmtTempRange(filters.temp[0], filters.temp[1], units) : 'Any'
   const noCity = filters.from === null
 
@@ -271,14 +281,16 @@ export default function Explore() {
 
         <section className="group">
           <h2>Home city</h2>
+          {cue(0)}
           <select className="select" aria-label="Home city" value={filters.from ?? ''} onChange={(e) => change('city', { from: e.target.value || null })}>
             <option value="">Skip</option>
             {CITIES.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
           </select>
         </section>
 
-        <section className="group">
+        <section className={`group${locked(1) ? ' locked' : ''}`} inert={locked(1)}>
           <h2>Quarter</h2>
+          {cue(1)}
           <div className="qrow">
             {QUARTERS.map(({ q, label, months }) => (
               <button key={q} type="button" className="q" aria-pressed={filters.q === q} onClick={() => change('quarter', { q })}>
@@ -289,8 +301,9 @@ export default function Explore() {
           <p className="hintline">Typical values from past years. 3D walks open in {cap(quarter.season)}.</p>
         </section>
 
-        <section className="group">
+        <section className={`group${locked(2) ? ' locked' : ''}`} inert={locked(2)}>
           <h2>Limits</h2>
+          {cue(2)}
           <RangeSlider
             label="Trip budget (2 people, 3 nights)" unitLabel="dollars" valueText={noCity ? 'Pick a city' : bandText(filters.budget, RANGES.budget, usd)} anyActive={noCity || filters.budget === null}
             min={RANGES.budget[0]} max={RANGES.budget[1]} step={100} value={filters.budget ?? [RANGES.budget[0], RANGES.budget[1]]} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
