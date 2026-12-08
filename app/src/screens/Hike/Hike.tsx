@@ -121,7 +121,7 @@ function HikePage() {
       />
 
       <div className="hp-wrap">
-        <HikeFacts hike={hike} units={filters.units} walkHref={walkHref} seasonLabel={sel.season} onWalkStart={startWalk} />
+        <HikeFacts hike={hike} units={filters.units} />
         <SelectionBar hike={hike} quarterMonths={byQuarter} travellers={travellers} nights={nights} mode={mode} />
 
         <div className="hp-sec" id="when"><FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} /></div>

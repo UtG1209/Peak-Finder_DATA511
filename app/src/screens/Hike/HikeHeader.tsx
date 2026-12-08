@@ -21,7 +21,7 @@ import { useScrollProgress } from './useScrollProgress'
 import './hero.css'
 
 /** How far the hero holds, in px of scroll. Matches --hero-hold in tokens.css. */
-const HOLD_PX = 100
+const HOLD_PX = 40
 
 interface Props {
   hike: Hike
@@ -108,7 +108,7 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
 }
 
 /** Under the hero: the four NPS specs with the route shape, gear, permit and closure notes, and the one primary button. */
-export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: Pick<Props, 'hike' | 'units' | 'walkHref' | 'seasonLabel' | 'onWalkStart'>) {
+export function HikeFacts({ hike, units }: Pick<Props, 'hike' | 'units'>) {
   const profile = useProfile(hike.id)
   const roundTrip = hike.route_type === 'out-and-back'
   const route = useMemo(() => {
@@ -144,14 +144,6 @@ export function HikeFacts({ hike, units, walkHref, seasonLabel, onWalkStart }: P
             <path d={route.d} />
           </svg>
         )}
-      </div>
-      <div className="acts">
-        {walkHref && (
-          <a className="go" href={walkHref} onClick={walkClick(onWalkStart)}>
-            <Icon name="walk3d" />Walk it in 3D<span className="sr-only"> ({seasonLabel} view)</span>
-          </a>
-        )}
-        <a className="hero-btn" href={hike.nps_url} target="_blank" rel="noreferrer">NPS trail page</a>
       </div>
       <div className="band2">
         <GearList gear={hike.gear} />

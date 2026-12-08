@@ -142,7 +142,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   const scale = () => page.locator('.hero .shot').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 50 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 20 })
   await expect.poll(hold).toBeCloseTo(0.5, 1)
   expect(await scale()).toBeCloseTo(1.035, 2)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 2000 })
@@ -150,7 +150,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   expect(await scale()).toBeCloseTo(1.07, 2)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1&x=1')
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 50 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 20 })
   await page.waitForTimeout(200)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)
@@ -219,11 +219,10 @@ test('keyboard: the nav links jump to their section, and the hero frame opens th
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
 })
 
-test('the hero and facts band retain the 3D walk links without an ending walk section', async ({ page }) => {
+test('the hero keeps the 3D walk link without an ending walk section', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
-  await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1)
+  await expect(page.locator('a.go')).toHaveCount(0) // the facts band has no buttons; the hero photo is the one doorway
   await expect(page.locator('.cut')).toHaveCount(0)
 })
 
