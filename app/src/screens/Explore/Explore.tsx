@@ -4,7 +4,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState }
 import { Link, useNavigate } from 'react-router-dom'
 import { useData } from '../../data/DataContext'
 import { ThemeToggle } from '../../components/ThemeToggle'
-import { costFor, quarterMonths, travelFor } from '../../data/loaders'
+import { quarterMonths, travelFor } from '../../data/loaders'
 import { CITIES, cityByCode } from '../../lib/cities'
 import { bestRelaxation, countFitting, evaluate } from '../../lib/explore'
 import { DIFFICULTIES, RANGES, serializeFilters, toLimits, tripOf, type Difficulty } from '../../lib/filters'
@@ -16,7 +16,6 @@ import { fmtNights, usd } from '../../lib/money'
 import { tripTotal } from '../../lib/tripBudget'
 import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
-import { tripCost } from '../../models/cost'
 import { HikeCard } from '../../components/HikeCard'
 import { GuideOverlay, NextTip, type NavStep } from '../../components/Navigator'
 import { DIFFICULTY_LABEL } from '../../lib/difficulty'
@@ -26,7 +25,7 @@ import { RangeSlider } from '../../components/RangeSlider'
 import { ShareButton, UnitsToggle } from '../../components/RailTools'
 import type { MapApi, MapPoint, MapView } from '../../components/UsMap'
 import type { Quarter } from '../../data/schema'
-import { useMinWidth, webglAvailable } from './view3d/webgl'
+import { useMinWidth } from './view3d/webgl'
 import { MapControls } from '../../components/MapControls'
 import { MapBoundary } from '../../components/MapBoundary'
 
@@ -105,9 +104,8 @@ export default function Explore() {
     update(patch)
   }
   const quarter = QUARTERS[filters.q - 1]
-  const webgl = webglAvailable()
   const wide = useMinWidth(861) // phone and tablet layout (bottom sheet, 2D only) at 860 px and below, same as the CSS
-  const is3d = filters.view === '3d' && webgl && wide // 2D map is the default and the fallback
+  const is3d = false // the 3D view toggle was removed from Explore (2026-12-07); the 2D map is the only view
 
   const units = filters.units
   const rows = useMemo(() => evaluate(data, index, filters), [data, index, filters])
@@ -168,15 +166,6 @@ export default function Explore() {
   // Clicking a peak or a list row only SELECTS it (the tile stays open); the hike page opens from the tile's button.
   const picked = filters.pick ? rows.find((r) => r.hike.id === filters.pick) : undefined
   const shown = rows.find((r) => r.hike.id === hoverId) ?? picked ?? rows[0]
-  const costLine = useMemo(() => {
-    if (!shown || !filters.from) return null
-    const row = costFor(index, shown.hike.id, filters.from, filters.q)
-    if (!row) return null
-    const mode = travelFor(index, shown.hike.id, filters.from)?.default_mode ?? 'fly'
-    const total = Math.round(tripCost(row, { travellers: 2, nights: 3, mode }).total / 10) * 10
-    return `Typical cost about $${total.toLocaleString()} for 2 people, 3 nights (${mode === 'fly' ? 'flying' : 'driving'}). Past years, not a quote.`
-  }, [shown, filters.from, filters.q, index])
-
   const dashMatches = useMemo(() => {
     if (!is3d || !shown) return []
     const limits = toLimits(filters)
@@ -225,7 +214,7 @@ export default function Explore() {
     const i = order.indexOf(sheet)
     setSheet(order[Math.max(0, Math.min(2, i + (d < 0 ? 1 : -1)))])
   }
-  const activeLimits = [filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget].filter((v) => v !== null).length + (filters.diff.length > 0 && filters.diff.length < DIFFICULTIES.length ? 1 : 0) + (filters.has3d ? 1 : 0)
+  const activeLimits = [filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget].filter((v) => v !== null).length + (filters.diff.length > 0 && filters.diff.length < DIFFICULTIES.length ? 1 : 0)
 
   const open = (id: string) => {
     const hike = index.hikeById.get(id)
@@ -342,7 +331,6 @@ export default function Explore() {
               <button key={d} type="button" className="fit" aria-pressed={filters.diff.includes(d)} onClick={() => change('limits', { diff: filters.diff.includes(d) ? filters.diff.filter((x) => x !== d) : [...filters.diff, d] })}><i className={`dd d-${d}`} />{DIFFICULTY_LABEL[d]}</button>
             ))}
           </div>
-          <label className="check"><input type="checkbox" checked={filters.has3d} onChange={(e) => change('limits', { has3d: e.target.checked })} /><span>Only hikes with a 3D walk ({data.hikes.filter((h) => h.featured).length})</span></label>
         </section>
 
         {!started && (
@@ -417,18 +405,13 @@ export default function Explore() {
         {started && (
           <div className="map-top">
             <div id="count" className="pill"><b>{fitting}</b> <span>of {rows.length} hikes fit in {quarter.label}</span></div>
-            <div className="viewtoggle" role="group" aria-label="Map view">
-              <button type="button" aria-pressed={!is3d} onClick={() => update({ view: '2d' })}>2D map</button>
-              <button type="button" aria-pressed={is3d} disabled={!webgl} onClick={() => update({ view: '3d' })}>3D view</button>
-              {!webgl && <span className="vt-note">3D view needs WebGL</span>}
-            </div>
             <NextTip visible={filters.q > 0 && !hoverId} />
           </div>
         )}
         {started && shown && (
           <HikeCard
             hike={shown.hike} quarterLabel={quarter.label} match={shown.result.match} fits={!shown.out}
-            rows={reasonRows(shown.result, shown.months, units)} costLine={costLine} onOpen={() => open(shown.hike.id)} units={units}
+            rows={reasonRows(shown.result, shown.months, units)} onOpen={() => open(shown.hike.id)} units={units}
             selected={picked?.hike.id === shown.hike.id} onClose={closeTile}
           />
         )}
