@@ -32,8 +32,8 @@ export function HikeCard({ hike, quarterLabel, match, fits, rows, costLine, onOp
         )}
         <div className="ph-cap">
           {hike.featured && <span className="ph-tag"><Icon name="walk3d" size={14} /> 3D walk ready</span>}
-          <h3>{hike.name}</h3>
           <div className="sub">{hike.park_name}</div>
+          <h3>{hike.name}</h3>
         </div>
       </div>
       <div className="in">
