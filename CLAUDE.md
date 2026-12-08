@@ -73,8 +73,8 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     - Air quality: smoky days in the quarter.
     - Rain: wet days in the quarter.
     - Travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
-    - Trip budget: dollars, typical trip for 2 travellers and 3 nights by the hike's default way of getting there (`lib/tripBudget.ts`, the same trip the hover card quotes); also greyed without a home city. A match factor like the others (tolerance $500 outside the range).
-    - Difficulty chips (Easy / Moderate / Hard) and a "Has 3D walk" switch.
+    - Trip budget: dollars, typical trip for the chosen travellers (1 to 8) and nights (1 to 14), default 1 person and 1 night, by the hike's default way of getting there (`lib/tripBudget.ts`; two selects above the slider, URL `people` and `nights`, written only when not 1 and 1); also greyed without a home city. The slider's ends grow with the trip. A match factor like the others (tolerance $500 outside the range).
+    - Difficulty chips (Easy / Moderate / Hard).
     - Each slider shows a tiny histogram of how many hikes sit at each value.
   - **Ranked list** of matching peaks with match % (`listedRows` in `lib/explore.ts`, decided 2026-12-07): every fitting hike at 100%, topped up with the next best to at least 7, and a "Show all 23 hikes" button under it (replaces the paper's "Filtered parks" chips; it is also
     the screen-reader version of the map).
@@ -89,22 +89,18 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     ("Typical high 68°F · 1 smoky day · 4.5 h away"), typical cost. Hover one highlights the other.
   - Click a peak (or a list row) → zoom to the hike and keep its photo tile open (`pick=<id>` in the URL, so Back returns to it). The hike page opens only from the tile's **Open this hike** button.
   - Changing quarter: peaks resize (~400 ms) and the list re-sorts with a slide.
-- **3D view (opt-in, approved, vanilla three.js)**: a small "2D map | 3D view" toggle in the map pane (hidden below 860 px; disabled with the words
-  "3D view needs WebGL" when WebGL is missing). `view=3d` in the URL; the 2D map is the default and the fallback. The lower 48 are thin extruded shapes, one cone per hike
-  (colour = difficulty, height = match %, short dark grey = filtered out, thin ring = 3D walk ready), orbit / zoom / pan, rendered on demand only (no auto-rotate; damping off with reduced motion).
-  It gets the same `rows` as the map (no forked `evaluate()`), hover and click use the same tile and `pick` flow, and switching keeps filters, `go` and `pick`.
-  Under the scene a dashboard shows the shown hike's match by quarter and crowds + smoky days by month. three.js is its own lazy chunk (<= 250 KB gzip, CI-enforced) fetched only after the user switches to 3D.
+- **3D view: removed from Explore (2026-12-07).** The "2D map | 3D view" toggle is gone and `view=3d` links open the 2D map. The three.js code in `app/src/screens/Explore/view3d/` is kept but unreachable.
 - **"Not sure? Spin the wheel"** button opens the random picker: a wheel of the top 12 matching hikes,
   weighted by match %; lands, shows the card with Open / Spin again. Reduced motion → picks at once.
 - **Empty state**: never blank. "No hike fits all your limits. Allowing Busy crowds adds 6." with a one-click fix.
-- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=angels-landing&view=3d`; `view=3d` only when the 3D view is on; an older single number such as `smoke=3` still reads as "up to 3"),
+- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=angels-landing`; an older single number such as `smoke=3` still reads as "up to 3"),
   plus a Share link button (it copies the link with `go=1`, so it opens unblurred). `units=metric` switches °F/mi/ft to °C/km/m on the card, list and sliders. Back always works.
 
 ### Hike page (one scrolling page)
 
 - **Nav** (`HikeNav.tsx`): "← Back to map", the wordmark, links that scroll to the numbered sections (buttons, not `#` anchors: the app uses hash routing), Share link and the theme toggle.
-- **Hero** (design v6, from a local mockup `canvas-v6` that is not in the repo, `HikeHeader.tsx`, `hero.css`): one scene. The photo on the right dissolves into the page and is the doorway to the 3D walk: a link to `walk_path?season=<season of the chosen quarter>` with a "3D walk ready" badge and the viewfinder tag "Walk this trail in 3D". When the hero clip list names the hike (the clip contract in `docs/work/ui-design-plan.md`; `HeroClip.tsx`), an 8 s muted loop plays over the photo: created only after the window `load` event, WebM then MP4, invisible until it is really playing, paused off screen, never on reduced motion or after an error (the photo stays). Name (the h1, two lines, `--fs-hero`), description, **one answer sentence** (`models/headline.ts`: one winner "Q4 fits 91%: …", a tie "Q1, Q2 and Q4 fit your limits. Q4 is the cheapest…", or "No limits set…"; never "100%" as a headline) and three ruled tiles (Best quarter, Fits your limits, Typical trip) sit on the quiet side. The hero holds for about 220 px of scroll while the photo zooms 7% (one value, `--hold`, from `useScrollProgress`; off with reduced motion and below 860 px). A hike with no walk (none today; the variant stays for any hike that loses its walk) is a plain still photo: no link, badge, tag or button. Credits: the photo's Commons credit, and for a clip the terrain sources (USGS The National Map, Mapzen/AWS Terrain Tiles, OpenStreetMap).
-- **Facts band** under the hero: four specs (NPS length, NPS gain, NPS summit, typical pace from the Tobler timeline) with the route shape, the one primary "Walk it in 3D" button (walk hikes only), the NPS link, gear icons with words, permit and closure notes.
+- **Hero** (design v6, from a local mockup `canvas-v6` that is not in the repo, `HikeHeader.tsx`, `hero.css`): one scene. The photo on the right dissolves into the page and is the doorway to the 3D walk: a link to `walk_path?season=<season of the chosen quarter>` with a "3D walk ready" badge and the viewfinder tag "Walk this trail in 3D". When the hero clip list names the hike (the clip contract in `docs/work/ui-design-plan.md`; `HeroClip.tsx`), an 8 s muted loop plays over the photo: created only after the window `load` event, WebM then MP4, invisible until it is really playing, paused off screen, never on reduced motion or after an error (the photo stays). Name (the h1, two lines, `--fs-hero`), description, **one answer sentence** (`models/headline.ts`: one winner "Q4 fits 91%: …", a tie "Q1, Q2 and Q4 fit your limits. Q4 is the cheapest…", or "No limits set…"; never "100%" as a headline) and three ruled tiles (Best quarter, Fits your limits, Typical trip) sit on the quiet side. The hero holds for about 40 px of scroll while the photo zooms 7% (one value, `--hold`, from `useScrollProgress`; off with reduced motion and below 860 px). A hike with no walk (none today; the variant stays for any hike that loses its walk) is a plain still photo: no link, badge, tag or button. Credits: the photo's Commons credit, and for a clip the terrain sources (USGS The National Map, Mapzen/AWS Terrain Tiles, OpenStreetMap).
+- **Facts band** under the hero: four specs (NPS length, NPS gain, NPS summit, typical pace from the Tobler timeline) with the route shape, gear icons with words, permit and closure notes. It has no buttons: the hero photo is the one doorway to the 3D walk (the NPS page link and the "Walk it in 3D" button were removed 2026-12-07).
 - **Sticky "Your selection" bar** (`SelectionBar.tsx`): the quarter (URL `q`), the month and the checkpoint (with the clock time for the start time chosen on the trail chart). One selection drives every block (`screens/Hike/selectionContext.ts`; it resets when another hike opens). On a phone it shows only quarter and month and never scrolls sideways.
 - **Sections 1 to 5** on one ruled line, numbered by a CSS counter: When, Advice vs data (when the hike has a card), On the trail, How much, Similar hikes. Similar hikes is the final page section. The 3D walk remains available from the hero and facts band.
 - **When**: four quarter cards (match %, one "why" line in words, best marked, a quarter past a limit drawn muted) aligned over **one month chart drawn to scale**: typical high with its middle half against the user's limit band, crowds, smoky days, wet days, daylight; the chosen quarter framed, the picked month highlighted across all rows; hazards (heat, snow) as amber chips with words; "Show as table" for the same numbers. Arrow keys step months.
@@ -126,7 +122,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a till slip with every line item and its arithmetic, subtotal, 15% buffer, total and per traveller, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights step in halves** (1½ nights); the rental car is charged by the started day.
   - Click (or Enter on) a row → the four quarterly numbers, its variance and the line items with their sources. Rows are keyboard buttons and Esc closes the detail.
   - Label: "Typical, from past data. Not a price quote."
-- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length, gain, top elevation and the 12 monthly highs; at least one from another park).
+- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why they are similar (z-scores of length and gain, difficulty, route type and high point lead; the 12 monthly highs are one light feature, so temperature cannot decide it; at least one from another park).
 
 ### 3D trail walk (featured hikes only)
 
@@ -250,7 +246,7 @@ and note it on the About page.
 - Activity: entry fee per vehicle (cap at the $80 annual pass) + permits.
 - Buffer: 15% of the sum.
 
-**Hike twins** (later): z-score length, gain, top elevation and 12 monthly highs; 3 nearest, ≥1 from another park.
+**Hike twins** (`models/twins.ts`): weighted distance on z-scored length (1) and gain (1), difficulty step (0.75), route type (0.5), high point (0.5) and ONE temperature-pattern distance (0.5); 3 nearest, ≥1 from another park.
 
 ## 6. Data sources and known traps
 

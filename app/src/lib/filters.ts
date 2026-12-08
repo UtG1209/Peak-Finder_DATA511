@@ -1,5 +1,5 @@
 // All Explore state lives in the URL (CLAUDE.md section 2):
-//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate&3d=1&units=metric&go=1&pick=<id>&view=3d
+//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=<id>&view=3d
 // A missing parameter means "Any" / wide open, so the map is never empty on arrival.
 // Older links wrote a single number (smoke=3): it still reads as "up to 3".
 import type { Quarter } from '../data/schema'
@@ -22,9 +22,11 @@ export interface FilterState {
   smoke: Band | null // smoky days in the quarter
   rain: Band | null // wet days in the quarter
   travel: Band | null // hours door to trailhead
-  budget: Band | null // typical trip cost in dollars (2 travellers, 3 nights); needs a home city
+  budget: Band | null // typical trip cost in dollars for `people` travellers and `nights` nights; needs a home city
+  /** Party size and nights behind the budget (URL `people`, `nights`; written only when not the default 1 and 1). */
+  people: number
+  nights: number
   diff: Difficulty[] // empty = all
-  has3d: boolean
   /** `units=metric` switches the words on screen to °C, km and m. The limits themselves stay in °F inside the model. */
   units: Units
   /** The user pressed "Show hikes": until then the map is blurred and the guide asks what to do next. */
@@ -53,8 +55,9 @@ export const defaultFilters = (today = new Date()): FilterState => ({
   rain: null,
   travel: null,
   budget: null,
+  people: 1,
+  nights: 1,
   diff: [],
-  has3d: false,
   units: 'us',
   go: false,
   pick: null,
@@ -96,9 +99,10 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
     smoke: parseBand(params.get('smoke'), RANGES.smoke[0]),
     rain: parseBand(params.get('rain'), RANGES.rain[0]),
     travel: parseBand(params.get('travel'), RANGES.travel[0]),
-    budget: parseBand(params.get('budget'), RANGES.budget[0]),
+    budget: parseBand(params.get('budget'), 0), // an old single-number link means "up to", from $0: the slider's low end follows the trip size
+    people: (() => { const n = int(params.get('people')); return n !== null && n >= 1 && n <= 8 ? n : 1 })(),
+    nights: (() => { const n = int(params.get('nights')); return n !== null && n >= 1 && n <= 14 ? n : 1 })(),
     diff,
-    has3d: params.get('3d') === '1',
     units: params.get('units') === 'metric' ? 'metric' : 'us',
     go: params.get('go') === '1',
     pick: /^[a-z0-9-]{1,60}$/.test(params.get('pick') ?? '') ? params.get('pick') : null,
@@ -117,8 +121,9 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   if (f.rain !== null) p.set('rain', f.rain.join('-'))
   if (f.travel !== null) p.set('travel', f.travel.join('-'))
   if (f.budget !== null) p.set('budget', f.budget.join('-'))
+  if (f.people !== 1) p.set('people', String(f.people))
+  if (f.nights !== 1) p.set('nights', String(f.nights))
   if (f.diff.length) p.set('diff', f.diff.join(','))
-  if (f.has3d) p.set('3d', '1')
   if (f.units === 'metric') p.set('units', 'metric')
   if (f.go) p.set('go', '1')
   if (f.pick) p.set('pick', f.pick)
@@ -141,6 +146,8 @@ export function bandText(band: Band | null, range: readonly [number, number], fm
 }
 
 /** URL filters -> model limits. Travel only counts when a home city is chosen. */
+export const tripOf = (f: FilterState) => ({ travellers: f.people, nights: f.nights })
+
 export const toLimits = (f: FilterState): Limits => ({
   temp: f.temp,
   crowd: f.crowd,

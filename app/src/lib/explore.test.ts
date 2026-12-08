@@ -46,11 +46,9 @@ describe('evaluate', () => {
     expect(rows.some((r) => r.out)).toBe(true)
   })
 
-  it('category filters (difficulty, 3D walk) mark other hikes as out', () => {
+  it('category filters (difficulty) mark other hikes as out', () => {
     const hard = evaluate(data, index, open({ diff: ['hard'] }))
     for (const r of hard) expect(r.out).toBe(r.hike.difficulty !== 'hard')
-    const only3d = evaluate(data, index, open({ has3d: true }))
-    for (const r of only3d) expect(r.out).toBe(!r.hike.featured)
   })
 
   it('travel limit is ignored without a home city (UX rule 5: city changes distance)', () => {
@@ -91,5 +89,14 @@ describe('listedRows (the ranked list)', () => {
     expect(listed.slice(0, perfect(rows).length)).toEqual(perfect(rows))
     // the e2e quarter test relies on this one being topped up to seven
     expect(listedRows(evaluate(data, index, open({ from: 'SEA', q: 1, temp: [60, 80] })))).toHaveLength(LIST_MIN)
+  })
+})
+
+describe('budget follows the chosen trip', () => {
+  it('a bigger party and more nights cost more, so the same budget keeps fewer hikes', () => {
+    const base = { from: 'SEA', q: 3 as const, budget: [0, 3000] as [number, number] }
+    const small = countFitting(evaluate(data, index, open({ ...base, people: 1, nights: 2 })))
+    const big = countFitting(evaluate(data, index, open({ ...base, people: 6, nights: 7 })))
+    expect(big).toBeLessThan(small)
   })
 })

@@ -6,7 +6,7 @@ import { useData } from '../../data/DataContext'
 import { Icon } from '../../components/Icon'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import type { Quarter } from '../../data/schema'
-import { toLimits } from '../../lib/filters'
+import { toLimits, tripOf } from '../../lib/filters'
 import { QUARTERS } from '../../lib/quarters'
 import { useFilters } from '../../lib/useFilters'
 import { tripTotal } from '../../lib/tripBudget'
@@ -63,7 +63,7 @@ function HikePage() {
   const mode: TravelMode = modePick ?? travel?.default_mode ?? 'fly'
 
   const matches = useMemo(
-    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q))) : []),
+    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q, tripOf(filters)))) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hike, index, travel, filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget, filters.from],
   )
@@ -120,8 +120,9 @@ function HikePage() {
         {...stats}
       />
 
+      <div className="hp-facts-wrap"><HikeFacts hike={hike} units={filters.units} /></div>
+
       <div className="hp-wrap">
-        <HikeFacts hike={hike} units={filters.units} walkHref={walkHref} seasonLabel={sel.season} onWalkStart={startWalk} />
         <SelectionBar hike={hike} quarterMonths={byQuarter} travellers={travellers} nights={nights} mode={mode} />
 
         <div className="hp-sec" id="when"><FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} /></div>

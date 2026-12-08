@@ -230,7 +230,6 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
               />
               <span aria-hidden="true">{speedUnit(units)}</span>
             </label>
-            {speedKmh !== null && <button type="button" className="linkbtn" onClick={() => { setSpeedKmh(null); setTyping(false) }}>Use the typical pace ({fmtSpeed(FLAT_KMH, units)})</button>}
             <span className="fine" id="speed-help">
               {roundTrip ? 'Out and back on the same trail. ' : ''}
               {speedKmh === null

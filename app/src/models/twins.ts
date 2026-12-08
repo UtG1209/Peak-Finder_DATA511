@@ -1,7 +1,8 @@
-// Hike twins (CLAUDE.md section 5): z-score length, gain, top elevation and the 12 monthly typical highs; the 3 nearest hikes, at least one from another park.
+// Hike twins (CLAUDE.md section 5): the shape of the hike leads (z-scored length and gain, difficulty, route type, high point); typical temperature is ONE
+// light feature (its 12 monthly highs are folded into a single distance), so it cannot decide the match. The 3 nearest hikes, at least one from another park.
 import type { Hike, HikeMonth } from '../data/schema'
 
-export type TwinFactor = 'length' | 'gain' | 'top' | 'climate'
+export type TwinFactor = 'length' | 'gain' | 'top' | 'difficulty' | 'climate'
 export interface Twin { id: string; distance: number; /** the two factors where this twin is closest, best first */ why: [TwinFactor, TwinFactor] }
 
 type Vec = { length: number; gain: number; top: number; climate: number[] }
@@ -16,6 +17,10 @@ const highs = (rows: HikeMonth[] | undefined): (number | null)[] => {
   const fill = known.length ? mean(known) : null
   return Array.from({ length: 12 }, (_, i) => by.get(i + 1) ?? fill)
 }
+
+/** How much each feature counts in the distance. Temperature is one feature at half weight (it used to be 12 of 15 dimensions). */
+const WEIGHT = { length: 1, gain: 1, top: 0.5, difficulty: 0.75, route: 0.5, climate: 0.5 } as const
+const LEVEL: Record<string, number> = { easy: 0, moderate: 1, hard: 2 }
 
 export function findTwins(hikeId: string, hikes: Hike[], months: Map<string, HikeMonth[]>, count = 3): Twin[] {
   const self = hikes.find((h) => h.id === hikeId)
@@ -34,10 +39,15 @@ export function findTwins(hikeId: string, hikes: Hike[], months: Map<string, Hik
   const a = vec.get(hikeId)!
   const scored = hikes.filter((h) => h.id !== hikeId).map((h) => {
     const b = vec.get(h.id)!
-    const d = { length: Math.abs(a.length - b.length), gain: Math.abs(a.gain - b.gain), top: Math.abs(a.top - b.top), climate: Math.sqrt(mean(a.climate.map((x, i) => (x - b.climate[i]) ** 2))) }
-    // climate counts as one dimension per month in the distance, so it carries the weight of 12 of the 15 features
-    const distance = Math.sqrt(d.length ** 2 + d.gain ** 2 + d.top ** 2 + a.climate.reduce((s, x, i) => s + (x - b.climate[i]) ** 2, 0))
-    const why = (Object.keys(d) as TwinFactor[]).sort((x, y) => d[x] - d[y]).slice(0, 2) as [TwinFactor, TwinFactor]
+    const d = {
+      length: Math.abs(a.length - b.length), gain: Math.abs(a.gain - b.gain), top: Math.abs(a.top - b.top),
+      difficulty: Math.abs((LEVEL[self.difficulty] ?? 1) - (LEVEL[h.difficulty] ?? 1)),
+      climate: Math.sqrt(mean(a.climate.map((x, i) => (x - b.climate[i]) ** 2))), // one number for all twelve months
+    }
+    const w = { length: d.length * WEIGHT.length, gain: d.gain * WEIGHT.gain, top: d.top * WEIGHT.top, difficulty: d.difficulty * WEIGHT.difficulty, climate: d.climate * WEIGHT.climate }
+    const route = self.route_type === h.route_type ? 0 : WEIGHT.route
+    const distance = Math.sqrt(w.length ** 2 + w.gain ** 2 + w.top ** 2 + w.difficulty ** 2 + w.climate ** 2 + route ** 2)
+    const why = (Object.keys(w) as TwinFactor[]).filter((f) => f !== 'climate').sort((x, y) => w[x] - w[y]).slice(0, 2) as [TwinFactor, TwinFactor]
     return { h, twin: { id: h.id, distance, why } satisfies Twin }
   }).sort((x, y) => x.twin.distance - y.twin.distance || x.h.id.localeCompare(y.h.id))
   const top = scored.slice(0, count)

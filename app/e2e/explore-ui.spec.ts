@@ -48,16 +48,23 @@ test('the bare address opens the welcome page, and the app is still one click or
 
 test('budget filter: needs a home city, then hikes over the budget turn grey and the URL keeps it', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
-  const slider = page.getByLabel('Trip budget (2 people, 3 nights), highest')
+  const slider = page.getByLabel(/^Trip budget \(.*\), highest$/)
   await expect(slider).toBeDisabled()
   await page.getByLabel('Home city').selectOption('SEA')
   await expect(slider).toBeEnabled()
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
+  // the default trip is 1 person, 1 night: pick a bigger party and more nights, so $1,500 is a real limit
+  await expect(page.getByLabel(/Trip budget \(1 person, 1 night\), highest/)).toBeVisible()
+  await page.getByLabel('Travellers').selectOption('4')
+  await page.getByLabel('Nights').selectOption('5')
+  await expect(page).toHaveURL(/people=4/)
+  await expect(page).toHaveURL(/nights=5/)
+  await expect(page.getByLabel(/Trip budget \(4 people, 5 nights\), highest/)).toBeVisible()
   await slider.fill('1500')
-  await expect(page).toHaveURL(/budget=500-1500/)
+  await expect(page).toHaveURL(/budget=\d+-1500/) // the low end follows the trip size
   await expect.poll(fitting).toBeLessThan(all)
-  await slider.fill('6000') // both handles at the ends is "Any"
+  await slider.fill((await slider.getAttribute('max'))!) // both handles at the ends is "Any" (the far end grows with a bigger trip)
   await expect(page).not.toHaveURL(/budget=/)
   await expect.poll(fitting).toBe(all)
 })

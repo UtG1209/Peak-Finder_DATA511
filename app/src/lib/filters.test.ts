@@ -6,13 +6,13 @@ const params = (s: string) => new URLSearchParams(s)
 
 describe('URL filter state', () => {
   it('parses the CLAUDE.md example URL', () => {
-    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate&3d=1'))
-    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: [0, 3], rain: [2, 10], travel: [1, 8], budget: [1000, 2500], diff: ['easy', 'moderate'], has3d: true, units: 'us', go: false, pick: null, view: '2d' })
+    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate'))
+    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: [0, 3], rain: [2, 10], travel: [1, 8], budget: [1000, 2500], people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
   })
 
   it('reads an old single-number link as "up to" that number', () => {
     const f = parseFilters(params('from=SEA&q=3&smoke=3&rain=10&travel=8&budget=2500'))
-    expect(f).toMatchObject({ smoke: [0, 3], rain: [0, 10], travel: [0, 8], budget: [500, 2500] })
+    expect(f).toMatchObject({ smoke: [0, 3], rain: [0, 10], travel: [0, 8], budget: [0, 2500] })
   })
 
   it('writes bands as lo-hi and rejects an inverted band', () => {
@@ -55,7 +55,7 @@ describe('URL filter state', () => {
 
   it('an empty URL means everything wide open', () => {
     const f = parseFilters(params(''), new Date(2026, 10, 18))
-    expect(f).toMatchObject({ from: null, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [], has3d: false })
+    expect(f).toMatchObject({ from: null, temp: null, crowd: null, smoke: null, rain: null, travel: null, diff: [] })
     expect(f.q).toBe(1) // November is Q4, so the next quarter is Q1
   })
 
@@ -95,8 +95,8 @@ describe('units and Share links', () => {
   })
 
   it('a pasted Share link restores every control', () => {
-    const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&3d=1&units=metric&go=1'))
-    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: [0, 2], rain: [0, 8], travel: [0, 6], budget: null, diff: ['hard'], has3d: true, units: 'metric', go: true, pick: null, view: '2d' })
+    const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&units=metric&go=1'))
+    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: [0, 2], rain: [0, 8], travel: [0, 6], budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
     expect(parseFilters(serializeFilters(f))).toEqual(f)
   })
 })
@@ -124,5 +124,19 @@ describe('band sliders', () => {
     expect(bandText([0, 3], RANGES.smoke)).toBe('up to 3')
     expect(bandText([2, 30], RANGES.smoke)).toBe('2 or more')
     expect(bandText([2, 5], RANGES.travel, (h) => `${h} h`)).toBe('2 h–5 h')
+  })
+})
+
+describe('budget trip (people, nights)', () => {
+  it('defaults to 1 person and 1 night, writes only non-default values, and ignores junk', () => {
+    const d = parseFilters(params('q=2'))
+    expect([d.people, d.nights]).toEqual([1, 1])
+    expect(serializeFilters(d).has('people')).toBe(false)
+    const f = parseFilters(params('q=2&people=4&nights=7'))
+    expect([f.people, f.nights]).toEqual([4, 7])
+    const out = serializeFilters(f)
+    expect([out.get('people'), out.get('nights')]).toEqual(['4', '7'])
+    const junk = parseFilters(params('people=0&nights=99'))
+    expect([junk.people, junk.nights]).toEqual([1, 1])
   })
 })

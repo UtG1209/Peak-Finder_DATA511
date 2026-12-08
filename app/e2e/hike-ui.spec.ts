@@ -134,7 +134,6 @@ test('hero: a hike without a walk is a still photo with no link, badge, tag or 3
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.locator('.hero img')).toBeVisible()
   await expect(page.locator('.hero a.shot, .hero .hero-badge, .tag, .vf, a.go, #walk, .cut')).toHaveCount(0)
-  await expect(page.locator('.photocap')).not.toContainText('Clip')
 })
 
 test('hero copy aligns to the left gutter on desktop and keeps its phone gutter', async ({ page }) => {
@@ -163,7 +162,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   const scale = () => page.locator('.hero .shot').evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 20 })
   await expect.poll(hold).toBeCloseTo(0.5, 1)
   expect(await scale()).toBeCloseTo(1.035, 2)
   await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 2000 })
@@ -171,7 +170,7 @@ test('hero hold: one scroll value drives a small zoom; none of it with reduced m
   expect(await scale()).toBeCloseTo(1.07, 2)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./#/hike/angels-landing?from=SEA&q=3&go=1&x=1')
-  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 110 })
+  await page.evaluate(() => { document.querySelector('.hikepage')!.scrollTop = 20 })
   await page.waitForTimeout(200)
   expect(await hold()).toBe(0)
   expect(await scale()).toBe(1)
@@ -240,11 +239,10 @@ test('keyboard: the nav links jump to their section, and the hero frame opens th
   await page.waitForURL(/walks\/angels_landing\/index\.html\?season=summer/)
 })
 
-test('the hero and facts band retain the 3D walk links without an ending walk section', async ({ page }) => {
+test('the hero keeps the 3D walk link without an ending walk section', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('.hero a.hero-frame')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
-  await expect(page.locator('.facts-band a.go')).toHaveAttribute('href', /walks\/angels_landing\/index\.html\?season=summer/)
-  await expect(page.getByRole('link', { name: /Walk it in 3D/ })).toHaveCount(1)
+  await expect(page.locator('a.go')).toHaveCount(0) // the facts band has no buttons; the hero photo is the one doorway
   await expect(page.locator('.cut')).toHaveCount(0)
 })
 
@@ -259,9 +257,7 @@ test('walking speed: entering your own speed changes the finish time, the clock 
   await expect(sentence).toContainText('at your 1.8 mph pace')
   expect(await sentence.innerText()).not.toBe(before)
   expect(await page.locator('.elevchart .cp-time').allTextContents()).not.toEqual(clock)
-  await page.getByRole('button', { name: /Use the typical pace/ }).click()
-  await expect(sentence).not.toContainText('at your')
-  expect(await page.locator('.elevchart .cp-time').allTextContents()).toEqual(clock)
+  await expect(page.getByRole('button', { name: /Use the typical pace/ })).toHaveCount(0)
 })
 
 test('receipt: itemised lines, subtotal, buffer and total that follow the What if controls, with half nights', async ({ page }) => {

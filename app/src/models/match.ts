@@ -15,7 +15,7 @@ export const TOLERANCE: Record<FactorKey, number> = {
   smoky: 5, // smoky days in the quarter
   wet: 10, // wet days in the quarter
   travel: 2, // hours door to trailhead
-  budget: 500, // dollars over the budget (typical trip for 2 people, 3 nights)
+  budget: 500, // dollars over the budget (typical trip for the chosen people and nights, default 1 and 1)
 }
 
 /** Crowd bands: crowd_level < 0.4 quiet, < 0.7 moderate, else busy. */
@@ -33,7 +33,7 @@ export interface Limits {
   wet: [number, number] | null
   /** Door-to-trailhead hours. null = Any or no home city. */
   travelHr: [number, number] | null
-  /** Typical trip cost in dollars (2 travellers, 3 nights, default mode). null = Any or no home city. */
+  /** Typical trip cost in dollars (chosen travellers and nights, default 1 and 1, default mode). null = Any or no home city. */
   budget: [number, number] | null
 }
 
