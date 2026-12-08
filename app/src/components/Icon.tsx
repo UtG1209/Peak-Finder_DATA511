@@ -19,6 +19,8 @@ const PATHS = {
   shuffle: <path d="M3 6h3.5c4 0 3.5 8 7.5 8H17M14.5 11.5L17 14l-2.5 2.5M3 14h3.5c1.2 0 2-.5 2.7-1.2M11 7.8c.7-.8 1.6-1.8 3-1.8H17M14.5 3.5L17 6l-2.5 2.5" />,
   sun: <><circle cx="10" cy="10" r="3.5" /><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" /></>,
   moon: <path d="M16 11.5A6.5 6.5 0 018.5 4a6.5 6.5 0 107.5 7.5z" />,
+  play: <path d="M6.5 4.5v11l9-5.5z" />,
+  stop: <path d="M6 6h8v8H6z" />,
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

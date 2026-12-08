@@ -48,6 +48,8 @@
 /* scrubber */
 .trailsec .scrub-range { display: flex; flex-direction: column; gap: var(--space-1); }
 .trailsec .scrub-range input { width: 100%; height: var(--hit); margin: 0; accent-color: var(--accent); }
+.trailsec .tr-play { display: flex; margin-top: var(--space-2); }
+.trailsec .tr-play .tr-btn { flex: none; }
 
 /* daylight band */
 .trailsec .daylightband { border: 0; }
