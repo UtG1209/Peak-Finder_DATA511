@@ -58,8 +58,8 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 
 ### Explore (one screen; it is the "Find your own hike" step of the entry flow)
 
-- **Guided start (the "web navigator")**: on arrival the **map is blurred** and a card says what to do next in three steps
-  (1 home city or skip, 2 quarter, 3 limits), with a **Show hikes** button. Pressing it (`go=1` in the URL) unblurs the map and shows
+- **Guided start (the "web navigator")**: on arrival the **map is blurred** and the rail walks through three steps
+  (1 home city or skip, 2 quarter, 3 limits) with a **Show hikes** button under them (there is no guide card on the map, removed 2026-12-07; on a phone the filters sheet starts open instead). Pressing it (`go=1` in the URL) unblurs the map and shows
   the peaks, the filtered-out markers, the legend, the hike card and a short "What next?" tip. Every limit starts wide open, and any step can be skipped. Until "Show hikes" the rail opens one step at a time (decided 2026-12-07): Quarter and Limits are greyed and inert until the step before is done, the current step shows a "Step N of 3" prompt (city has "Skip this step"; any quarter chip, even the default, completes step 2), and the units, Share and random selector stay usable.
 - **Left rail** (a ruled form; the steps are numbered only in the guide, there is no Beta badge)
   - "Peak Finder" wordmark and the theme toggle.

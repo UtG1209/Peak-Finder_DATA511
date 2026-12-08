@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Explore interactions added with the restyle: quarter re-sort, the designed empty state, the guide.
+// Explore interactions added with the restyle: quarter re-sort, the designed empty state, the guided start.
 const names = (page: Page) => page.locator('.ranked li .name').allTextContents()
 
 test('changing the quarter keeps 23 rows and can change the order', async ({ page }) => {
@@ -26,16 +26,15 @@ test('empty state offers a one-click fix that brings hikes back', async ({ page 
   await expect(page.locator('#count b')).not.toHaveText('0')
 })
 
-test('guide steps tick off and Show hikes unblurs the map', async ({ page }) => {
+test('guided start: the rail opens one step at a time and Show hikes unblurs the map', async ({ page }) => {
   await page.goto('./#/')
-  const guide = page.locator('.guide')
-  await expect(guide.locator('.steps li')).toHaveCount(3)
-  await expect(guide.locator('.steps li.now')).toHaveCount(1)
+  const cue = page.locator('.stepcue')
+  await expect(cue).toContainText('Step 1 of 3')
   await page.getByLabel('Home city').selectOption('SEA')
-  await expect(guide.locator('.steps li.done')).toHaveCount(1)
-  await guide.getByRole('button', { name: /Show hikes/ }).click()
+  await expect(cue).toContainText('Step 2 of 3')
+  await page.getByRole('button', { name: /^Show hikes/ }).click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
-  await expect(guide).toHaveCount(0)
+  await expect(cue).toHaveCount(0)
   await expect(page.locator('.tip')).toContainText('peak')
 })
 

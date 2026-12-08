@@ -18,7 +18,7 @@ import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
 import { tripCost } from '../../models/cost'
 import { HikeCard } from '../../components/HikeCard'
-import { GuideOverlay, NextTip, type NavStep } from '../../components/Navigator'
+import { NextTip, type NavStep } from '../../components/Navigator'
 import { DIFFICULTY_LABEL } from '../../lib/difficulty'
 import { Icon } from '../../components/Icon'
 import { FLIP_EASE, FLIP_MS, flipDeltas } from '../../lib/flip'
@@ -93,7 +93,8 @@ export default function Explore() {
   const rowRefs = useRef(new Map<string, HTMLLIElement>())
   // phone: the ranked list is a bottom sheet (bar only / a few rows / nearly full height); the filters open as a full-height sheet
   const [sheet, setSheet] = useState<'collapsed' | 'peek' | 'expanded'>(() => (filters.pick ? 'collapsed' : 'peek'))
-  const [filtersOpen, setFiltersOpen] = useState(false)
+  // on a phone the steps live in the filters sheet, so it starts open until "Show hikes" (there is no guide card on the map)
+  const [filtersOpen, setFiltersOpen] = useState(() => !filters.go)
   const filtersBtn = useRef<HTMLButtonElement | null>(null)
   const filtersDone = useRef<HTMLButtonElement | null>(null)
   const dragY = useRef<number | null>(null)
@@ -347,7 +348,7 @@ export default function Explore() {
         </section>
 
         {!started && (
-          <button type="button" className="go rail-go" onClick={() => update({ go: true })}>Show hikes <Icon name="arrow-right" /></button>
+          <button type="button" className="go rail-go" onClick={() => { update({ go: true }); closeFilters() }}>Show hikes <Icon name="arrow-right" /></button>
         )}
         {!started && (
           <div className="ghost" aria-hidden="true">
@@ -419,7 +420,6 @@ export default function Explore() {
             </MapBoundary>
           </Suspense>
         )}
-        <GuideOverlay steps={steps} started={started} onStart={() => update({ go: true })} onFilters={() => setFiltersOpen(true)} onWheel={wheelHikes.length > 0 ? () => setWheelOpen(true) : undefined} />
         {started && (
           <div className="map-top">
             <div id="count" className="pill"><b>{fitting}</b> <span>of {rows.length} hikes fit in {quarter.label}</span></div>

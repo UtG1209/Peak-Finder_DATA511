@@ -133,18 +133,6 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 .viewtoggle .vt-note { margin-left: var(--space-3); padding: 0 var(--space-3); font-size: var(--fs-small); color: var(--text-muted); }
 
 /* guide card on the blurred map */
-.guide { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(480px, calc(100% - 40px)); padding: var(--space-6); border-radius: var(--radius-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); display: flex; flex-direction: column; gap: var(--space-4); }
-.guide h2 { font: var(--fw-medium) var(--fs-h2) / var(--lh-snug) var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
-.guide .lede { margin: 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text-body); }
-.guide .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--line); }
-.guide .steps li { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border: 0; border-bottom: 1px solid var(--line); color: var(--text-muted); font-size: var(--fs-body); }
-.guide .steps li .n { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--off-line); display: inline-flex; align-items: center; justify-content: center; font-weight: var(--fw-semibold); font-family: var(--font-num); font-stretch: 75%; font-size: var(--fs-num-s); }
-.guide .steps li.now { color: var(--text); font-weight: var(--fw-medium); }
-.guide .steps li.now .n { border-color: var(--accent); color: var(--accent-text); }
-.guide .steps li.done .n { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.guide .next { margin: 0; font-size: var(--fs-body); color: var(--text-body); }
-.guide .next b { color: var(--text); font-weight: var(--fw-semibold); }
-.guide .fine { text-align: left; }
 
 /* preview tile: photo first */
 #detail { position: absolute; right: var(--space-5); top: var(--space-5); z-index: 3; width: 316px; max-width: calc(100% - 40px); overflow: hidden; border-radius: var(--radius-3); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-overlay); }
@@ -280,11 +268,6 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
   #detail .in { padding: var(--space-3); gap: var(--space-2); }
   #detail .rows .row { min-height: 32px; }
   #detail .rows .row:nth-child(n + 4) { display: none; }
-
-  /* guide: fits the screen, the lede is dropped, a button opens the filters */
-  .guide { padding: var(--space-4); gap: var(--space-3); }
-  .guide .lede { display: none; }
-  .guide .back { align-self: stretch; justify-content: center; }
 }
 
 /* link from the filtering page to the random hike selector (the new flow) */

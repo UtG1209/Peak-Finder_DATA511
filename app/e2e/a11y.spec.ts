@@ -12,7 +12,7 @@ const SIZES = [
 const THEMES = ['dark', 'light'] as const
 
 const SCREENS: { name: string; url: string; phoneOnly?: boolean; ready: (p: Page) => Promise<void> }[] = [
-  { name: 'explore before start', url: './#/', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
+  { name: 'explore before start', url: './#/', ready: async (p) => { await expect(p.locator('.stepcue')).toBeVisible() } },
   {
     name: 'explore with a tile open',
     url: './#/?from=SEA&q=3&go=1&pick=angels-landing',
