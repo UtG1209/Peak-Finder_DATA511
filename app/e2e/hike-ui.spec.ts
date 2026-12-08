@@ -137,6 +137,26 @@ test('hero: a hike without a walk is a still photo with no link, badge, tag or 3
   await expect(page.locator('.photocap')).not.toContainText('Clip')
 })
 
+test('hero copy aligns to the left gutter on desktop and keeps its phone gutter', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(URL)
+  const desktop = await page.locator('.hero .copy').evaluate((el) => ({
+    left: el.getBoundingClientRect().left,
+    gutter: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-6')),
+  }))
+  expect(desktop.left).toBeCloseTo(desktop.gutter, 0)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.reload()
+  const phone = await page.locator('.hero .copy').evaluate((el) => ({
+    padding: parseFloat(getComputedStyle(el).paddingLeft),
+    gutter: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--space-4')),
+    overflow: document.querySelector('.hikepage')!.scrollWidth - document.querySelector('.hikepage')!.clientWidth,
+  }))
+  expect(phone.padding).toBeCloseTo(phone.gutter, 0)
+  expect(phone.overflow).toBeLessThanOrEqual(1)
+})
+
 test('hero hold: one scroll value drives a small zoom; none of it with reduced motion', async ({ page }) => {
   await page.goto(URL)
   const hold = () => page.locator('.hp-head').evaluate((el) => parseFloat(el.style.getPropertyValue('--hold') || '0'))
