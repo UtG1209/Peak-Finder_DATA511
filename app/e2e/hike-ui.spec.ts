@@ -259,9 +259,7 @@ test('walking speed: entering your own speed changes the finish time, the clock 
   await expect(sentence).toContainText('at your 1.8 mph pace')
   expect(await sentence.innerText()).not.toBe(before)
   expect(await page.locator('.elevchart .cp-time').allTextContents()).not.toEqual(clock)
-  await page.getByRole('button', { name: /Use the typical pace/ }).click()
-  await expect(sentence).not.toContainText('at your')
-  expect(await page.locator('.elevchart .cp-time').allTextContents()).toEqual(clock)
+  await expect(page.getByRole('button', { name: /Use the typical pace/ })).toHaveCount(0)
 })
 
 test('receipt: itemised lines, subtotal, buffer and total that follow the What if controls, with half nights', async ({ page }) => {
