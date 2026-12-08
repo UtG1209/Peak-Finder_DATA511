@@ -54,7 +54,8 @@ export function RangeSlider({ label, valueText, anyActive, min, max, step = 1, v
         <div className="fill" style={{ left: `${range ? pct(lo) : 0}%`, width: `${pct(hi) - (range ? pct(lo) : 0)}%` }} />
         {range && (
           <input
-            className="r" type="range" min={min} max={max} step={step} value={lo} disabled={disabled}
+            // when the handles meet on the right half, the low one must be on top or neither can move
+            className={`r${lo > (min + max) / 2 ? ' top' : ''}`} type="range" min={min} max={max} step={step} value={lo} disabled={disabled}
             aria-label={`${label}, lowest`} aria-valuetext={describe(lo)}
             onChange={(e) => onChange([Math.min(Number(e.target.value), hi), hi])}
           />

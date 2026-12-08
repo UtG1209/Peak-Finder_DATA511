@@ -53,16 +53,26 @@ export function quarterWhy(result: MatchResult, months: HikeMonth[], f: WhenFilt
     case 'smoky':
     case 'wet': {
       const word = worst.key === 'smoky' ? 'smoky' : 'wet'
+      const limit = (worst.key === 'smoky' ? f.smoke : f.rain) ?? [v, v]
+      if (worst.below) {
+        return {
+          why: `Few ${word} days: ${days(v)}, ${n1(d)} under your minimum`,
+          clause: `has ${days(v)} ${word}, ${n1(d)} under your minimum of ${limit[0]}`,
+          leftOut,
+        }
+      }
       return {
         why: `${worst.key === 'smoky' ? 'Smoky' : 'Wet'}: ${days(v)}, ${n1(d)} past your limit`,
-        clause: `has ${days(v)} ${word}, ${n1(d)} past your limit of ${worst.key === 'smoky' ? f.smoke : f.rain}`,
+        clause: `has ${days(v)} ${word}, ${n1(d)} past your limit of ${limit[1]}`,
         leftOut,
       }
     }
     case 'travel':
+      if (worst.below) return { why: `Close: ${n1(v)} h away, ${n1(d)} h under your minimum`, clause: `is ${n1(v)} h door to trailhead, ${n1(d)} h under your minimum`, leftOut }
       return { why: `Far: ${n1(v)} h away, ${n1(d)} h past your limit`, clause: `is ${n1(v)} h door to trailhead, ${n1(d)} h past your limit`, leftOut }
     case 'budget': {
       const usd = (x: number) => `$${Math.round(x / 10) * 10}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+      if (worst.below) return { why: `Under budget: about ${usd(v)}, ${usd(d)} under your minimum`, clause: `costs about ${usd(v)} for two people and three nights, ${usd(d)} under your minimum`, leftOut }
       return { why: `Over budget: about ${usd(v)}, ${usd(d)} past your limit`, clause: `costs about ${usd(v)} for two people and three nights, ${usd(d)} past your budget`, leftOut }
     }
   }

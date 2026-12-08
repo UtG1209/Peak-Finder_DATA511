@@ -96,7 +96,7 @@ test('with WebGL blocked the map pane explains it and the ranked list still work
   })
   await page.goto(URL_GO)
   await expect(page.locator('.map-fail-msg')).toContainText('The map needs WebGL')
-  await expect(page.locator('.map-fail-msg')).toContainText('The ranked list on the left has every hike')
+  await expect(page.locator('.map-fail-msg')).toContainText('The ranked list on the left can show every hike')
   await expect(page.locator('.ranked li')).toHaveCount(23)
   await page.locator('.ranked li').first().hover() // the page is alive
   await expect(page.locator('#count')).toBeVisible()

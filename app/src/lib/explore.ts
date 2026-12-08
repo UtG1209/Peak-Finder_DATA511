@@ -29,6 +29,14 @@ export function evaluate(data: Dataset, index: DataIndex, f: FilterState): HikeR
 
 export const countFitting = (rows: HikeRow[]) => rows.filter((r) => !r.out).length
 
+export const LIST_MIN = 7
+
+/** The ranked list shows every fitting hike at 100% (as displayed, so rounded), topped up with the next best to at least LIST_MIN. Rows come sorted by evaluate(). */
+export function listedRows(rows: HikeRow[]): HikeRow[] {
+  const perfect = rows.filter((r) => !r.out && Math.round(r.result.match) === 100).length
+  return rows.slice(0, Math.max(perfect, LIST_MIN))
+}
+
 export interface Relaxation {
   label: string
   gain: number

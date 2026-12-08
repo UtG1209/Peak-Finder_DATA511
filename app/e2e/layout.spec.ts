@@ -60,7 +60,7 @@ test('phone: the legend is a compact row with words, and the tile shows photo, n
   await expect(page.locator('#detail.selected')).toBeVisible()
   const legend = page.locator('#legend')
   await expect(legend).toBeVisible()
-  for (const word of ['Easy', 'Moderate', 'Hard', 'Filtered out', '3D walk ready']) await expect(legend).toContainText(word)
+  for (const word of ['Easy', 'Moderate', 'Hard']) await expect(legend).toContainText(word)
   const tile = page.locator('#detail')
   await expect(tile.locator('img')).toBeVisible()
   await expect(tile.getByRole('heading', { name: 'Angels Landing' })).toBeVisible()

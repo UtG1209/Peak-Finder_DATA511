@@ -1,13 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { defaultFilters, parseFilters, serializeFilters, toLimits } from './filters'
+import { bandOrAny, bandText, defaultFilters, parseFilters, RANGES, serializeFilters, toLimits } from './filters'
 import { defaultQuarter } from './quarters'
 
 const params = (s: string) => new URLSearchParams(s)
 
 describe('URL filter state', () => {
   it('parses the CLAUDE.md example URL', () => {
-    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&diff=easy,moderate'))
-    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: 3, rain: 10, travel: 8, budget: null, people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
+    const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate'))
+    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: [0, 3], rain: [2, 10], travel: [1, 8], budget: [1000, 2500], people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
+  })
+
+  it('reads an old single-number link as "up to" that number', () => {
+    const f = parseFilters(params('from=SEA&q=3&smoke=3&rain=10&travel=8&budget=2500'))
+    expect(f).toMatchObject({ smoke: [0, 3], rain: [0, 10], travel: [0, 8], budget: [0, 2500] })
+  })
+
+  it('writes bands as lo-hi and rejects an inverted band', () => {
+    const p = serializeFilters({ ...defaultFilters(), smoke: [1, 4], budget: [1500, 3000] })
+    expect(p.get('smoke')).toBe('1-4')
+    expect(p.get('budget')).toBe('1500-3000')
+    expect(parseFilters(params('rain=9-2')).rain).toBeNull()
   })
 
   it('pick keeps the open tile through a round trip and ignores junk', () => {
@@ -59,8 +71,8 @@ describe('URL filter state', () => {
   it('rejects an inverted temperature band', () => expect(parseFilters(params('temp=80-60')).temp).toBeNull())
 
   it('travel only counts when a home city is chosen', () => {
-    expect(toLimits({ ...defaultFilters(), travel: 6 }).travelHr).toBeNull()
-    expect(toLimits({ ...defaultFilters(), from: 'SEA', travel: 6 }).travelHr).toBe(6)
+    expect(toLimits({ ...defaultFilters(), travel: [0, 6] }).travelHr).toBeNull()
+    expect(toLimits({ ...defaultFilters(), from: 'SEA', travel: [0, 6] }).travelHr).toEqual([0, 6])
   })
 })
 
@@ -84,19 +96,34 @@ describe('units and Share links', () => {
 
   it('a pasted Share link restores every control', () => {
     const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&units=metric&go=1'))
-    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: 2, rain: 8, travel: 6, budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
+    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: [0, 2], rain: [0, 8], travel: [0, 6], budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
     expect(parseFilters(serializeFilters(f))).toEqual(f)
   })
 })
 
 describe('budget filter', () => {
   it('round-trips through the URL and needs a home city to count', () => {
-    const f = parseFilters(new URLSearchParams('from=SEA&q=2&budget=2500'))
-    expect(f.budget).toBe(2500)
-    expect(serializeFilters(f).get('budget')).toBe('2500')
-    expect(toLimits(f).budget).toBe(2500)
+    const f = parseFilters(new URLSearchParams('from=SEA&q=2&budget=1500-2500'))
+    expect(f.budget).toEqual([1500, 2500])
+    expect(serializeFilters(f).get('budget')).toBe('1500-2500')
+    expect(toLimits(f).budget).toEqual([1500, 2500])
     expect(toLimits({ ...f, from: null }).budget).toBeNull()
     expect(serializeFilters(defaultFilters()).has('budget')).toBe(false)
+  })
+})
+
+describe('band sliders', () => {
+  it('both handles at the ends means Any', () => {
+    expect(bandOrAny(0, 30, RANGES.smoke)).toBeNull()
+    expect(bandOrAny(0, 12, RANGES.smoke)).toEqual([0, 12])
+    expect(bandOrAny(4, 30, RANGES.smoke)).toEqual([4, 30])
+  })
+
+  it('says the band in words', () => {
+    expect(bandText(null, RANGES.smoke)).toBe('Any')
+    expect(bandText([0, 3], RANGES.smoke)).toBe('up to 3')
+    expect(bandText([2, 30], RANGES.smoke)).toBe('2 or more')
+    expect(bandText([2, 5], RANGES.travel, (h) => `${h} h`)).toBe('2 h–5 h')
   })
 })
 

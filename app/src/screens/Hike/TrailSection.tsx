@@ -3,7 +3,7 @@
 // profile with checkpoint clock times up and back, a time scrubber and the daylight band; beside it the stop card with Back /
 // Forward. The checkpoint in focus is shared with the other blocks via useSelection().
 // All timing comes from models/checkpoints.ts (Tobler's hiking function); this file is state and layout.
-import { useEffect, useMemo, useState, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { loadProfile } from '../../data/loaders'
 import type { Hike, HikeMonth, Profile, Quarter } from '../../data/schema'
 import { DaylightBand } from '../../components/charts/DaylightBand'
@@ -28,6 +28,8 @@ interface Props {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 const toInput = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(Math.round(min) % 60).padStart(2, '0')}`
 const FULL_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** A full play of the hike, start to finish, takes this long; a shorter stretch takes its share. */
+const PLAY_MS = 6000
 
 type Loaded = { id: string; attempt: number; profile: Profile | null; error: string | null }
 
@@ -83,6 +85,9 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
   const [syncedCp, setSyncedCp] = useState<number | null>(null)
   const [photoFailed, setPhotoFailed] = useState<string | null>(null)
+  const anim = useRef<number | null>(null)
+  const [playing, setPlaying] = useState(false)
+  useEffect(() => () => { if (anim.current !== null) cancelAnimationFrame(anim.current) }, [])
 
   const hasCheckpoints = profile.checkpoints.length >= 2 && profile.points.length >= 2
   const tl = useMemo(() => (hasCheckpoints ? timeline(profile, start, roundTrip, speedFactor) : null), [profile, start, roundTrip, hasCheckpoints, speedFactor])
@@ -113,11 +118,44 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
     const e = cp && tl.find((ev) => ev.checkpoint.id === cp.id && ev.dir === 'up')
     if (e && cpIndexAtElapsed(elapsed) !== selection.checkpoint) setElapsed(e.time - start)
   }
-  const go = (el: number) => {
+  const moveTo = (el: number) => {
     setElapsed(el)
     const i = cpIndexAtElapsed(el)
     setSyncedCp(i)
-    if (i !== selection.checkpoint) selection.setCheckpoint(i)
+    // always set (React skips an unchanged value): the play animation calls this from an older render, whose selection.checkpoint is stale
+    selection.setCheckpoint(i)
+  }
+  const stopPlay = () => {
+    if (anim.current !== null) cancelAnimationFrame(anim.current)
+    anim.current = null
+    setPlaying(false)
+  }
+  // any move by the person stops the play animation
+  const go = (el: number) => {
+    stopPlay()
+    moveTo(el)
+  }
+  const playTo = (target: number) => {
+    stopPlay()
+    const from = clamp(elapsed, 0, duration)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      moveTo(target)
+      return
+    }
+    const ms = Math.max(600, (PLAY_MS * Math.abs(target - from)) / duration)
+    const t0 = performance.now()
+    const frame = (now: number) => {
+      const k = Math.min(1, (now - t0) / ms)
+      moveTo(from + (target - from) * k)
+      if (k < 1) {
+        anim.current = requestAnimationFrame(frame)
+      } else {
+        anim.current = null
+        setPlaying(false)
+      }
+    }
+    setPlaying(true)
+    anim.current = requestAnimationFrame(frame)
   }
 
   const el = clamp(elapsed, 0, duration)
@@ -218,6 +256,13 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
               aria-valuetext={`${formatClock(t)}, ${where.toLowerCase()}, ${fmtDist(pos.walkedM, units)} walked, elevation ${fmtElev(pos.elev / 0.3048, units)}`}
             />
           </label>
+          <div className="tr-play">
+            {playing
+              ? <button type="button" className="tr-btn" onClick={stopPlay}><Icon name="stop" size={18} />Stop</button>
+              : el >= duration
+                ? <button type="button" className="tr-btn" onClick={() => playTo(0)}><Icon name="arrow-left" size={18} />Back to the start</button>
+                : <button type="button" className="tr-btn" onClick={() => playTo(duration)}><Icon name="play" size={18} />Play the hike</button>}
+          </div>
 
           <DaylightBand verdict={verdict} nowMin={t} monthLabel={MONTH_NAMES[mid.month - 1]} />
         </div>

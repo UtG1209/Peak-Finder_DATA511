@@ -20,6 +20,11 @@ describe('quarterWhy', () => {
   it('a quarter inside every limit reads as its typical high and crowds', () => {
     expect(quarterWhy(matches[3], quarters[3], f)).toMatchObject({ why: '67°F typical, moderate', clause: null, leftOut: null })
   })
+  it('says "under your minimum" when a quarter has fewer days than the lowest end', () => {
+    const fw = { ...f, temp: null, rain: [12, 30] as [number, number] }
+    const r = computeMatch(quarters[0], null, { ...NO_LIMITS, wet: [12, 30] })
+    expect(quarterWhy(r, quarters[0], fw)).toMatchObject({ why: 'Few wet days: 6 days, 6 under your minimum', clause: 'has 6 days wet, 6 under your minimum of 12' })
+  })
   it('says which factor is left out for missing data', () => {
     const m = quarters[0].map((x) => ({ ...x, tmax_p50: null, missing: ['temp' as const] }))
     expect(quarterWhy(computeMatch(m, null, limits), m, f).leftOut).toBe('1 factor left out: temperature')

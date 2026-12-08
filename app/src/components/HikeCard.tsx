@@ -30,8 +30,9 @@ export function HikeCard({ hike, quarterLabel, match, fits, rows, onOpen, select
         )}
         <div className="ph-cap">
           {hike.featured && <span className="ph-tag"><Icon name="walk3d" size={14} /> 3D walk ready</span>}
-          <h3>{hike.name}</h3>
-          <div className="sub">{hike.park_name}</div>
+          {/* the park is shown as the title, but the hike name stays the heading for screen readers */}
+          <div className="ph-title">{hike.park_name}</div>
+          <h3 className="sub">{hike.name}</h3>
         </div>
       </div>
       <div className="in">

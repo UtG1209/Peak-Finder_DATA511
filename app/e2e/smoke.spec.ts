@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-// The first-minute path a visitor takes: guide, Show hikes, a visible map, open a hike, see its cost graph.
+// The first-minute path a visitor takes: guided start, Show hikes, a visible map, open a hike, see its cost graph.
 test.beforeEach(async ({ page }) => {
   // fonts come from Google: not needed for the test, and CI may have no internet for them
   await page.route('**/fonts.googleapis.com/**', (r) => r.abort())
@@ -13,11 +13,10 @@ test('Show hikes reveals a map that has size, a canvas and bubbles', async ({ pa
   page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('/Peak-Finder_DATA511/') && !r.url().endsWith('favicon.ico')) failed.push(`${r.status()} ${r.url()}`) })
 
   await page.goto('./#/')
-  const guide = page.locator('.guide')
-  await expect(guide).toBeVisible()
+  await expect(page.locator('.stepcue')).toBeVisible()
   await expect(page.locator('#mapPane')).toHaveClass(/blurred/) // blurred until the user presses Show hikes
 
-  await guide.getByRole('button', { name: /Show hikes/ }).click()
+  await page.getByRole('button', { name: /^Show hikes/ }).click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
   await expect(page.locator('#count')).toContainText('of 23 hikes fit')
 

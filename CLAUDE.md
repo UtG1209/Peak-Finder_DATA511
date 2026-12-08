@@ -54,13 +54,13 @@ One static web app that helps a hiker answer three questions in order:
 
 ### Entry flow (decided 2026-12-03; static pages in `app/public/flow/`, vanilla HTML, CSS and JS that use the design tokens)
 
-Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero, "Welcome to Peak Finder", one **Start hiking** button, no trail section and no photo-credits block; each photo carries its own Commons credit line) → **Choice** (`flow/choice/`: a trail signpost with two arms, each with a live preview) → either **Random hike selector** (`flow/random/`: a wall of the hikes' photos and a ring that spins over the user's top matches; when it lands the photo fills the screen and the ring becomes the "turn the year on one hike" dial; **Open this hike** goes to the real hike page) or **Find your own hike** (the real Explore screen below, opened with `go=1`). The selector has a Find your own hike button; Explore has a Random hike selector button in its rail and its "Peak Finder" wordmark returns to the landing. The numbers in `flow/random/data.js` are a snapshot of `app/public/data` (cost, travel and monthly values for all 23 hikes); regenerate them when the data changes. The app's bare root URL (no hash) now redirects to the landing page (an inline script in `app/index.html`); any route such as `#/`, `#/hike/<id>` or `#/?go=1`, and `?app=1`, still opens the app directly, so shared links and the flow's own links work.
+Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero, "Welcome to Peak Finder", one **Start hiking** button, no trail section and no photo-credits block; each photo carries its own Commons credit line) → **Choice** (`flow/choice/`: a trail signpost with two arms, each with a live preview) → either **Random hike selector** (`flow/random/`: a wall of the hikes' photos and a ring that spins over the user's top matches; when it lands the photo fills the screen and the ring becomes the "turn the year on one hike" dial; **Open this hike** goes to the real hike page) or **Find your own hike** (the real Explore screen below, opened at `#/` with nothing chosen, so the step-by-step guided start runs). The selector has a Find your own hike button; Explore has a Random hike selector button in its rail and its "Peak Finder" wordmark returns to the landing. The numbers in `flow/random/data.js` are a snapshot of `app/public/data` (cost, travel and monthly values for all 23 hikes); regenerate them when the data changes. The app's bare root URL (no hash) now redirects to the landing page (an inline script in `app/index.html`); any route such as `#/`, `#/hike/<id>` or `#/?go=1`, and `?app=1`, still opens the app directly, so shared links and the flow's own links work.
 
 ### Explore (one screen; it is the "Find your own hike" step of the entry flow)
 
-- **Guided start (the "web navigator")**: on arrival the **map is blurred** and a card says what to do next in three steps
-  (1 home city or skip, 2 quarter, 3 limits), with a **Show hikes** button. Pressing it (`go=1` in the URL) unblurs the map and shows
-  the peaks, the filtered-out markers, the legend, the hike card and a short "What next?" tip. Every limit starts wide open, and any step can be skipped.
+- **Guided start (the "web navigator")**: on arrival the **map is blurred** and the rail walks through three steps
+  (1 home city or skip, 2 quarter, 3 limits) with a **Show hikes** button under them (there is no guide card on the map, removed 2026-12-07; on a phone the filters sheet starts open instead). Pressing it (`go=1` in the URL) unblurs the map and shows
+  the peaks, the filtered-out markers, the legend, the hike card and a short "What next?" tip. Every limit starts wide open, and any step can be skipped. Until "Show hikes" the rail opens one step at a time (decided 2026-12-07): Quarter and Limits are greyed and inert until the step before is done, the current step shows a "Step N of 3" prompt (city has "Skip this step"; any quarter chip, even the default, completes step 2), and the units, Share and random selector stay usable.
 - **Left rail** (a ruled form; the steps are numbered only in the guide, there is no Beta badge)
   - "Peak Finder" wordmark and the theme toggle.
   - Home city: a **dropdown of 10 cities** (not free text; we only have travel/cost data for these):
@@ -68,22 +68,22 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
     Chicago (ORD), Atlanta (ATL), New York (NYC), Washington DC (DCA). Plus "Skip".
   - Quarter chips Q1–Q4 with months under them (Q1 Jan–Mar …). Default = next quarter.
   - Filters, all starting wide open so the map is never empty on arrival, labelled in real units:
-    - Max trip budget comes first (see below), then temperature: two-handle range for typical daytime high, °F.
+    - Every slider has two handles, a lowest and a highest end (decided 2026-12-07); both handles at the ends is "Any". Trip budget comes first (see below), then temperature: typical daytime high, °F.
     - Crowds: max level (Quiet / Moderate / Busy / Any).
-    - Air quality: max smoky days in the quarter.
-    - Rain: max wet days in the quarter.
-    - Max travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
-    - Max trip budget: dollars, typical trip for the chosen travellers (1 to 8) and nights (1 to 14), default 1 person and 1 night, by the hike's default way of getting there (`lib/tripBudget.ts`; two selects above the slider, URL `people` and `nights`, written only when not 1 and 1); also greyed without a home city; the far end of the slider is "Any". A match factor like the others (tolerance $500 over the budget).
+    - Air quality: smoky days in the quarter.
+    - Rain: wet days in the quarter.
+    - Travel time: hours door to trailhead (greyed with "Pick a home city to use this" when no city).
+    - Trip budget: dollars, typical trip for the chosen travellers (1 to 8) and nights (1 to 14), default 1 person and 1 night, by the hike's default way of getting there (`lib/tripBudget.ts`; two selects above the slider, URL `people` and `nights`, written only when not 1 and 1); also greyed without a home city. The slider's ends grow with the trip. A match factor like the others (tolerance $500 outside the range).
     - Difficulty chips (Easy / Moderate / Hard).
     - Each slider shows a tiny histogram of how many hikes sit at each value.
-  - **Ranked list** of matching peaks with match % (replaces the paper's "Filtered parks" chips; it is also
+  - **Ranked list** of matching peaks with match % (`listedRows` in `lib/explore.ts`, decided 2026-12-07): every fitting hike at 100%, topped up with the next best to at least 7, and a "Show all 23 hikes" button under it (replaces the paper's "Filtered parks" chips; it is also
     the screen-reader version of the map).
   - "Reset filters" link.
 - **Map** ("Click on a peak")
   - One flat peak (triangle) marker per hike at its trailhead (trailheads that sit within a few pixels are nudged apart at each zoom for display only; data coordinates never change; the hover/selected highlight is an outline ring). Marker **size** (area) = match %, **colour** = difficulty (Easy light teal,
     Moderate gold, Hard violet; always also in words). A hike that fails a limit becomes a small
     hollow grey dot (never disappears). Featured 3D hikes get a thin outer ring. Home city is a marker.
-  - Legend: the three difficulty colours, "Filtered out", "3D walk ready".
+  - Legend: the three difficulty colours only (decided 2026-12-07; the map still draws filtered-out and 3D-walk markers).
   - Controls: + / −, "Zoom to results", "Whole US".
   - Hover a peak or list row → card: photo, name, park, match %, three reasons in words
     ("Typical high 68°F · 1 smoky day · 4.5 h away"), typical cost. Hover one highlights the other.
@@ -93,7 +93,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
 - **"Not sure? Spin the wheel"** button opens the random picker: a wheel of the top 12 matching hikes,
   weighted by match %; lands, shows the card with Open / Spin again. Reduced motion → picks at once.
 - **Empty state**: never blank. "No hike fits all your limits. Allowing Busy crowds adds 6." with a one-click fix.
-- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=3&rain=10&travel=8&budget=2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=angels-landing`),
+- All state lives in the URL (`?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=angels-landing`; an older single number such as `smoke=3` still reads as "up to 3"),
   plus a Share link button (it copies the link with `go=1`, so it opens unblurred). `units=metric` switches °F/mi/ft to °C/km/m on the card, list and sliders. Back always works.
 
 ### Hike page (one scrolling page)
@@ -222,7 +222,7 @@ Agree these shapes with the team before changing them; the app and pipeline are 
 
 **Match %** (per hike, quarter, user limits). A factor's quarter value = mean of its three monthly medians
 (sum for day counts). Each active factor scores 1 inside the limit and falls linearly to 0 at its tolerance:
-`match = 100 × mean_f max(0, 1 − distance_past_limit_f / tolerance_f)`. Sliders on "Any" are not counted;
+`match = 100 × mean_f max(0, 1 − distance_past_limit_f / tolerance_f)`, where every limit except crowds is a band and the distance counts below the lowest end as well as above the highest. Sliders on "Any" are not counted;
 factors with missing data are left out and listed.
 Tolerances: temperature 10°F outside the band; crowds 2 levels (1 level = 0.5); smoky days 5; wet days 10;
 travel 2 h. Any factor at 0 → hollow grey dot but keeps its number. Best quarter = highest match, tie → cheaper.
