@@ -161,3 +161,6 @@ Each is one small change if the team disagrees. Tick the box when confirmed.
 
 ## Hike page hero
 - 2026-12-08 (owner request) The hero shows the park name as the big display line and the trail name in the small capitals label above it (with the state and difficulty). The trail name stays the page's h1: it takes focus on arrival and is what screen readers announce, and several hikes share a park, so the park name alone would not identify the page. The park name is a plain paragraph styled with `--fs-hero`; it uses the wide measure (9.5em) for every park, so the longest names (Great Smoky Mountains, Sequoia and Kings Canyon) take three lines and still fit the hero.
+
+## 3D walk pages
+- 2026-12-08 (owner request) The sources strip on the walk pages (the illustrative-season note, USGS imagery, Terrain Tiles, OpenStreetMap) is hidden on screen: the team lists these sources in the paper. `pipeline/walks/patch_walk_credits.py` adds one style block to every walk and the kit template, so no walk is rebuilt and removing the block brings the strip back. The credit text stays in each page's HTML, so `build_walk.py`'s credit check is unchanged; `--verify-all` now also fails a page without the block.

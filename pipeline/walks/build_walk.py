@@ -157,6 +157,7 @@ def missing_walk_navigation(html: str) -> list[str]:
         "times query handling": "get('times')",
         "layout fix": 'id="walkTextFix"',
         "clouds off": 'id="walkNoClouds"',
+        "credits hidden": 'id="walkNoCredits"',
     }
     return [name for name, needle in required.items() if needle not in html]
 
@@ -417,7 +418,7 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/{walk_id}/
 - [ ] **Illustrative**: the page says the season map is illustrative (snow lines are assumptions); you agree the snow line looks plausible.
 - [ ] **Hike page**: open `#/hike/{run.hike_id}`; "Walk it in 3D" opens this walk on the season of the chosen quarter.
 - [ ] **Size**: within the manifest budget (or an exemption is noted in walks/manifest.json).
-- [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit appear on the page.
+- [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit are in the page's HTML (the sources strip is hidden on screen by `patch_walk_credits.py`).
 """
     p = WALKS / walk_id / "BUILD_REPORT.md"
     p.write_text(report, encoding="utf-8")
