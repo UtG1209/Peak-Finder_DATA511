@@ -33,7 +33,6 @@ export function HikeCard({ hike, quarterLabel, match, result, fits, rows, onOpen
           <button type="button" className="tile-x" aria-label="Close preview" onClick={onClose}><Icon name="close" size={18} /></button>
         )}
         <div className="ph-cap">
-          {hike.featured && <span className="ph-tag"><Icon name="walk3d" size={14} /> 3D walk ready</span>}
           {/* the park is shown as the title, but the hike name stays the heading for screen readers */}
           <div className="ph-title">{hike.park_name}</div>
           <h3 className="sub">{hike.name}</h3>

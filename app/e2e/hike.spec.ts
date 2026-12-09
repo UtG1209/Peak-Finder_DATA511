@@ -242,11 +242,10 @@ test('selection bar temperature switch is independent of other units and persist
   await expect(page.locator('.wc-svg')).toContainText('°F')
 })
 
-test('what it costs still works: the chart and the What if note show', async ({ page }) => {
+test('what it costs still works: the chart and the What if controls show', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('#cost-h')).toBeVisible()
   await expect(page.locator('.costspread')).toBeVisible()
-  await expect(page.locator('.cost-panel .fine')).toHaveText('Typical, from past data. Not a price quote.')
 })
 
 test('About: sources with dates, the worked match example and honest limits', async ({ page }) => {

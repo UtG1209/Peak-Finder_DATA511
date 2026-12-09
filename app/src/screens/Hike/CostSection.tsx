@@ -138,7 +138,6 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
             </dl>
           )}
           {mode === 'drive' && row && travel && <DriveFacts travel={travel} row={row} metric={filters.units === 'metric'} lines={costs[filters.q - 1]?.lines.transport ?? []} src={src} />}
-          <p className="fine">Typical, from past data. Not a price quote.</p>
         </div>
         {filters.from && costs[filters.q - 1] && hike && (
           <CostReceipt
