@@ -331,4 +331,20 @@
   /* ---------- go ---------- */
   show(0);
   restart();
+
+  /* ---------- Juni, the guide: loaded after load + idle; the page works without her ---------- */
+  function loadJuni(fn) {
+    function go() {
+      var s = document.createElement('script');
+      s.src = '../../juni/juni2d.js'; s.async = true;
+      window.addEventListener('juni:ready', function () { fn(window.JuniGuide); }, { once: true });
+      document.head.appendChild(s);
+    }
+    function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 600); })(go); }
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+  }
+  loadJuni(function (J) { // beside the Start button; on a wide screen the bubble goes to her right so it never covers the lede
+    // she lands blowing her trail whistle, then points at Start hiking
+    J.stand({ anchor: 'start', pose: 'whistle', side: 'near-right', bubble: 'right', enter: 'fall', say: mqPhone.matches ? undefined : 'landing' }) // phone: no bubble, it would cover the lede
+      .then(function () { setTimeout(function () { J.pose('auto'); }, 1600); }); });
 })();

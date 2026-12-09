@@ -2,6 +2,7 @@
 node_modules/
 dist/
 dist-pw-*/
+dist-kit/
 *.tsbuildinfo
 .claude/skills
 

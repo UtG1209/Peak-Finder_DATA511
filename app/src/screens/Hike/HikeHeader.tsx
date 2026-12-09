@@ -15,6 +15,7 @@ import { fmtElev, fmtLength, type Units } from '../../lib/units'
 import { finishTime, timeline } from '../../models/checkpoints'
 import { HeroClip } from './HeroClip'
 import { photoUrl, walkClick } from './heroLinks'
+import { useJuni } from '../../lib/useJuni'
 import { Viewfinder } from './Viewfinder'
 import { useProfile } from './useProfile'
 import { useScrollProgress } from './useScrollProgress'
@@ -57,14 +58,89 @@ export function HikeHeader({ hike, headline, walkHref, seasonLabel, titleRef, on
   const bq = best ? QUARTERS[best - 1] : null
   const stops = profile?.checkpoints.length ?? 0
   const label = `${hike.name}, ${hike.park_name}`
+  const hasWalk = walkHref != null
+
+  // Juni (desktop only) stands on the ground at the foot of the hero, on the quiet side right of the stat tiles, and points up at the tag. She walks in from
+  // the right, says hike.intro, points again every 20 to 40 s (3 times at most; the tag's pulse pauses meanwhile), and introduces each section once as it
+  // scrolls into view. One line per 8 s at most; nothing after Mute.
+  useJuni((g) => {
+    if (!hasWalk || window.matchMedia('(max-width: 859px)').matches) return // on a phone the hero text fills the width: no room for her
+    const stage = root.current?.querySelector('.stage')
+    if (!stage) return
+    const spot = (fromRight = false) => ({
+      get isConnected() { return stage.isConnected },
+      getBoundingClientRect() {
+        const r = stage.getBoundingClientRect(), t = stage.querySelector('.hero-stats')?.getBoundingClientRect()
+        const x = fromRight ? window.innerWidth - 110 : Math.min((t?.right ?? r.left + 600) + 8, window.innerWidth - 200)
+        return new DOMRect(x, r.bottom - 40, 1, 32) // her feet on the foot of the hero (just above its bottom edge)
+      },
+    }) as unknown as Element
+    const tag = () => document.querySelector('.tag')
+    const timers: number[] = []
+    const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)) }
+    let last = 0, n = 0, away = false
+    const stillMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const sayPointing = (id: string) => {
+      if (g.isMuted()) return
+      last = Date.now()
+      const el = tag()
+      el?.classList.add('juni-pointing')
+      g.pose('point-up')
+      g.say(id)
+      later(() => el?.classList.remove('juni-pointing'), 4500)
+    }
+    g.stand({ anchor: spot(true), side: 'near-right', pose: 'idle', enter: 'pop', once: true })
+    g.moveTo(spot(), { side: 'near-right', pose: 'point-up', bubble: 'right' }) // the bubble goes beside her head, over the photo, not over the text
+    later(() => sayPointing('hike.intro'), stillMotion ? 300 : 1800)
+    const nextPoint = () => later(() => {
+      if (!document.hidden && !away && Date.now() - last > 8000) sayPointing('hike.point')
+      if (++n < 3) nextPoint()
+    }, 20000 + Math.random() * 20000)
+    nextPoint()
+
+    // section teasers: each section once, in view order, one line per 8 s
+    const seen = new Set<string>(), visible = new Set<string>()
+    const sections = [['when', 'hike.when'], ['trail', 'hike.route'], ['cost', 'hike.cost'], ['similar', 'hike.similar']] as const
+    const labelOf = (id: string) => document.querySelector(`#${id} .hp-sec-label`)
+    let retry = 0
+    const teach = () => {
+      clearTimeout(retry)
+      if (g.isMuted() || document.hidden) return
+      const next = sections.find(([id]) => visible.has(id) && !seen.has(id))
+      if (!next) return
+      const wait = 8000 - (Date.now() - last)
+      if (wait > 0) { retry = window.setTimeout(teach, wait); return }
+      const label = labelOf(next[0])
+      if (!label) return
+      // she stands on the section's ruled line, 60% along it (clear of the selection bar's chips and the section's own text)
+      const onRule = { get isConnected() { return label.isConnected }, getBoundingClientRect() { const r = label.getBoundingClientRect(); return new DOMRect(r.left + r.width * 0.6, r.bottom - 4, 1, 32) } } as unknown as Element
+      seen.add(next[0]); last = Date.now(); away = true
+      g.stand({ anchor: onRule, side: 'near-right', pose: 'point-l', enter: 'walk', say: next[1], once: true })
+      later(() => { if (away) g.hide() }, 7000) // she does not follow the reader down the page
+    }
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const id = (e.target.closest('.hp-sec') as HTMLElement | null)?.id
+        if (id) if (e.isIntersecting) visible.add(id); else visible.delete(id)
+      }
+      teach()
+    }, { rootMargin: '-130px 0px -45% 0px' }) // clear of the sticky selection bar
+    sections.forEach(([id]) => { const l = labelOf(id); if (l) io.observe(l) })
+    // back at the top of the page she is back on the hero's ground
+    const heroIo = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && away) { away = false; g.moveTo(spot(), { side: 'near-right', pose: 'point-up', bubble: 'right' }) }
+    }, { threshold: 0.6 })
+    heroIo.observe(stage)
+    return () => { timers.forEach(clearTimeout); clearTimeout(retry); io.disconnect(); heroIo.disconnect(); tag()?.classList.remove('juni-pointing'); g.hide() }
+  }, [hike.id, hasWalk])
 
   return (
     <header ref={root} className="hp-head hero hero-pin">
       <div className="stage">
         {walkHref ? (
-          <HeroClip hikeId={hike.id} poster={photoUrl(hike)} label={label} href={walkHref} className="shot" onClick={walkClick(onWalkStart)}>
+          <HeroClip hikeId={hike.id} poster={photoUrl(hike)} label={label} href={walkHref} className="shot" onClick={walkClick(onWalkStart, hike.id)}>
             <Viewfinder>
-              <span className="tag">
+              <span className="tag" data-juni="walk-tag">
                 <b>Walk this trail in 3D</b>
                 Real terrain{stops > 1 ? `, C0 to C${stops - 1}` : ''}, {seasonLabel} view
                 <span className="go">Open the walk <Icon name="arrow-right" size={16} /></span>

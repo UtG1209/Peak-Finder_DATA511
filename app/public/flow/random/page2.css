@@ -360,3 +360,8 @@ body.guiding .wall { filter: blur(10px) saturate(0.85); opacity: 0.7; }
 }
 
 .nav-other { flex: none; text-decoration: none; }
+
+/* Juni: small enough for the dial's gutter; the Mute button sits where it covers no tile title */
+#juni-layer.juni-layer { z-index: 41; /* above the page's top bar (40), which is tall on a phone */ --juni-size: 88px; --juni-mute-left: calc(50% + 120px); --juni-mute-bottom: 12px; }
+@media (max-width: 860px) { #juni-layer.juni-layer { --juni-size: 54px; --juni-mute-left: 190px; --juni-mute-bottom: calc(100% - 110px); } }
+@media (max-width: 860px) { body:has(.year:not([hidden])) #juni-layer.juni-layer { --juni-mute-left: calc(100% - 52px); --juni-mute-bottom: 2px; } } /* a phone's result card fills the top */

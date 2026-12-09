@@ -202,3 +202,6 @@ body[data-show='random'] .pv-random, body[data-show='find'] .pv-find { opacity: 
   .ring { width: 70%; }
   .landed { justify-self: stretch; }
 }
+
+/* Juni on a phone: small, and her Mute button sits at the top right, clear of the wheel preview */
+@media (max-width: 860px) { #juni-layer.juni-layer { --juni-size: 56px; --juni-mute-left: calc(100% - 50px); --juni-mute-bottom: calc(100% - 104px); } }

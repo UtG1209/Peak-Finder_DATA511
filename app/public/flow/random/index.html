@@ -141,7 +141,7 @@
         <p class="pc-name sr-only" id="pcName"></p>
         <p class="pc-meta num-s sr-only" id="pcMeta"></p>
         <button type="button" class="spin-btn" id="spin"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-wheel"/></svg><span>Spin</span></button>
-        <p class="fine pc-help">Space or Enter spins. The wheel holds your top <span id="ringN">12</span> matches, each slice sized by its match %.</p>
+        <p class="fine pc-help" data-juni="spin">Space or Enter spins. The wheel holds your top <span id="ringN">12</span> matches, each slice sized by its match %.</p>
       </div>
 
       <div class="empty" id="empty" hidden>
@@ -170,8 +170,8 @@
       <p class="y-meta" id="yMeta"></p>
       <p class="y-verdict" id="yVerdict" aria-live="polite"></p>
       <p class="fine y-why" id="yWhy"></p>
-      <div class="y-actions">
-        <a class="open-btn" id="openHike" href="#hike-page"><span>Open this hike</span><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <div class="y-actions" data-juni="actions">
+        <a class="open-btn" id="openHike" data-juni="open-hike" href="#hike-page"><span>Open this hike</span><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-right"/></svg></a>
         <button type="button" class="ghost-btn" id="again"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-wheel"/></svg><span>Spin again</span></button>
         <button type="button" class="ghost-btn" id="backAll"><svg class="icon" width="18" height="18" aria-hidden="true"><use href="#i-grid"/></svg><span>Back to all hikes</span></button>
       </div>
@@ -232,5 +232,6 @@
 
 <script src="data.js"></script>
 <script src="page2.js"></script>
+<script src="juni-hook.js"></script>
 </body>
 </html>

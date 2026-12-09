@@ -301,3 +301,7 @@ p.data { border-top: 1px solid var(--line); padding-top: var(--space-2); font-fa
 
 /* the theme button sits bare on the photo: no pill behind it and no square on hover */
 .top .icon-btn.theme:hover { background: none; opacity: 0.75; }
+
+/* Juni: smaller beside the Start button so her head stays under the lede; the Mute button clears the photo caption */
+#juni-layer.juni-layer { --juni-size: 96px; }
+@media (max-width: 860px) { #juni-layer.juni-layer { --juni-size: 56px; --juni-mute-left: calc(100% - 56px); --juni-mute-bottom: calc(100% - 104px); } }

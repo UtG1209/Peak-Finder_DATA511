@@ -14,7 +14,11 @@
     "docs:check": "node scripts/check-claude-md.mjs",
     "design:check": "node scripts/check-design-rules.mjs",
     "clips:test": "node --test scripts/clips-check.test.mjs scripts/dist-walks-check.test.mjs",
-    "check": "npm run docs:check && npm run design:check && npm run clips:test && npm run lint && npm test && SKIP_WALKS=1 npm run build && node scripts/check-budget.mjs",
+    "juni:test": "node --test scripts/juni-core.test.mjs",
+    "juni:kit": "node scripts/make-juni-kit.mjs",
+    "juni:preflight": "node scripts/juni-rollout-preflight.mjs",
+    "juni:verify": "node scripts/verify-juni-walk.mjs",
+    "check": "npm run docs:check && npm run design:check && npm run clips:test && npm run juni:test && npm run lint && npm test && SKIP_WALKS=1 npm run build && node scripts/check-budget.mjs",
     "e2e": "npm --prefix app run e2e",
     "verify:final": "node scripts/verify-final-23.mjs"
   },

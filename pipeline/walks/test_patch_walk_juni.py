@@ -30,6 +30,21 @@ class WalkJuni(unittest.TestCase):
         for f in ("juni.js", "three.min.js", "LICENSE"):
             self.assertTrue((pj.WALKS / "_shared" / "juni" / f).exists(), f)
 
+    def test_shared_script_has_a_version(self):
+        self.assertRegex(pj.shared_version(), r"^\d{4}-\d\d-\d\d\.\d+$")
+
+    def test_page_with_old_hooks_is_stale_not_ok(self):
+        html = pj.remove_fix(self.page("angels_landing"))   # plain kit page: --check must see it as needing the patch
+        self.assertNotEqual(pj.apply_fix(html), html)
+        stale = pj.apply_fix(html).replace("Juni.pitch(PITCH)", "PITCH")   # a hook missing: refused, not silently ok
+        self.assertTrue(pj.problems(stale))
+
+    def test_preflight_runs_for_every_walk(self):
+        import subprocess
+        r = subprocess.run(["node", str(pj.ROOT / "scripts" / "juni-rollout-preflight.mjs"), "--all"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("23 walks, 0 blocked", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

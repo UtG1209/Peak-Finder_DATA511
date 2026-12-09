@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juni: pose gallery and guide demo</title>
+<script>
+  (function () {
+    var t = null
+    try { t = localStorage.getItem('peak-finder-theme') } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    var q = new URLSearchParams(location.search).get('theme')
+    if (q === 'light' || q === 'dark') t = q
+    document.documentElement.setAttribute('data-theme', t)
+    if (new URLSearchParams(location.search).get('motion') === 'reduce') document.documentElement.setAttribute('data-juni-motion', 'reduce')
+  })()
+</script>
+<link rel="stylesheet" href="../flow/shared/styles/tokens.css">
+<link rel="stylesheet" href="../flow/shared/styles/base.css">
+<style>
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-body); }
+  main { max-width: 1180px; margin: 0 auto; padding: var(--space-6) var(--space-6) 120px; }
+  h1 { font-family: var(--font-display); font-size: var(--fs-h1); margin: 0 0 var(--space-2); }
+  h2 { font-family: var(--font-display); font-size: var(--fs-h2); margin: var(--space-8) 0 var(--space-3); }
+  p { color: var(--text-body); max-width: 70ch; }
+  .tools { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0; }
+  button, select { min-height: var(--hit); padding: 0 var(--space-4); border-radius: var(--radius-3); border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-4); }
+  .cell { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-4); padding: 70px var(--space-3) var(--space-3); display: grid; justify-items: center; gap: var(--space-2); overflow: hidden; }
+  .cell .juni-fig { --juni-size: 190px; }
+  .cell code { font-size: var(--fs-small); color: var(--text-muted); }
+  .sizes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-6); padding-top: 90px !important; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--space-6); }
+  .stage { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); padding: 160px var(--space-8) var(--space-8); background: var(--surface-2); border-radius: var(--radius-4); }
+  .stage button { justify-self: center; }
+  .stage .primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Juni, the 2D guide</h1>
+  <p>Every pose of the manga-style guide, then the guide engine (<code>window.JuniGuide</code>) on dummy buttons. Wording lives in <code>lines.json</code>.</p>
+  <div class="tools">
+    <button type="button" id="theme" aria-pressed="false">Dark theme</button>
+    <button type="button" id="motion" aria-pressed="false">Reduced motion</button>
+    <button type="button" id="replay">Replay poses</button>
+  </div>
+
+  <h2>Poses</h2>
+  <div class="grid" id="grid"></div>
+
+  <h2>Faces</h2>
+  <p>Any face works with any pose: <code>Juni2D.create({pose, face})</code>, <code>JuniGuide.pose(name, {face})</code> or <code>stand({face})</code>.</p>
+  <div class="grid" id="faces"></div>
+
+  <h2>Sizes</h2>
+  <div class="sizes" id="sizes"></div>
+
+  <h2>Guide demo</h2>
+  <p>Buttons carry <code>data-juni</code> names; Juni stands beside them, points and speaks. Her layer never takes clicks; only the Mute Juni button (bottom left) does.</p>
+  <div class="tools">
+    <button type="button" id="d-fall">Fall in at A</button>
+    <button type="button" id="d-move">Walk to B</button>
+    <button type="button" id="d-point">Point at C</button>
+    <select id="d-line" aria-label="Line to say"></select>
+    <button type="button" id="d-say">Say it</button>
+    <button type="button" id="d-nudge">Nudge in 3 s</button>
+    <button type="button" id="d-hide">Hide</button>
+    <button type="button" id="d-tele">Teleport (stays here)</button>
+    <button type="button" id="d-reset">Forget what she said</button>
+  </div>
+  <div class="stage">
+    <button type="button" class="primary" data-juni="demo-a">A: Start hiking</button>
+    <button type="button" data-juni="demo-b">B: Pick a quarter</button>
+    <button type="button" data-juni="demo-c">C: Show hikes</button>
+  </div>
+  <div style="height: 60vh"></div>
+</main>
+<script src="juni2d.js"></script>
+<script>
+  var html = document.documentElement
+  var themeBtn = document.getElementById('theme'), motionBtn = document.getElementById('motion')
+  function sync() {
+    themeBtn.setAttribute('aria-pressed', String(html.getAttribute('data-theme') === 'dark'))
+    var still = html.getAttribute('data-juni-motion') === 'reduce'
+    motionBtn.setAttribute('aria-pressed', String(still))
+    document.getElementById('grid').classList.toggle('juni-still', still)
+    document.getElementById('sizes').classList.toggle('juni-still', still)
+    document.getElementById('faces').classList.toggle('juni-still', still)
+    if (window.JuniGuide && JuniGuide.isReady) JuniGuide.refresh()
+  }
+  themeBtn.onclick = function () { html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); sync() }
+  motionBtn.onclick = function () { html.getAttribute('data-juni-motion') === 'reduce' ? html.removeAttribute('data-juni-motion') : html.setAttribute('data-juni-motion', 'reduce'); sync() }
+
+  function gallery() {
+    var grid = document.getElementById('grid')
+    grid.textContent = ''
+    Juni2D.POSES.forEach(function (p) {
+      var cell = document.createElement('figure')
+      cell.className = 'cell'
+      cell.style.margin = '0'
+      cell.appendChild(Juni2D.create({ pose: p }))
+      var cap = document.createElement('figcaption')
+      cap.innerHTML = '<code>' + p + '</code>'
+      cell.appendChild(cap)
+      grid.appendChild(cell)
+    })
+    var faces = document.getElementById('faces')
+    faces.textContent = ''
+    Juni2D.FACES.forEach(function (fc) {
+      var cell = document.createElement('figure')
+      cell.className = 'cell'
+      cell.style.margin = '0'
+      cell.appendChild(Juni2D.create({ pose: 'idle', face: fc }))
+      var cap = document.createElement('figcaption')
+      cap.innerHTML = '<code>' + fc + '</code>'
+      cell.appendChild(cap)
+      faces.appendChild(cell)
+    })
+    var sizes = document.getElementById('sizes')
+    sizes.textContent = ''
+    ;[64, 100, 140, 220].forEach(function (h) {
+      var f = Juni2D.create({ pose: h === 64 ? 'point-up' : h === 220 ? 'wave' : 'idle' })
+      f.style.setProperty('--juni-size', h + 'px')
+      sizes.appendChild(f)
+    })
+    // her items and the summit, small (phone) and large
+    ;['map', 'map-point', 'compass', 'whistle', 'summit'].forEach(function (p) {
+      [64, 220].forEach(function (h) {
+        var f = Juni2D.create({ pose: p })
+        f.style.setProperty('--juni-size', h + 'px')
+        f.title = p + ' ' + h + 'px'
+        sizes.appendChild(f)
+      })
+    })
+  }
+  gallery()
+  sync()
+  document.getElementById('replay').onclick = gallery
+
+  var G = window.JuniGuide
+  G.ready.then(function () {
+    var sel = document.getElementById('d-line')
+    Object.keys(G.lines().lines).forEach(function (id) { var o = document.createElement('option'); o.value = o.textContent = id; sel.appendChild(o) })
+  })
+  document.getElementById('d-fall').onclick = function () { G.stand({ anchor: 'demo-a', enter: 'fall', say: 'landing', once: false }) }
+  document.getElementById('d-move').onclick = function () { G.moveTo('demo-b', { say: 'explore.step1', once: false }) }
+  document.getElementById('d-point').onclick = function () { G.point('demo-c', { say: 'explore.step2', once: false }) }
+  document.getElementById('d-say').onclick = function () { G.say(document.getElementById('d-line').value, { once: false }) }
+  document.getElementById('d-nudge').onclick = function () { sessionStorage.removeItem('pf-juni-nudges'); G.idleNudge('explore.waiting', { afterMs: 3000, max: 1 }) }
+  document.getElementById('d-hide').onclick = function () { G.hide() }
+  document.getElementById('d-tele').onclick = function () { G.teleport('#', { navigate: false }).then(function () { setTimeout(function () { G.refresh(); G.stand({ anchor: 'demo-a', enter: 'fall' }) }, 400) }) }
+  document.getElementById('d-reset').onclick = function () { sessionStorage.removeItem('pf-juni-said'); sessionStorage.removeItem('pf-juni-nudges') }
+</script>
+</body>
+</html>

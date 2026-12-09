@@ -176,8 +176,47 @@ class Manifest(unittest.TestCase):
                 self.assertIn(h["walk_path"].split("/")[1], m["walks"])
 
     def test_plan_has_every_phase(self):
-        self.assertEqual({p[0][0] for p in bw.PLAN}, set("ABCDE"))
+        self.assertEqual({p[0][0] for p in bw.PLAN}, set("ABCDEF"))
         self.assertEqual(len({p[0] for p in bw.PLAN}), len(bw.PLAN))
+
+
+class JuniStep(unittest.TestCase):
+    """F1 (--juni) patches a new walk, and never fails the build."""
+
+    def run_step(self, html):
+        import patch_walk_juni as pj
+        with tempfile.TemporaryDirectory() as d:
+            wd = Path(d) / "new_walk"
+            wd.mkdir()
+            (wd / "index.html").write_text(html, encoding="utf-8")
+            run = bw.Run("new_walk", "new-hike")
+            bw.juni_step(run, wd, "new-hike", preflight=False)
+            return run, (wd / "index.html").read_text(encoding="utf-8"), pj
+
+    def test_kit_page_gets_patched(self):
+        import patch_walk_juni as pj
+        plain = pj.remove_fix((bw.WALKS / "angels_landing" / "index.html").read_text(encoding="utf-8"))
+        run, out, _ = self.run_step(plain)
+        self.assertEqual([r.status for r in run.results], ["PASS"])
+        self.assertEqual(pj.apply_fix(out), out)
+        self.assertIn(pj.START, out)
+
+    def test_page_that_differs_is_a_warning_and_left_alone(self):
+        html = "<html><body>not a kit page</body></html>"
+        run, out, _ = self.run_step(html)
+        self.assertEqual(run.results[0].status, "WARN")
+        self.assertIn("DIFFERS", run.results[0].detail)
+        self.assertEqual(out, html)
+        self.assertFalse(run.failed)
+
+    def test_missing_page_is_a_warning(self):
+        run = bw.Run("x", "y")
+        bw.juni_step(run, Path(tempfile.gettempdir()) / "no_such_walk_juni", "y", preflight=False)
+        self.assertEqual(run.results[0].status, "WARN")
+        self.assertFalse(run.failed)
+
+    def test_plan_lists_the_juni_step(self):
+        self.assertIn("F1", [p[0] for p in bw.PLAN])
 
 
 try:

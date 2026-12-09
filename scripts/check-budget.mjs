@@ -8,6 +8,8 @@
 //   - the hero loop clips (app/public/clips): every walk has one, none without a walk, each video <= 1.5 MB,
 //     clips.json matches the files (rules in scripts/clips-check.mjs)
 //   - dist/walks (when the build copied it) holds no BUILD_REPORT.md or .optimized.json (scripts/dist-walks-check.mjs)
+//   - Juni, the 2D guide: dist/flow/** and dist/juni/** never reference walks/; app/public/juni runtime files (.js, .json) <= 60 KB gzip;
+//     the landing page never loads juni2d.js with a plain synchronous <script> (it is injected after load)
 // Usage: node scripts/check-budget.mjs   (from the repo root)
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -72,6 +74,19 @@ const clipErrors = checkClips({ clipsDir: join(process.cwd(), 'app', 'public', '
 console.log(`hero clips: ${clipErrors.length ? clipErrors.length + ' problem(s)' : 'all present, within 1.5 MB, clips.json matches'}`)
 clipErrors.forEach((e) => fail('clips: ' + e))
 checkDistWalks(join(dist, 'walks')).forEach((e) => fail('dist/walks: ' + e))
+// ---- Juni, the 2D guide ----
+const filesUnder = (dir) => { try { return readdirSync(dir, { recursive: true }).map((f) => join(dir, String(f))).filter((f) => statSync(f).isFile()) } catch { return [] } }
+for (const f of [...filesUnder(join(dist, 'flow')), ...filesUnder(join(dist, 'juni'))].filter((f) => /\.(html|js|css|json)$/.test(f))) {
+  if (/walks\//.test(readFileSync(f, 'utf8'))) fail(`${f} references walks/ (the flow and the 2D guide must not pull in the 3D walks)`)
+}
+const juniSrc = join(process.cwd(), 'app', 'public', 'juni')
+const juniGz = filesUnder(juniSrc).filter((f) => /\.(js|json)$/.test(f)).reduce((s, f) => s + gz(f), 0)
+console.log(`Juni 2D guide (app/public/juni .js + .json): ${kb(juniGz)} KB gzip  (budget 60)`)
+if (juniGz > 60 * 1024) fail('Juni guide over 60 KB gzip')
+const landing = join(dist, 'flow', 'landing', 'index.html')
+for (const tag of (statSync(landing, { throwIfNoEntry: false }) ? readFileSync(landing, 'utf8') : '').match(/<script\b[^>]*>/gi) ?? []) {
+  if (/juni2d\.js/.test(tag) && !/\b(async|defer)\b|type=["']?module/i.test(tag)) fail('flow/landing/index.html loads juni2d.js with a plain synchronous script; inject it after the load event')
+}
 const dataDir = join(dist, 'data')
 let data = 0
 for (const f of readdirSync(dataDir)) { const p = join(dataDir, f); if (statSync(p).isFile() && f !== 'us-states.topo.json') data += statSync(p).size }

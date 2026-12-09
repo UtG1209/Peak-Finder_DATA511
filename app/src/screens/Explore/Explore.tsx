@@ -24,6 +24,7 @@ import { Icon } from '../../components/Icon'
 import { FLIP_EASE, FLIP_MS, flipDeltas } from '../../lib/flip'
 import { RangeSlider } from '../../components/RangeSlider'
 import { ShareButton, UnitsToggle } from '../../components/RailTools'
+import { useJuni } from '../../lib/useJuni'
 import type { MapApi, MapPoint, MapView } from '../../components/UsMap'
 import type { Quarter } from '../../data/schema'
 import { useMinWidth } from './view3d/webgl'
@@ -216,6 +217,15 @@ export default function Explore() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [filtersSheet])
+  // Juni's Mute button lives outside the modal sheet: keep it out of the Tab order while the sheet is open, like the page behind it
+  useEffect(() => {
+    if (!filtersSheet) return
+    const mute = () => document.querySelector('#juni-layer .juni-mute')
+    const off = () => mute()?.setAttribute('tabindex', '-1')
+    off()
+    window.addEventListener('juni:ready', off) // she may finish loading while the sheet is already open
+    return () => { window.removeEventListener('juni:ready', off); mute()?.removeAttribute('tabindex') }
+  }, [filtersSheet])
   const closeFilters = () => setFiltersOpen(false)
   const sheetNext = { collapsed: 'peek', peek: 'expanded', expanded: 'collapsed' } as const
   const sheetLabel = { collapsed: 'Show the ranked list', peek: 'Expand the ranked list', expanded: 'Collapse the ranked list' }[sheet]
@@ -250,9 +260,53 @@ export default function Explore() {
   const firstOpen = steps.findIndex((s) => !s.done)
   const stage = started || firstOpen === -1 ? steps.length : firstOpen
   const locked = (i: number) => i > stage
-  const cue = (i: number) => (i === stage ? <p className="stepcue" role="status">{STEP_CUES[i]}{i === 0 && <button type="button" className="linkbtn" onClick={() => touch('city')}>Skip this step</button>}</p> : null)
+  const cue = (i: number) => (i === stage ? <p className="stepcue" role="status">{STEP_CUES[i]}{(i === 0 || i === 2) && <button type="button" className="linkbtn" onClick={() => touch(i === 0 ? 'city' : 'limits')}>Skip this step</button>}</p> : null)
   const tempText = filters.temp ? fmtTempRange(filters.temp[0], filters.temp[1], units) : 'Any'
   const noCity = filters.from === null
+  // Juni, the guide. Before Show hikes she follows `stage`: beside the control on desktop, docked in the free gap of the filters sheet's
+  // title row on a phone (hidden while that sheet is closed). After Show hikes she waits beside the legend (map side), nudging now and then;
+  // hidden while a hike tile is open or the list sheet is fully expanded.
+  const stood = useRef(false)
+  // She stays beside the limits while the user works on them: she walks to Show hikes only after 4 s without a change, or when the pointer or focus reaches that button.
+  const limitsKey = JSON.stringify([filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget, filters.diff, filters.people, filters.nights])
+  const lastLimits = useRef(limitsKey)
+  const [limitsBusy, setLimitsBusy] = useState(false)
+  const [nearGo, setNearGo] = useState(false)
+  useEffect(() => {
+    if (lastLimits.current === limitsKey) return
+    lastLimits.current = limitsKey
+    setLimitsBusy(true); setNearGo(false)
+    const t = window.setTimeout(() => setLimitsBusy(false), 4000)
+    return () => clearTimeout(t)
+  }, [limitsKey])
+  const juniStage = !started && stage === 3 && limitsBusy && !nearGo ? 2 : stage
+  useJuni((g) => {
+    const stand = (anchor: string | Element, say?: string, pose = 'auto', side?: 'near-left' | 'near-right' | 'near-below', face?: string) => {
+      const o = { anchor, say, side: side ?? (anchor === 'legend' ? (wide ? 'near-right' : 'near-below') : wide ? 'auto' : 'near-right'), pose, face } as const
+      if (!stood.current) { stood.current = true; g.stand({ ...o, enter: started ? 'pop' : 'fall' }) } else g.moveTo(anchor, o)
+    }
+    if (!started) {
+      const anchor = wide ? ['city', 'quarter', 'limits', 'go'][juniStage] : filtersOpen ? 'sheet-head' : null
+      if (anchor) {
+        // step 0: she opens her trail map and points at the city, then stands as usual; at Show hikes she looks determined
+        stand(anchor, juniStage === 3 ? 'explore.ready' : `explore.step${juniStage}`, juniStage === 0 ? (wide ? 'map-point' : 'map') : wide ? 'auto' : 'idle', undefined, juniStage === 3 ? 'determined' : undefined)
+        if (juniStage !== 0) return
+        const t = window.setTimeout(() => g.pose(wide ? 'auto' : 'idle'), 3500)
+        return () => clearTimeout(t)
+      }
+    } else if (filters.pick && !(!wide && sheet === 'expanded')) {
+      // She stands beside the tile's Open this hike button, never over the photo or text. On a phone the tile fills the width: she stands on its top edge, at the right.
+      const tile = () => document.getElementById('detail')
+      const phoneSpot = { get isConnected() { return !!tile()?.isConnected }, getBoundingClientRect() { const r = tile()?.getBoundingClientRect() ?? new DOMRect(); return new DOMRect(r.right - 6, r.top - 30, 1, 32) } }
+      if (wide) stand('open-hike', 'explore.picked', 'cheer', 'near-left')
+      else stand(phoneSpot as unknown as Element, 'explore.picked', 'cheer', 'near-left')
+      return g.idleNudge('explore.picked.nudge', { afterMs: [20000, 22000], max: 1, pose: 'wave' })
+    } else if (!filters.pick && !(!wide && sheet === 'expanded')) {
+      stand('legend', undefined, 'idle')
+      return g.idleNudge('explore.waiting', { afterMs: [25000, 60000], max: 2 })
+    }
+    g.hide(); stood.current = false
+  }, [started, juniStage, wide, filtersOpen, sheet, filters.pick])
 
   return (
     <div className={`explore sheet-${sheet}${filtersSheet ? ' filters-open' : ''}`}>
@@ -268,7 +322,7 @@ export default function Explore() {
 
         <div className="rail-filters" role={wide ? undefined : 'dialog'} aria-modal={wide ? undefined : true} aria-label={wide ? undefined : 'Filters'} inert={!wide && !filtersOpen}>
         <div className="fs-head m-only">
-          <h2>Filters</h2>
+          <h2 data-juni="sheet-head">Filters</h2>
           <button ref={filtersDone} type="button" className="icon-btn" aria-label="Close filters" onClick={closeFilters}><Icon name="close" /></button>
         </div>
         <div className="tools">
@@ -278,7 +332,7 @@ export default function Explore() {
         <section className="group">
           <h2>Home city</h2>
           {cue(0)}
-          <select className="select" aria-label="Home city" value={filters.from ?? ''} onChange={(e) => change('city', { from: e.target.value || null })}>
+          <select className="select" data-juni="city" aria-label="Home city" value={filters.from ?? ''} onChange={(e) => change('city', { from: e.target.value || null })}>
             <option value="">Skip</option>
             {CITIES.map((c) => <option key={c.code} value={c.code}>{c.name} ({c.code})</option>)}
           </select>
@@ -287,7 +341,7 @@ export default function Explore() {
         <section className={`group${locked(1) ? ' locked' : ''}`} inert={locked(1)}>
           <h2>Quarter</h2>
           {cue(1)}
-          <div className="qrow">
+          <div className="qrow" data-juni="quarter">
             {QUARTERS.map(({ q, label, months }) => (
               <button key={q} type="button" className="q" aria-pressed={filters.q === q} onClick={() => change('quarter', { q })}>
                 <b>{label}</b><span>{months}</span>
@@ -297,7 +351,7 @@ export default function Explore() {
         </section>
 
         <section className={`group${locked(2) ? ' locked' : ''}`} inert={locked(2)}>
-          <h2>Limits</h2>
+          <h2 data-juni="limits">Limits</h2>
           {cue(2)}
           <div className="trip-pick">
             <label><span>Travellers</span>
@@ -353,7 +407,7 @@ export default function Explore() {
         </section>
 
         {!started && (
-          <button type="button" className="go rail-go" onClick={() => { update({ go: true }); closeFilters() }}>Show hikes <Icon name="arrow-right" /></button>
+          <button type="button" data-juni="go" className="go rail-go" onMouseEnter={() => setNearGo(true)} onFocus={() => setNearGo(true)} onClick={() => { update({ go: true }); closeFilters() }}>Show hikes <Icon name="arrow-right" /></button>
         )}
         {!started && (
           <div className="ghost" aria-hidden="true">
@@ -438,7 +492,7 @@ export default function Explore() {
           />
         )}
         {started && (
-          <div id="legend" className="pill">
+          <div id="legend" data-juni="legend" className="pill">
             <div className="lg-title">How to read the map</div>
             {(['easy', 'moderate', 'hard'] as const).map((d) => <div key={d}><Peak kind={d} /> {DIFFICULTY_LABEL[d]}</div>)}
           </div>

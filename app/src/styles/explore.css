@@ -262,3 +262,8 @@ a.fit.wide:hover { color: inherit; }
 /* Budget filter: who travels and for how many nights, the two numbers the budget is for */
 .trip-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3); }
 .trip-pick label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-small); color: var(--text-muted); }
+
+/* Juni, the guide: small enough not to cover map markers beside the desktop rail, and to fit the filters sheet's title row on a phone. */
+@media (min-width: 861px) { body:has(.explore) #juni-layer.juni-layer { --juni-size: 88px; --juni-mute-left: calc(50% + 120px); --juni-mute-bottom: 12px; } }
+@media (max-width: 860px) { body:has(.explore) #juni-layer.juni-layer { --juni-size: 54px; --juni-mute-left: 172px; --juni-mute-bottom: calc(100% - 52px); }
+  .fs-head h2[data-juni] { padding-right: 14px; } /* air between the title and Juni's hat */ }

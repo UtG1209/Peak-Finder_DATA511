@@ -9,11 +9,14 @@
 // the eye (map.calculateCameraOptionsFromTo). No page hook changes. Any error there drops back to third person.
 (function () {
   'use strict';
+  const JUNI_VERSION = '2026-12-09.5';   // patch_walk_juni.py --check reports this; bump it whenever the hooks or hold rules change
   // ---- config ----------------------------------------------------------------------------------------------------
   const HEIGHT_M = 75;      // drawn ~40x life size so she reads at the walk's zoom (do not grow her)
   const STRIDE_M = 24;      // metres of trail per step
   const DWELL_M = 160;      // scroll hold at each stop, in metres of scroll, so the bubble can be read
   const NEAR_M = 45;        // she is at a stop within this distance
+  const END_NEAR_M = 2;     // the last stop (summit) only shows when she is really at the end of the trail
+  const END_SNAP = 0.05;    // a last stop within this fraction of the end is moved to the very end (and gets no hold)
   const PHOTO_MS = 2600;    // how long the photo pose lasts
   const TURN_S = 0.12;      // time constant of her turn, seconds
   const COLOURS = {
@@ -22,6 +25,17 @@
   };
   const WOWS = ['Wow, beautiful!', 'Snap! What a view!', 'Click! Got it!', 'Look at that!'];
   const HINT = 'Keep scrolling to walk on';
+// the end of the trail: a burst bubble with one of these (never the same twice in a row), a 1.2 s jump and a confetti pop
+const SUMMIT_WORDS = ['SUMMIT!', 'WE DID IT!', 'TRAIL COMPLETE!'];
+const CELEB_MS = 1200, CONF_MS = 1800, CONF_N = 30, JUMPS = 3, JUMP_H = 0.55;   // JUMP_H in her heights-units (1.8 = her height)
+const CONF_COLOURS = [0xd23b3b, 0xd9b45a, 0x1f8a8a, 0xfff2b0, 0xf3ead2, 0x6fb394];
+  // arrival on every fresh load; the hike page's flag (sessionStorage 'juni-teleport', younger than TELE_MAX_MS) only picks the line
+  const TELE_KEY = 'juni-teleport', TELE_MAX_MS = 30000;
+  const LEAD_MS = 300, FALL_MS = 1400, BOUNCE_MS = 450, STAY_MS = 4500, DROP_M = 700;   // beam first, then the fall
+  const LANDED = ['Landed!', 'Scroll and I\'ll walk it with you.'];   // same words as lines.json walk.landed (came from the guide)
+  const TELEPORTED = ['Teleported in!', 'Scroll and I\'ll walk it with you.'];   // opened directly: link, refresh, address bar
+  let landed = LANDED, restored = false;   // restored: the page came back from the back-forward cache, no arrival
+  addEventListener('pageshow', e => { if (e.persisted) restored = true; }, { once: true });
   // first person is a demo for the team: only the walks named here get the button (add an id to show it on another walk)
   const FIRST_PERSON_WALKS = ['mount_washburn'];
   const FIRST_PERSON = FIRST_PERSON_WALKS.some(w => location.pathname.includes('/' + w + '/'));
@@ -51,24 +65,30 @@
   const poke = () => { if (!raf) raf = requestAnimationFrame(tick); };
 
   // ---- scroll hold: scroll progress 0..1 -> metres, with a DWELL_M plateau at every stop ---------------------------
+  // The last stop, when it sits within END_SNAP of the end, is the summit: it moves to TOTAL, has no hold and a tiny radius,
+  // so its bubble appears only when the scroll bottoms out. Every other stop keeps a DWELL_M hold. s.orig is the card's own
+  // data-at distance (cardAt finds the card by it). Zero stops: no holds, distAt is a straight line.
+  // shortcut: two cards with the same data-at share one card position; fine for the kit's walks, split them if one appears.
   const stops = [...document.querySelectorAll('.step')]
-    .map((el, i) => ({ el, at: +el.dataset.at * TOTAL, wow: WOWS[i % WOWS.length] }))
+    .map((el, i) => ({ el, at: +el.dataset.at * TOTAL, orig: +el.dataset.at * TOTAL, wow: WOWS[i % WOWS.length], hold: DWELL_M, near: NEAR_M, end: false }))
     .filter(s => Number.isFinite(s.at)).sort((a, b) => a.at - b.at);
-  const RAW = TOTAL + stops.length * DWELL_M;
+  const last = stops[stops.length - 1];
+  if (last && last.at >= TOTAL * (1 - END_SNAP)) { last.at = TOTAL; last.hold = 0; last.near = END_NEAR_M; last.end = true; }
+  const RAW = (TOTAL + stops.reduce((n, s) => n + s.hold, 0)) || 1;
   function distAt(pr) {
-    const raw = pr * RAW; let off = 0;
+    const raw = Math.max(0, Math.min(1, pr)) * RAW; let off = 0;
     for (const s of stops) {
       if (raw < s.at + off) return raw - off;
-      if (raw < s.at + off + DWELL_M) return s.at;
-      off += DWELL_M;
+      if (raw < s.at + off + s.hold) return s.at;
+      off += s.hold;
     }
     return Math.min(TOTAL, raw - off);
   }
-  function cardAt(f) {      // where a card sits on the scroll track: a stop's card in the middle of its hold
+  function cardAt(f) {      // where a card sits on the scroll track: a stop's card in the middle of its hold (the end card at the very end)
     const d = f * TOTAL; let raw = d;
     for (const s of stops) {
-      if (Math.abs(s.at - d) < 1e-6) return (raw + DWELL_M / 2) / RAW;
-      if (s.at < d) raw += DWELL_M;
+      if (Math.abs(s.orig - d) < 1e-6) return s.end ? 1 : (raw + s.hold / 2) / RAW;
+      if (s.at < d) raw += s.hold;
     }
     return raw / RAW;
   }
@@ -82,8 +102,9 @@
     tilt = fp ? Math.max(-25, Math.min(LOOK_DOWN - MIN_DOWN, tilt + dTilt)) : Math.max(-35, Math.min(MAX_TILT, tilt + dTilt));
     poke();
   }
-  window.Juni = { distAt, cardAt, get yaw() { return flip + orbit; }, pitch: p => Math.max(20, Math.min(MAX_PITCH, p + tilt)),
-    get firstPerson() { return fp; } };
+  window.Juni = { version: JUNI_VERSION, maxPitch: MAX_PITCH, stops: stops.map(s => ({ at: s.at, hold: s.hold, near: s.near, end: s.end })), distAt, cardAt,
+    sizePx: () => size, get yaw() { return flip + orbit; }, pitch: p => Math.max(20, Math.min(MAX_PITCH, p + tilt)),
+    get firstPerson() { return fp; }, summitWords: SUMMIT_WORDS, get celebrating() { return !!celeb; }, celebCount: 0, celebAt: null };
 
   // ---- DOM: camera buttons, speech bubble, a live region for screen readers ---------------------------------------
   const css = document.createElement('style');
@@ -94,21 +115,25 @@
 #juniCam button:hover{border-color:var(--sand,#6fb394)}
 #juniCam button:focus-visible{outline:2px solid var(--text,#f2efe9);outline-offset:2px}
 @media (pointer:coarse){#juniCam button{min-height:44px}}
-@media (max-width:640px){#juniCam{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 162px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));flex-flow:row wrap;justify-content:center;gap:4px}#juniCam button{padding:0 8px;font-size:12px}}
+#juniCamBtns{display:contents}
+#juniCam .jt{display:none}
+/* phone: one small View button under the season pills (a free band); the six buttons open as a row under it, never over the story card, HUD, seasons or strip */
+@media (max-width:640px){#juniCam{top:calc(env(safe-area-inset-top,0px) + 126px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));align-items:flex-end;gap:4px}#juniCam button{min-height:40px;padding:0 10px;font-size:12px}#juniCam .jt{display:block}#juniCamBtns{display:none;flex-flow:row wrap;justify-content:flex-end;gap:4px}#juniCam.open #juniCamBtns{display:flex}}
 #juniBubble{position:fixed;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
 #juniBubble[hidden]{display:none}
-#juniBubble .jb{position:relative;width:max-content;max-width:230px;transform:translate(-50%,calc(-100% - 24px)) rotate(-2deg);transform-origin:50% 100%;
-  font:700 15px/1.25 "Chalkboard SE","Comic Sans MS","Marker Felt",system-ui,sans-serif;color:#1b1b1b;background:#fffbe8;border:3px solid #1b1b1b;border-radius:16px;padding:9px 13px;box-shadow:4px 4px 0 #1b1b1b}
-#juniBubble .jb:before,#juniBubble .jb:after{content:"";position:absolute;width:0;height:0;border-style:solid;border-color:transparent;border-right-width:0;border-bottom-width:0}
-#juniBubble .jb:before{left:calc(50% - 22px);bottom:-25px;border-width:25px 0 0 22px;border-top-color:#1b1b1b}
-#juniBubble .jb:after{left:calc(50% - 15px);bottom:-15px;border-width:17px 0 0 14px;border-top-color:#fffbe8}
-#juniBubble b{display:block;color:#c2410c;font-size:17px;letter-spacing:.02em;text-transform:uppercase}
+/* manga bubble: mirrors app/public/juni/juni2d.js (paper, ink outline, tail, burst, sound-effect heading) */
+#juniBubble .jb{position:relative;width:max-content;max-width:min(250px,calc(100vw - 32px));box-sizing:border-box;padding:12px 16px;text-align:center;transform:translate(-50%,calc(-100% - 16px)) rotate(-1deg);transform-origin:50% 100%;
+  font:600 14px/1.35 system-ui,sans-serif;color:#1d1a17}
+#juniBubble .jb.burst{padding:20px 28px;font-weight:700}
+#juniBubble .jb>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}
+#juniBubble .jb>svg path{fill:#fffdf8;stroke:#1d1a17;stroke-width:2.5px;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#juniBubble b{display:block;font:700 22px/1 "Arial Narrow",Arial,sans-serif;font-stretch:72%;letter-spacing:-.5px;text-transform:uppercase;color:#1d1a17;text-shadow:2px 2px 0 #9be7dc;transform:rotate(-3deg);margin-bottom:4px}
+#juniBubble span{display:block}
 #juniBubble i{display:block;margin-top:5px;font:600 11px system-ui,sans-serif;color:#555}
 #juniSay{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #juniCam button[aria-pressed=true]{background:var(--sand,#6fb394);border-color:var(--sand,#6fb394);color:#10141a}
 #juniBubble.fp{left:50%;top:calc(env(safe-area-inset-top,0px) + 92px);transform:none!important}
-#juniBubble.fp .jb{transform:translateX(-50%) rotate(-1deg);max-width:min(360px,80vw);text-align:center}
-#juniBubble.fp .jb:before,#juniBubble.fp .jb:after{display:none}
+#juniBubble.fp .jb{transform:translateX(-50%) rotate(-1deg);max-width:min(360px,80vw)}
 #juniShot{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0}
 #juniShot .vf{position:absolute;inset:16% 20%;--c:rgba(255,255,255,.9);background:
   linear-gradient(var(--c),var(--c)) 0 0/34px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 34px,
@@ -121,12 +146,19 @@
 
   const cam = document.createElement('div');
   cam.id = 'juniCam'; cam.setAttribute('role', 'group');
+  const tog = document.createElement('button');   // phone only (CSS): opens the camera buttons
+  tog.type = 'button'; tog.className = 'jt'; tog.textContent = 'View'; tog.title = 'Camera buttons';
+  tog.setAttribute('aria-expanded', 'false'); tog.setAttribute('aria-controls', 'juniCamBtns');
+  on(tog, 'click', () => tog.setAttribute('aria-expanded', String(cam.classList.toggle('open'))));
+  const box = document.createElement('div');
+  box.id = 'juniCamBtns';
+  cam.append(tog, box);
   const views = document.createElement('button');
   views.type = 'button'; views.textContent = 'First person'; views.title = 'See the trail through Juni\'s eyes (key V)';
   views.setAttribute('aria-pressed', 'false');
   views.hidden = views.disabled = !FIRST_PERSON;
   on(views, 'click', () => setView(!fp));
-  cam.appendChild(views);
+  box.appendChild(views);
   // [third-person label, its hint, first-person label, its hint, turn, tilt]
   const camButtons = [['Look left', 'Turn the view left', 'Look left', 'Turn your head left', -25, 0],
     ['Look right', 'Turn the view right', 'Look right', 'Turn your head right', 25, 0],
@@ -136,7 +168,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     on(b, 'click', () => (dO === null ? turn(-orbit, -tilt) : turn(dO, dT)));
-    cam.appendChild(b);
+    box.appendChild(b);
     return { b, l3, h3, l1, h1 };
   });
   function labelButtons() {
@@ -150,8 +182,28 @@
   shot.innerHTML = '<div class="vf"></div><div class="fl"></div>';
   const bubble = document.createElement('div');
   bubble.id = 'juniBubble'; bubble.hidden = true; bubble.setAttribute('aria-hidden', 'true');
-  bubble.innerHTML = '<div class="jb"><b></b><span></span><i></i></div>';
-  const jb = bubble.firstChild, [elWow, elFact, elHint] = jb.children;
+  bubble.innerHTML = '<div class="jb"><svg focusable="false"><path/></svg><b></b><span></span><i></i></div>';
+  const jb = bubble.firstChild, jbPath = jb.firstChild.firstChild, [, elWow, elFact, elHint] = jb.children;
+  let jbW = 0, jbH = 0, jbTail = -1;
+  // redraw the outline for the box size and tail position (round or burst; no tail in first person)
+  function drawBubble(tailX) {
+    jbW = jb.offsetWidth; jbH = jb.offsetHeight; jbTail = tailX;
+    if (!jbW) return;
+    const t = fp ? 0 : 16, burst = jb.classList.contains('burst'), r = Math.min(jbH / 2, 22), f = n => Math.round(n * 10) / 10;
+    tailX = fp ? jbW / 2 : Math.max(18, Math.min(jbW - 18, tailX));
+    let d;
+    if (burst) {
+      const n = Math.max(14, Math.round((jbW + jbH) / 18)), cx = jbW / 2, cy = jbH / 2, pts = [];
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 - Math.PI / 2, k = i % 2 ? .9 : i % 4 ? 1.06 : 1.12; pts.push((i ? 'L' : 'M') + f(cx + Math.cos(a) * cx * k) + ',' + f(cy + Math.sin(a) * cy * k)); }
+      d = pts.join(' ') + ' Z' + (t ? ' M' + f(tailX - 9) + ',' + f(jbH * .92) + ' L' + f(tailX) + ',' + f(jbH + t) + ' L' + f(tailX + 9) + ',' + f(jbH * .92) + ' Z' : '');
+    } else {
+      const tl = Math.max(r + 4, Math.min(jbW - r - 22, tailX - 9));
+      d = 'M' + r + ',0 H' + f(jbW - r) + ' Q' + jbW + ',0 ' + jbW + ',' + r + ' V' + f(jbH - r) + ' Q' + jbW + ',' + jbH + ' ' + f(jbW - r) + ',' + jbH +
+        (t ? ' H' + f(tl + 14) + ' L' + f(tailX + 4) + ',' + f(jbH + t) + ' L' + f(tl) + ',' + jbH : '') + ' H' + r + ' Q0,' + jbH + ' 0,' + f(jbH - r) + ' V' + r + ' Q0,0 ' + r + ',0 Z';
+    }
+    jb.firstChild.setAttribute('viewBox', '0 0 ' + jbW + ' ' + jbH); jbPath.setAttribute('d', d);
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => drawBubble(jbTail < 0 ? jbW / 2 : jbTail)).observe(jb);
   elHint.textContent = HINT;
   const say = document.createElement('div');
   say.id = 'juniSay'; say.setAttribute('role', 'status'); say.setAttribute('aria-live', 'polite');
@@ -265,7 +317,24 @@
   const flashGeo = new T.SphereGeometry(0.14, 10, 8); geos.push(flashGeo);
   const flash = new T.Mesh(flashGeo, flashMat); flash.position.set(0.06, 0.05, 0.08); flash.visible = false; prop.add(flash);
 
-  const scene = new T.Scene(); scene.add(root);
+  // arrival effects, in her own units (1.8 = her height): a light beam and a dust ring, both additive (blending 2, side 2: this three.min.js build lacks the named constants and RingGeometry) and hidden until used
+  const glow = new T.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: 0, depthWrite: false, blending: 2, side: 2 });
+  const beamGeo = new T.CylinderGeometry(0.8, 0.8, 18, 24, 1, true).translate(0, 9, 0), ringGeo = new T.TorusGeometry(0.6, 0.07, 6, 32).rotateX(Math.PI / 2);
+  geos.push(beamGeo, ringGeo);
+  const beam = new T.Mesh(beamGeo, glow), ring = new T.Mesh(ringGeo, glow.clone());
+  beam.visible = ring.visible = false; ring.position.y = 0.05;
+  // confetti: CONF_N small flat boxes (this three.min.js has no Points or InstancedMesh) made once, moved in place each frame (no
+  // allocation), shown only while celebrating; one shared geometry and one material per colour
+  const confGeo = new T.BoxGeometry(0.3, 0.3, 0.02); geos.push(confGeo);
+  const confMats = CONF_COLOURS.map(c => new T.MeshBasicMaterial({ color: c, transparent: true, depthWrite: false, side: 2 }));
+  const conf = new T.Group(); conf.visible = false;
+  const confV = new Float32Array(CONF_N * 3), confMesh = [];
+  for (let i = 0; i < CONF_N; i++) {
+    const a = Math.random() * Math.PI * 2, r = 0.5 + Math.random() * 1.3;
+    confV[i * 3] = Math.cos(a) * r; confV[i * 3 + 1] = 2.6 + Math.random() * 2.2; confV[i * 3 + 2] = Math.sin(a) * r;
+    const m = new T.Mesh(confGeo, confMats[i % confMats.length]); m.frustumCulled = false; confMesh.push(m); conf.add(m);
+  }
+  const scene = new T.Scene(); scene.add(root, beam, ring, conf);
   scene.add(new T.AmbientLight(0xffffff, 0.75));
   const sun = new T.DirectionalLight(0xfff1d6, 1.1); sun.position.set(1.5, 2.5, 2); scene.add(sun);
   const camera = new T.Camera();
@@ -274,7 +343,7 @@
   const ROT_X = new T.Matrix4().makeRotationX(Math.PI / 2), mMap = new T.Matrix4(), mModel = new T.Matrix4();
   const sv = new T.Vector3(), v4 = new T.Vector4(), ll = [0, 0], EARTH = 2 * Math.PI * 6371008.8;
   let renderer = null, dead = false, lastT = 0, yaw = null, amp = 0, pose = 0, prevCur = NaN, hdAt = NaN, hd = 0;
-  let stop = null, stopT = 0, timer = 0, bx = NaN, by = NaN;
+  let celeb = null, wasEnd = false, lastWord = '', size = 0, stop = null, stopT = 0, timer = 0, bx = NaN, by = NaN, arr = null, arrBub = false;
   let rect = map.getCanvas().getBoundingClientRect();
   const lerp = (a, b, t) => a + (b - a) * t, ease = (dt, tau) => 1 - Math.exp(-dt / tau);
   const firstSentence = t => (t.match(/^.*?[.!?](\s|$)/) || [t])[0].trim();
@@ -291,11 +360,14 @@
     const h = stop.el.querySelector('h2'), t = stop.el.querySelector('.txt');
     const fact = (h ? h.textContent.trim() + ': ' : '') + (t ? firstSentence(t.textContent) : '');
     elWow.textContent = stop.wow; elFact.textContent = fact;
+    elHint.textContent = stop.end ? '' : HINT;   // nothing further to scroll to at the end
     say.textContent = stop.wow + ' ' + fact;
   }
   function enterStop(s) {
     stop = s; stopT = performance.now(); clearTimeout(timer);
-    if (!s) { bubble.hidden = true; say.textContent = ''; return; }
+    if (!s) { bubble.hidden = true; say.textContent = ''; if (!arrBub) jb.classList.remove('burst'); return; }
+    if (s.end) { let w; do w = SUMMIT_WORDS[Math.floor(Math.random() * SUMMIT_WORDS.length)]; while (w === lastWord && SUMMIT_WORDS.length > 1); lastWord = s.wow = w; }
+    jb.classList.toggle('burst', !!s.end);
     fillBubble(); bubble.hidden = false; bx = by = NaN;
     if (fp) {         // her photo, seen through her viewfinder; reduced motion keeps the frame and drops the flash
       shot.animate([{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: PHOTO_MS, easing: 'ease-out' });
@@ -324,7 +396,7 @@
     const moved = Math.abs(cur - prevCur) > 0.01; prevCur = cur;
     amp = rm ? 0 : lerp(amp, moved ? 1 : 0, ease(dt, 0.12));
     let near = null;
-    for (const s of stops) if (Math.abs(cur - s.at) < NEAR_M) { near = s; break; }
+    if (!arr) { let best = Infinity; for (const s of stops) { const dd = Math.abs(cur - s.at); if (dd < s.near && dd < best) { best = dd; near = s; } } }
     if (near !== stop) enterStop(near);
     const photoT = stop ? now - stopT : Infinity;
     const want1 = stop && (rm || photoT < PHOTO_MS) ? 1 : 0;
@@ -335,33 +407,99 @@
     legs[0].rotation.x = sw; legs[1].rotation.x = -sw;
     arms[0].rotation.x = lerp(-sw * 0.8, -2.2, pose); arms[1].rotation.x = lerp(sw * 0.8, -2.2, pose);
     arms[0].rotation.z = 0.35 * pose; arms[1].rotation.z = -0.35 * pose;
-    prop.visible = pose > 0.6; flash.visible = flashA > 0; flashMat.opacity = flashA * 0.9;
+    let drop = 0, rise = 0;     // arrival: metres of sky above her, arms-up amount
+    if (arr && !rm) {
+      const t = now - arr.t0, f = Math.min(1, Math.max(0, (t - LEAD_MS) / FALL_MS)), since = t - LEAD_MS - FALL_MS;
+      drop = DROP_M * (1 - f * f); rise = f < 1 ? 1 : Math.max(0, 1 - since / 250);
+      const sq = since > 0 && since < BOUNCE_MS ? Math.sin(since / BOUNCE_MS * Math.PI * 2) * (1 - since / BOUNCE_MS) : 0;
+      root.scale.set(1 + 0.1 * sq, 1 - 0.2 * sq, 1 + 0.1 * sq);
+      const ba = (since < 0 ? Math.min(1, t / 250) : Math.max(0, 1 - since / 500)) * 0.5;
+      beam.visible = ba > 0.002; glow.opacity = ba;
+      const ra = since > 0 && since < 700 ? 1 - since / 700 : 0;
+      ring.visible = ra > 0; if (ra > 0) { ring.scale.setScalar(1 + (1 - ra) * 7); ring.material.opacity = ra * 0.7; }
+      if (since > 0 && !arrBub) { arrBub = true; jb.classList.add('burst'); elWow.textContent = landed[0]; elFact.textContent = landed[1]; elHint.textContent = ''; say.textContent = landed.join(' '); }
+      arms[0].rotation.x = lerp(arms[0].rotation.x, -3.0, rise); arms[1].rotation.x = lerp(arms[1].rotation.x, -3.0, rise);
+      arms[0].rotation.z = lerp(arms[0].rotation.z, 0.5, rise); arms[1].rotation.z = lerp(arms[1].rotation.z, -0.5, rise);
+      legs[0].rotation.x = 0.3 * rise; legs[1].rotation.x = -0.2 * rise;
+    }
+    // the end of the trail: edge-triggered, never during the arrival, in first person or with reduced motion (then only the bubble)
+    const endNow = cur >= TOTAL - END_NEAR_M;
+    if (endNow !== wasEnd) { wasEnd = endNow; if (endNow && !arr && !fp && !rm) { celeb = { t0: now }; Juni.celebCount++; } }
+    let jump = 0, spin = 0;
+    if (celeb && (fp || rm)) celeb = null;
+    if (celeb) {
+      const t = Juni.celebAt === null ? now - celeb.t0 : Juni.celebAt;
+      if (t >= CONF_MS) celeb = null;
+      else {
+        const f = Math.min(1, t / CELEB_MS), up = f < 1 ? Math.min(1, t / 120) : Math.max(0, 1 - (t - CELEB_MS) / 150);
+        jump = Math.abs(Math.sin(f * Math.PI * JUMPS)) * JUMP_H * (1 - 0.3 * f);
+        spin = (1 - Math.pow(1 - f, 3)) * Math.PI * 2;   // one turn, easing out, ends facing where she began
+        for (let k = 0; k < 2; k++) { arms[k].rotation.x = lerp(arms[k].rotation.x, -3.0, up); arms[k].rotation.z = lerp(arms[k].rotation.z, (k ? -0.55 : 0.55), up); legs[k].rotation.x = lerp(legs[k].rotation.x, k ? -0.35 : 0.35, up * (jump > 0.05 ? 1 : 0)); }
+        const ts = t / 1000, a = t < CONF_MS - 500 ? 1 : (CONF_MS - t) / 500;
+        for (let i = 0; i < CONF_N; i++) { const m = confMesh[i]; m.position.set(confV[i * 3] * ts, 1.9 + confV[i * 3 + 1] * ts - 4.5 * ts * ts, confV[i * 3 + 2] * ts); m.rotation.set(ts * (3 + i % 5), ts * (4 + i % 3), 0); }
+        for (const cm of confMats) cm.opacity = a;
+        conf.visible = true;
+      }
+    }
+    if (!celeb && conf.visible) conf.visible = false;
+    prop.visible = pose > 0.6 && !celeb; flash.visible = flashA > 0; flashMat.opacity = flashA * 0.9;
     flash.scale.setScalar(0.6 + flashA);
-    root.position.y = Math.abs(Math.cos(cur / STRIDE_M * Math.PI)) * 0.04 * amp * (1 - pose);
-    root.rotation.y = Math.PI - yaw * DEG;
+    root.position.y = Math.abs(Math.cos(cur / STRIDE_M * Math.PI)) * 0.04 * amp * (1 - pose) + jump;
+    root.rotation.y = Math.PI - yaw * DEG + spin;
 
     // model matrix: mercator position, metres -> mercator units, y up -> z up (no new objects per frame)
     const q = lngLatAt(cur), lat = q[1] * DEG, el = map.queryTerrainElevation(q) ?? elevAt(cur);
     const unit = 1 / (EARTH * Math.cos(lat)), s = unit * HEIGHT_M / 1.8;
-    const mx = (180 + q[0]) / 360, my = (180 - Math.log(Math.tan(Math.PI / 4 + lat / 2)) / DEG) / 360, mz = el * unit;
+    const mx = (180 + q[0]) / 360, my = (180 - Math.log(Math.tan(Math.PI / 4 + lat / 2)) / DEG) / 360, mz = el * unit + drop * unit;
     mModel.makeTranslation(mx, my, mz).scale(sv.set(s, -s, s)).multiply(ROT_X);
     mMap.fromArray(matrix);
     camera.projectionMatrix.copy(mMap).multiply(mModel);
+    v4.set(mx, my, mz, 1).applyMatrix4(mMap); const sy0 = v4.y / v4.w; v4.set(mx, my, mz + 1.8 * s, 1).applyMatrix4(mMap);
+    size = Math.abs(v4.y / v4.w - sy0) * 0.5 * rect.height;   // her on-screen height in px (verify-juni-walk reads it)
     if (!fp) { renderer.resetState(); renderer.render(scene, camera); }   // in first person she is the camera
 
-    if (stop && !fp) {     // the bubble sits over her head, projected with the same matrix
+    if ((stop || arrBub) && !fp) {     // the bubble sits over her head, projected with the same matrix
       v4.set(mx, my, mz + 2.15 * s, 1).applyMatrix4(mMap);
       if (v4.w <= 0) bubble.hidden = true;
       else {
         const x = rect.left + (v4.x / v4.w * 0.5 + 0.5) * rect.width, y = rect.top + (0.5 - v4.y / v4.w * 0.5) * rect.height;
         bubble.hidden = false;
-        if (Math.abs(x - bx) > 0.5 || Math.abs(y - by) > 0.5 || bx !== bx) { bx = x; by = y; bubble.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; }
+        if (Math.abs(x - bx) > 0.5 || Math.abs(y - by) > 0.5 || bx !== bx) {
+          bx = x; by = y;
+          const w = jb.offsetWidth, h = jb.offsetHeight, m = 14, vw = window.innerWidth, hw = Math.min(w / 2 + m, vw / 2);   // keep it on screen
+          const cx = Math.max(hw, Math.min(vw - hw, x)), cy = Math.max(h + 16 + m, y);
+          bubble.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+          if (Math.abs(x - cx + w / 2 - jbTail) > 0.5) drawBubble(x - cx + w / 2);
+        }
       }
     }
     // keep drawing only while something animates on its own (turn, pose change, flash, legs settling)
-    if (turning || (pose > 0.002 && pose < 0.998) || flashA > 0 || (stop && photoT < 600) || (amp > 0.01 && !moved)) map.triggerRepaint();
+    if (turning || (pose > 0.002 && pose < 0.998) || flashA > 0 || (stop && photoT < 600) || (arr && !rm) || celeb || (amp > 0.01 && !moved)) map.triggerRepaint();
   }
 
+  // every fresh load plays it (never from the bfcache, never in first person: no one to watch). The flag is read and
+  // removed, and only chooses the line. Scrolling, wheel, touch or keys end it at once and never lock scroll.
+  function arrive() {
+    let t = 0;
+    try { t = +sessionStorage.getItem(TELE_KEY); sessionStorage.removeItem(TELE_KEY); } catch (_) {}
+    if (fp || dead || restored) return;
+    landed = Date.now() - t < TELE_MAX_MS && t <= Date.now() + 1000 ? LANDED : TELEPORTED;
+    arr = { t0: performance.now() }; lastT = 0;
+    if (still()) { arrBub = true; jb.classList.add('burst'); elWow.textContent = landed[0]; elFact.textContent = landed[1]; elHint.textContent = ''; say.textContent = landed.join(' '); }
+    timer = setTimeout(endArrival, still() ? STAY_MS : LEAD_MS + FALL_MS + STAY_MS);
+    const y0 = scrollY;   // the browser's own scroll restore fires a scroll event on load: only a real move counts
+    for (const ev of ['wheel', 'touchmove', 'keydown']) on(window, ev, endArrival, { passive: true });
+    on(window, 'scroll', () => { if (Math.abs(scrollY - y0) > 2) endArrival(); }, { passive: true });
+    map.triggerRepaint();
+  }
+  function endArrival() {
+    if (!arr) return;
+    arr = null; arrBub = false; jb.classList.remove('burst'); clearTimeout(timer);
+    root.scale.set(1, 1, 1); beam.visible = ring.visible = false;
+    elHint.textContent = HINT; say.textContent = '';
+    if (!stop) bubble.hidden = true; else fillBubble();
+    poke(); map.triggerRepaint();
+  }
   const layer = {
     id: 'juni', type: 'custom', renderingMode: '3d',
     onAdd(m, gl) {
@@ -431,7 +569,7 @@
       if (aheadDash === undefined) aheadDash = map.getPaintProperty('ahead', 'line-dasharray');
       map.setPaintProperty('ahead', 'line-dasharray', fp ? undefined : aheadDash);
     }
-    bubble.classList.toggle('fp', fp); bubble.style.transform = ''; bx = NaN;
+    bubble.classList.toggle('fp', fp); bubble.style.transform = ''; bx = NaN; drawBubble(jbW / 2);
     if (stop) bubble.hidden = false;
     labelButtons();
     try { sessionStorage.setItem(VIEW_KEY, fp ? 'first' : 'third'); } catch (_) {}
@@ -439,7 +577,7 @@
   }
   const hikerDot = vis => { for (const id of ['hiker', 'hikerHalo']) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', vis); };
   function dispose() {
-    geos.forEach(g => g.dispose()); toon.dispose(); ink.dispose(); flashMat.dispose();
+    geos.forEach(g => g.dispose()); toon.dispose(); ink.dispose(); flashMat.dispose(); glow.dispose(); confMats.forEach(m => m.dispose()); ring.material.dispose();
     if (renderer) { renderer.dispose(); renderer = null; }   // the GL context belongs to the map: never lose it here
   }
   function fail(e) {         // Juni leaves; the page goes back to its own hiker dot and plain scroll
@@ -464,6 +602,7 @@
     let saved = null;
     try { saved = sessionStorage.getItem(VIEW_KEY); } catch (_) {}
     if (saved === 'first' && FIRST_PERSON) setView(true);
+    arrive();
   }
   dispatchEvent(new Event('resize')); onScroll();   // the page and the end-card block re-place the cards with the holds
   if (map.loaded() || map.isStyleLoaded()) add(); else map.once('load', add);

@@ -61,7 +61,7 @@ export function HikeCard({ hike, quarterLabel, match, result, fits, rows, onOpen
           ))}
         </div>
         {rows.some((r) => r.missing) && <div className="cost">Left out of the match: {rows.filter((r) => r.missing).map((r) => r.label.toLowerCase()).join(', ')} (no data for this hike).</div>}
-        <button type="button" className="go" onClick={onOpen}>
+        <button type="button" data-juni="open-hike" className="go" onClick={onOpen}>
           Open this hike <Icon name="arrow-right" />
         </button>
       </div>

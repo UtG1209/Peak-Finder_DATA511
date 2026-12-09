@@ -87,14 +87,20 @@
   $('area').setAttribute('d', dPath + 'C' + (J.x + 60) + ' ' + J.y + ' ' + (J.x + 80) + ' 860 ' + (J.x + 200) + ' 870L-10 870Z');
   $('hiker').setAttribute('transform', 'translate(' + J.x + ' ' + J.y + ')');
   var L = ink.getTotalLength();
+  var drawStarted = false, DRAW_MS = 1900;
+  // the line starts hidden; startDraw runs it (Juni asks for a slower draw so she can walk it)
   function drawIn() {
-    if (RM) { svgEl.classList.add('drawn'); return; }
+    if (RM) { svgEl.classList.add('drawn'); drawStarted = true; return; }
     ink.style.strokeDasharray = L + ' ' + L;
     ink.style.strokeDashoffset = L;
+  }
+  function startDraw(ms) {
+    if (drawStarted) return;
+    drawStarted = true; DRAW_MS = ms || DRAW_MS;
     ink.getBoundingClientRect();
-    ink.style.transition = 'stroke-dashoffset 1900ms cubic-bezier(0.45, 0, 0.2, 1)';
+    ink.style.transition = 'stroke-dashoffset ' + DRAW_MS + 'ms cubic-bezier(0.45, 0, 0.2, 1)';
     ink.style.strokeDashoffset = 0;
-    setTimeout(function () { svgEl.classList.add('drawn'); }, 1500);
+    setTimeout(function () { svgEl.classList.add('drawn'); }, DRAW_MS * 0.8);
   }
 
   /* phone: the same SVG, cropped to the end of the climb and the foot of the post */
@@ -316,9 +322,54 @@
   /* ---------- go ---------- */
   phoneMode();
   drawIn();
+  // draw once the page has loaded: at once if Juni is not coming, else when she is ready (she walks it)
+  if (!RM) { var drawT = function () { setTimeout(function () { startDraw(); }, 1200); }; if (document.readyState === 'complete') drawT(); else addEventListener('load', drawT); }
   // build the ring once the page has loaded, so the first hover spins at once
   addEventListener('load', function () { setTimeout(ring.build, 200); });
   // ?show=random|find holds a preview open (for screenshots and review)
   var hold = new URLSearchParams(location.search).get('show');
   if (hold === 'random' || hold === 'find') setTimeout(function () { show(hold); }, RM ? 0 : 400);
+
+  /* ---------- Juni, the guide: loaded after load + idle; the page works without her ---------- */
+  function loadJuni(fn) {
+    function go() {
+      var s = document.createElement('script');
+      s.src = '../../juni/juni2d.js'; s.async = true;
+      window.addEventListener('juni:ready', function () { fn(window.JuniGuide); }, { once: true });
+      document.head.appendChild(s);
+    }
+    function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 600); })(go); }
+    if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle);
+  }
+  loadJuni(function (J) {
+    var phone = matchMedia('(max-width: 860px)').matches, walking = false;
+    var final = { anchor: 'post', pose: 'compass', say: 'choice.intro', side: phone ? 'near-below' : 'auto' }; // phone: under the post, not docked over the wheel preview
+    var upT = 0; // she checks her compass at the post, then puts her hands up as before
+    function up() { clearTimeout(upT); if (!walking) J.pose('hands-up'); }
+    // the arm's own side decides which hand rises: random arm is left of the post, find arm right of it
+    function hand(k) { if (walking) return; clearTimeout(upT); J.pose(k === 'random' ? 'point-l' : 'point-r'); J.say('choice.' + (k === 'random' ? 'random' : 'find'), { once: false }); }
+    function progress() { var o = parseFloat(getComputedStyle(ink).strokeDashoffset); return isNaN(o) ? 1 : 1 - o / L; }
+    function atPost(enter) { J.stand(Object.assign({ enter: enter }, final)).then(function () { upT = setTimeout(up, 2400); }); }
+    function finish() { walking = false; atPost('walk'); }
+    // late, restored by Back, or reduced motion: no walk, she stands at the post with her compass, then hands up
+    if (RM || (drawStarted && progress() > 0.85)) atPost('fall');
+    else {
+      walking = true;
+      var fw = 0.5 * (phone ? 56 : 102), feet = { isConnected: true, getBoundingClientRect: function () {
+        var q = ink.getPointAtLength(Math.max(0, progress()) * L), m = ink.getScreenCTM();
+        var x = Math.max(fw, m.a * q.x + m.c * q.y + m.e), y = m.b * q.x + m.d * q.y + m.f + fw * 0.08; // her feet on the drawn line, kept on screen
+        return { left: x + fw + 8, right: x + fw + 9, top: y - 1, bottom: y, width: 1, height: 1 };
+      } };
+      startDraw(2600);
+      J.stand({ anchor: feet, pose: 'walk', enter: 'pop', side: phone ? 'near-left' : 'left' });
+      (function tick() { if (progress() >= 0.995) return finish(); J.relayout(); requestAnimationFrame(tick); })();
+    }
+    Object.keys(arms).forEach(function (k) {
+      arms[k].addEventListener('mouseenter', function () { hand(k); });
+      arms[k].addEventListener('focus', function () { hand(k); });
+      arms[k].addEventListener('mouseleave', up);
+      arms[k].addEventListener('blur', up);
+      arms[k].addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch') hand(k); });
+    });
+  });
 })();

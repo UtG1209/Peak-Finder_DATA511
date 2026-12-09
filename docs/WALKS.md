@@ -13,7 +13,7 @@ python3 pipeline/walks/build_walk.py <new_trail> --hike-id <app-hike-id> --plan
 
 # 3. Run it (asks "Run these steps now? [y/N]" unless --yes)
 pip install -r pipeline/trail_kit/requirements.txt                     # first time only
-python3 pipeline/walks/build_walk.py <new_trail> --hike-id <app-hike-id>
+python3 pipeline/walks/build_walk.py <new_trail> --hike-id <app-hike-id>          # add --juni to put Juni on it (step F1, juni-kit/NEW_HIKE.md)
 
 # 4. Cross-check by hand: open walks/<new_trail>/BUILD_REPORT.md and tick the checklist
 npm run dev      # http://localhost:5173/walks/<new_trail>/index.html?season=summer
@@ -45,6 +45,7 @@ Read `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md` and `LESSONS_LEARNED.md` 
 | D5 | App tests | `npm test`: schemas, manifest, every walk, hike links, route equals profile | all pass |
 | D6 | Hero clip (**manual**, not run by `build_walk.py`) | `python3 pipeline/walks/make_clip.py <hike-id>` records the 8 s loop from the real walk page into `app/public/clips/` and refreshes `clips.json`; follow `docs/WALK_CLIPS.md` and look at the contact sheet | 3 files per hike, each video file at most 1.5 MB, `npm run check` (clips rules) green |
 | E1 | Report | `walks/<walk>/BUILD_REPORT.md`: what ran, numbers, **checklist to cross-check by hand** | written |
+| F1 | Juni (**only with `--juni`**) | `patch_walk_juni.py` on the new walk (4 hooks + load block) and the Juni preflight; prints the verify command and the `teleportHikes` reminder. Without `--juni` the build ends with a reminder instead | never `[FAIL]`: a page the patch cannot take is `[warn] ... DIFFERS` and the build still passes. Then verify and `teleportHikes` by hand: `juni-kit/NEW_HIKE.md` |
 
 Any `[FAIL]` stops the run (the kit's downloads stay cached, so a re-run continues where it stopped). A failed verification copies the walk but does **not** add it to the manifest.
 

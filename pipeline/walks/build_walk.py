@@ -12,6 +12,7 @@ Phases (docs/WALKS.md explains each step and how to cross-check the result by ha
   C Verify     C1 structure  C2 credits + seasons  C3 route vs the hike's NPS numbers  C4 size budget  C5 season photos
   D Integrate  D1 copy into walks/  D2 manifest  D3 hike-page profile  D5 app tests
   E Report     E1 walks/<walk>/BUILD_REPORT.md with a checklist to cross-check by hand
+  F Juni       F1 (only with --juni) Juni text patch + preflight; never fails the build (juni-kit/NEW_HIKE.md)
 
 Standard library only for everything except phase B (the kit needs pipeline/trail_kit/requirements.txt).
 """
@@ -61,6 +62,8 @@ PLAN = [
     ("D3", "Hike-page profile", "Writes walks/<walk>/profile.json from the walk's own route, in the app's profile shape, so the hike page and the walk agree.", "profile valid", False),
     ("D5", "App tests", "Runs `npm run validate:data` and the app tests (they check the manifest, every walk and the hike links).", "all pass", False),
     ("E1", "Report", "Writes walks/<walk>/BUILD_REPORT.md: what ran, the numbers, and a checklist to cross-check by hand.", "report written", False),
+    ("F1", "Juni (only with --juni)", "Runs patch_walk_juni.py on the new walk (text patch: 4 hooks + load block) and the Juni preflight. Never fails the build: a page the patch cannot take is reported as DIFFERS (WARN).",
+     "patch applied and current; preflight not blocked; then run verify-juni-walk.mjs yourself and add the hike id to teleportHikes LAST", False),
 ]
 
 
@@ -277,7 +280,7 @@ def print_plan(trail_id: str, walk_id: str, hike_id: str, verify_only: bool) -> 
     print(f"\nWalk build plan: kit trail '{trail_id}' -> walks/{walk_id}/ for hike '{hike_id}'")
     print("Nothing below runs until you confirm. Each step prints [ ok ] / [warn] / [FAIL]; any FAIL stops the run.\n")
     phase = ""
-    names = {"A": "A. Prepare", "B": "B. Build (trail kit)", "C": "C. Verify", "D": "D. Integrate", "E": "E. Report"}
+    names = {"A": "A. Prepare", "B": "B. Build (trail kit)", "C": "C. Verify", "D": "D. Integrate", "E": "E. Report", "F": "F. Juni (optional)"}
     for sid, title, what, checks, net in PLAN:
         if sid[0] != phase:
             phase = sid[0]
@@ -512,7 +515,48 @@ def cmd_build(a) -> int:
     app_tests(run)
     rp = write_report(run, trail, walk_id, hike, "build")
     run.add("E1", "PASS", str(rp.relative_to(ROOT)))
+    if a.juni:
+        juni_step(run, WALKS / walk_id, hike_id)
+    else:
+        juni_reminder(walk_id, hike_id)
     return finish(run, rp)
+
+
+def juni_step(run: Run, walk_dir: Path, hike_id: str, preflight: bool = True) -> None:
+    """F1: put Juni on the new walk. Only ever PASS or WARN: Juni must never fail a walk build."""
+    walk_id = walk_dir.name
+    try:
+        import patch_walk_juni as pj  # same folder, standard library only
+        page = walk_dir / "index.html"
+        html = page.read_text(encoding="utf-8")
+        why = pj.problems(html)
+        if why:
+            run.add("F1", "WARN", f"DIFFERS, page left alone: {'; '.join(why)} (juni-kit/PITFALLS.md)")
+            return
+        new = pj.apply_fix(html)
+        if new != html:
+            page.write_text(new, encoding="utf-8", newline="\n")
+        if pj.apply_fix(new) != new or pj.START not in new:
+            run.add("F1", "WARN", "patched but --check would not pass: run patch_walk_juni.py " + walk_id + " --check")
+            return
+        note = f"patched (shared script {pj.shared_version() or 'version NOT FOUND'})"
+        if preflight:
+            code = subprocess.call(["node", str(ROOT / "scripts" / "juni-rollout-preflight.mjs"), walk_id])
+            note += "; preflight " + ("ok, review its WARNINGS above" if code == 0 else f"BLOCKED (exit {code})")
+            if code != 0:
+                run.add("F1", "WARN", note)
+                return
+        run.add("F1", "PASS", note)
+    except Exception as e:  # noqa: BLE001 - any Juni problem is a warning, never a failed build
+        run.add("F1", "WARN", f"Juni not applied: {e}")
+        return
+    print(f"      Next (by hand): node scripts/verify-juni-walk.mjs {walk_id} --out \"$TMPDIR/juni-check\"   (must print PASS {walk_id})")
+    print(f"      Only after PASS: node scripts/juni-teleport.mjs add {hike_id}   (adds it to teleportHikes in app/public/juni/lines.json)")
+
+
+def juni_reminder(walk_id: str, hike_id: str) -> None:
+    print(f"\nJuni is not on this walk yet. To add her: python3 pipeline/walks/patch_walk_juni.py {walk_id}, then follow juni-kit/NEW_HIKE.md"
+          f" (verify, then teleportHikes for '{hike_id}' last). Or re-run the build with --juni.")
 
 
 def write_failure_note(run: Run, trail: str, walk_id: str) -> None:
@@ -563,6 +607,7 @@ def main(argv=None) -> int:
     ap.add_argument("--verify-all", action="store_true", help="verify every walk in the manifest (no network, no writes)")
     ap.add_argument("--no-write", action="store_true", help="with --verify: do not rewrite profile.json and BUILD_REPORT.md")
     ap.add_argument("--no-tests", action="store_true", help="with --verify: skip the app tests")
+    ap.add_argument("--juni", action="store_true", help="after a build: put Juni on the new walk (step F1, never fails the build)")
     a = ap.parse_args(argv)
 
     if a.verify_all:

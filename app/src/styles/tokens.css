@@ -297,3 +297,37 @@
   --overlay: 20, 20, 19; /* badge and viewfinder tag sit on a photo, so they are dark in both themes (r, g, b) */
   --overlay-text: #faf9f5;
 }
+
+/* ---- Juni, the 2D guide (app/public/juni/): her outfit is the same in both themes; the bubble follows the theme ---- */
+:root {
+  --juni-ink: #1d1a17;
+  --juni-halo: #fffdf8; /* sticker outline round her and the paper of her sound effects */
+  --juni-skin: #f7d4b8;
+  --juni-blush: #f2958a;
+  --juni-blush-line: #c8564c;
+  --juni-hair: #4a2c20;
+  --juni-eye: #33231d;
+  --juni-iris: #7a4c34;
+  --juni-mouth: #7c2a25;
+  --juni-hat: #e6c77f;
+  --juni-hat-shade: #a98a45;
+  --juni-vest: #23807c; /* teal vest */
+  --juni-vest-shade: #1a625f;
+  --juni-tee: #f4ecda; /* cream tee and socks */
+  --juni-shorts: #6c7140; /* olive shorts */
+  --juni-shorts-shade: #4f532d;
+  --juni-bandana: #d03a31; /* red bandana */
+  --juni-pack: #3f7f3b; /* green daypack */
+  --juni-pack-shade: #2d5f2a;
+  --juni-boot: #7b4b2a;
+  --juni-beam: #9be7dc; /* teleport light */
+  --juni-brass: #c99a2e; /* compass charm */
+  --juni-map: #f1e3bf; /* folding trail map paper */
+  --juni-map-shade: #d8c393;
+  --juni-map-line: #5e7f55; /* map contours and peak */
+  --juni-whistle: #f2c230; /* trail whistle */
+  --juni-lanyard: #2e5a8f;
+  --juni-bubble-paper: var(--bg);
+  --juni-bubble-ink: var(--text);
+  --z-juni: 36; /* above page content and the flow pages' bars (30), below the random selector's top bar (40), panels and skip links */
+}
