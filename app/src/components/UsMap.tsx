@@ -152,12 +152,13 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
       apiRef.current = {
         zoomIn: () => m.zoomIn({ duration: reduceMotion() ? 0 : 250 }),
         zoomOut: () => m.zoomOut({ duration: reduceMotion() ? 0 : 250 }),
-        wholeUs: () => m.fitBounds(WHOLE_US, { padding: framePad(), duration: reduceMotion() ? 0 : 500 }),
+        // absolutePadding: a picked peak leaves focusPad on the map, and without it fitBounds adds that on top of framePad (map squeezed to the left)
+        wholeUs: () => m.fitBounds(WHOLE_US, { padding: framePad(), absolutePadding: true, duration: reduceMotion() ? 0 : 500 }),
         fit: (pts) => {
           if (!pts.length) return
           const b = new maplibregl.LngLatBounds()
           pts.forEach((p) => b.extend([p.lon, p.lat]))
-          m.fitBounds(b, { padding: framePad(), maxZoom: 6, duration: reduceMotion() ? 0 : 500 })
+          m.fitBounds(b, { padding: framePad(), absolutePadding: true, maxZoom: 6, duration: reduceMotion() ? 0 : 500 })
         },
         getView: () => ({ center: [m.getCenter().lng, m.getCenter().lat], zoom: m.getZoom(), padding: { ...m.getPadding() } }),
         flyTo: (lat, lon, done, zoom = 6) => {

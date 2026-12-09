@@ -34,7 +34,7 @@
   var nextQ = Math.floor(new Date().getMonth() / 3) + 2; if (nextQ > 4) nextQ = 1
   var ANY = { tLo: 20, tHi: 110, smoke: 20, rain: 40, travel: 16 }
   var S = {
-    city: 'SEA', q: nextQ, tLo: ANY.tLo, tHi: ANY.tHi, crowd: null, smoke: ANY.smoke, rain: ANY.rain, travel: ANY.travel,
+    city: '', q: nextQ, tLo: ANY.tLo, tHi: ANY.tHi, crowd: null, smoke: ANY.smoke, rain: ANY.rain, travel: ANY.travel,
     diff: { easy: true, moderate: true, hard: true },
     mode: 'pick', landed: null, month: 0
   }

@@ -15,7 +15,6 @@ const SECTIONS = [
   ['cost', 'How costs are made'],
   ['times', 'How hike times are made'],
   ['limits', 'Honest limits'],
-  ['advice', 'Advice vs data'],
 ] as const
 
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
@@ -30,7 +29,7 @@ export default function About() {
     const months = quarterMonths(index, hike.id, 3)
     const q = quarterValues(months)
     const tempOnly = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85] })
-    const withSmoke = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85], smoky: 3 })
+    const withSmoke = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 85], smoky: [0, 3] })
     return { hike, q, tempOnly, withSmoke, temp: tempOnly.factors.find((f) => f.key === 'temp')!, smoke: withSmoke.factors.find((f) => f.key === 'smoky')! }
   }, [data, index])
 
@@ -41,7 +40,6 @@ export default function About() {
       <p className="lede">
         Peak Finder answers three questions in order: <b>where</b> to hike, <b>when</b> (which quarter) and <b>how much</b> it will cost.
         Everything comes from free, public, <em>past</em> data (2015 to 2024, without 2020). We show <b>typical</b> values, never forecasts or price quotes.
-        Our pitch: <i>is the travel advice still true?</i> We check common advice against official numbers.
       </p>
       <nav aria-label="On this page" className="about-nav">
         {SECTIONS.map(([id, label]) => <button key={id} type="button" className="fit" onClick={() => go(id)}>{label}</button>)}
@@ -75,8 +73,8 @@ export default function About() {
       <section id="match" aria-labelledby="match-h">
         <h2 id="match-h">How match % works</h2>
         <p>
-          You set limits (a temperature range, the busiest crowd level, smoky days, wet days, travel time). For each limit that is switched on, a hike scores
-          <b> 1</b> inside it and the score falls in a straight line to <b>0</b> at a tolerance beyond it. The match is the average of the scores, times 100:
+          You set limits (the busiest crowd level, and a range with a lowest and a highest end for budget, temperature, smoky days, wet days and travel time). For each limit that is switched on, a hike scores
+          <b> 1</b> inside it and the score falls in a straight line to <b>0</b> at a tolerance beyond either end. The match is the average of the scores, times 100:
         </p>
         <p className="formula">match % = 100 × average over the limits you set of max(0, 1 − distance past the limit ÷ tolerance)</p>
         <table className="cptable about-table narrow">
@@ -85,9 +83,9 @@ export default function About() {
           <tbody>
             <tr><th scope="row">Temperature</th><td>{TOLERANCE.temp}°F outside your range</td></tr>
             <tr><th scope="row">Crowds</th><td>{TOLERANCE.crowd} levels busier (Quiet, Moderate, Busy are one level apart)</td></tr>
-            <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days more in the quarter</td></tr>
-            <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days more in the quarter</td></tr>
-            <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours longer</td></tr>
+            <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days outside your range in the quarter</td></tr>
+            <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days outside your range in the quarter</td></tr>
+            <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours outside your range</td></tr>
           </tbody>
         </table>
         <p className="fine">A limit left on "Any" is not counted. A factor with no data is left out of the match and the hike card says so. The tolerances are our starting values and will be tuned after user testing.</p>
@@ -163,23 +161,6 @@ export default function About() {
         </ul>
       </section>
 
-      <section id="advice" aria-labelledby="advice-h">
-        <h2 id="advice-h">Advice vs data</h2>
-        <p>Common travel advice, checked against official numbers.</p>
-        {data.advice.length === 0 && <p className="fine">No advice cards yet.</p>}
-        <ul className="about-advice">
-          {data.advice.map((a) => {
-            const hike = data.hikes.find((h) => h.id === a.hike_id)
-            return (
-              <li key={`${a.hike_id}-${a.claim}`}>
-                <p className="claim">“{a.claim}”{hike && <> <Link to={`/hike/${hike.id}`} className="fine">{hike.name}</Link></>}</p>
-                <p>{a.finding}</p>
-                <p className="fine">Source: <a href={a.url} target="_blank" rel="noreferrer">{a.source}</a></p>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
     </main>
   )
 }

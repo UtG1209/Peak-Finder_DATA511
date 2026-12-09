@@ -37,11 +37,18 @@ export interface Column {
   hazards: Hazard[]
 }
 
-type StripFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'q' | 'units'>
+type StripFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'q'>
 
 const SHARE = 3 // quarter limits on days are spread over 3 months: a month is marked when it alone is above one third
 
 const dayText = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} ${n === 1 ? 'day' : 'days'}`
+
+function dayCell(n: number, band: [number, number] | null, word: string): Cell {
+  if (band === null) return { text: dayText(n), state: 'none', note: '' }
+  if (n > band[1] / SHARE) return { text: dayText(n), state: 'past', note: `More than a third of your ${word} limit` }
+  if (n < band[0] / SHARE) return { text: dayText(n), state: 'past', note: `Less than a third of your ${word} minimum` }
+  return { text: dayText(n), state: 'ok', note: '' }
+}
 
 export function stripColumns(months: HikeMonth[], f: StripFilters, units: Units): Column[] {
   const sorted = [...months].sort((a, b) => a.month - b.month)
@@ -62,15 +69,11 @@ export function stripColumns(months: HikeMonth[], f: StripFilters, units: Units)
     const band = crowdBand(m.crowd_level)
     const crowd: Cell = { text: band[0].toUpperCase() + band.slice(1), state: f.crowd === null ? 'none' : crowdPast ? 'past' : 'ok', note: crowdPast ? 'Busier than you accept' : '' }
 
-    const smokyPast = f.smoke !== null && m.smoky_days > f.smoke / SHARE
-    const smoky: Cell = { text: dayText(m.smoky_days), state: f.smoke === null ? 'none' : smokyPast ? 'past' : 'ok', note: smokyPast ? 'More than a third of your smoky-day limit' : '' }
+    const smoky = dayCell(m.smoky_days, f.smoke, 'smoky-day')
 
     let wet: Cell
     if (missing.has('wet') || m.wet_days === null) wet = noStation
-    else {
-      const past = f.rain !== null && m.wet_days > f.rain / SHARE
-      wet = { text: dayText(m.wet_days), state: f.rain === null ? 'none' : past ? 'past' : 'ok', note: past ? 'More than a third of your wet-day limit' : '' }
-    }
+    else wet = dayCell(m.wet_days, f.rain, 'wet-day')
 
     const hazards: Hazard[] = []
     if (m.closed) hazards.push({ key: 'closed', text: 'Closed' })

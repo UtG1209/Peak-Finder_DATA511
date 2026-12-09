@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Keyboard-only flow, end to end: guide, Show hikes, a list row, the tile's Open button, the hike page (quarter, cost chart), Back.
+// Keyboard-only flow, end to end: guided start, Show hikes, a list row, the tile's Open button, the hike page (quarter, cost chart), Back.
 // And reduced motion: nothing animates when the user asks for less.
 
 /** Press Tab until the focused element satisfies `test` (evaluated in the page). Fails after `max` presses. */
@@ -15,14 +15,14 @@ async function tabTo(page: Page, testFn: string, what: string, max = 80, key = '
 const named = (sel: string, text: string) => `(el) => !!el.closest(${JSON.stringify(sel)}) && (el.getAttribute('aria-label') || el.textContent || '').trim().startsWith(${JSON.stringify(text)})`
 
 for (const size of [{ tag: 'desktop', width: 1400, height: 850 }, { tag: 'phone', width: 390, height: 844 }]) {
-  test(`keyboard only: guide to hike page and back, ${size.tag}`, async ({ page }) => {
+  test(`keyboard only: guided start to hike page and back, ${size.tag}`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height })
     await page.goto('./#/?from=SEA&q=3') // a home city, so the hike page has a cost chart
-    await expect(page.locator('.guide')).toBeVisible()
-    // 1. the guide's Show hikes button is reachable and works with Enter
-    await tabTo(page, named('.guide', 'Show hikes'), 'Show hikes in the guide')
+    await expect(page.locator('#mapPane')).toHaveClass(/blurred/)
+    // 1. the Show hikes button (rail on desktop, filters sheet on a phone) is reachable and works with Enter
+    await tabTo(page, `(el) => el.tagName === 'BUTTON' && el.offsetParent !== null && (el.textContent || '').trim().startsWith('Show hikes')`, 'Show hikes')
     await page.keyboard.press('Enter')
-    await expect(page.locator('.guide')).toHaveCount(0, { timeout: 30_000 }) // the map chunk starting up can block the page for seconds on software WebGL
+    await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/, { timeout: 30_000 }) // the map chunk starting up can block the page for seconds on software WebGL
     await expect(page).toHaveURL(/go=1/)
     // 2. focus order: the rail (and list) come before the map controls
     // 3. a list row selects the hike and opens the tile

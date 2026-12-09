@@ -1,6 +1,7 @@
 // Match % model (CLAUDE.md section 5). Pure functions: no React, no fetching.
 //
 // match = 100 * mean over active factors of max(0, 1 - distance_past_limit / tolerance)
+// Every limit is a band [lowest, highest]: the distance counts on whichever side the value falls.
 // A factor is "active" when the user set a limit for it AND data exists. Sliders on "Any"
 // are not counted; factors with missing data are left out and listed in `skipped`.
 import type { HikeMonth, Travel } from '../data/schema'
@@ -14,7 +15,7 @@ export const TOLERANCE: Record<FactorKey, number> = {
   smoky: 5, // smoky days in the quarter
   wet: 10, // wet days in the quarter
   travel: 2, // hours door to trailhead
-  budget: 500, // dollars over the budget (typical trip for 2 people, 3 nights)
+  budget: 500, // dollars over the budget (typical trip for the chosen people and nights, default 1 and 1)
 }
 
 /** Crowd bands: crowd_level < 0.4 quiet, < 0.7 moderate, else busy. */
@@ -26,14 +27,14 @@ export interface Limits {
   /** Comfortable daytime high band in °F, inclusive. null = Any. */
   temp: [number, number] | null
   crowd: CrowdLimit
-  /** Max smoky days in the quarter. null = Any. */
-  smoky: number | null
-  /** Max wet days in the quarter. null = Any. */
-  wet: number | null
-  /** Max door-to-trailhead hours. null = Any or no home city. */
-  travelHr: number | null
-  /** Max typical trip cost in dollars (2 travellers, 3 nights, default mode). null = Any or no home city. */
-  budget: number | null
+  /** Smoky days in the quarter. null = Any. */
+  smoky: [number, number] | null
+  /** Wet days in the quarter. null = Any. */
+  wet: [number, number] | null
+  /** Door-to-trailhead hours. null = Any or no home city. */
+  travelHr: [number, number] | null
+  /** Typical trip cost in dollars (chosen travellers and nights, default 1 and 1, default mode). null = Any or no home city. */
+  budget: [number, number] | null
 }
 
 export const NO_LIMITS: Limits = { temp: null, crowd: null, smoky: null, wet: null, travelHr: null, budget: null }
@@ -64,6 +65,8 @@ export interface FactorResult {
   /** 0..1 */
   score: number
   active: boolean
+  /** The value sits under the band's lowest end (too cold, too few wet days, too cheap...). */
+  below?: boolean
   /** Why the factor is not counted: 'any' (no limit), 'missing' (no data), 'no-city'. */
   skippedBecause?: 'any' | 'missing' | 'no-city'
 }
@@ -114,6 +117,8 @@ export function quarterValues(months: HikeMonth[]): QuarterValues {
 export const travelHours = (t: Travel): number => (t.default_mode === 'fly' ? t.fly_drive_hr : t.drive_hr)
 
 const score = (distancePast: number, tolerance: number) => Math.max(0, 1 - distancePast / tolerance)
+const outside = (v: number, band: [number, number]) => Math.max(band[0] - v, v - band[1])
+const usd = (x: number) => `$${x.toLocaleString('en-US')}`
 const CROWD_LIMIT_LABEL = ['Quiet', 'Moderate', 'Busy']
 
 /**
@@ -154,30 +159,31 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
     factors.push({ key, value, limit: limitLabel, distancePast, tolerance, score: sc, active: true })
   }
 
-  const [lo, hi] = limits.temp ?? [0, 0]
-  add('temp', q.temp, limits.temp ? `${lo}–${hi}°F` : null, limits.temp !== null, (v) => Math.max(lo - v, v - hi), false, {
-    values: months.map((m) => m.tmax_p50),
-    past: (v) => Math.max(lo - v, v - hi),
-    tolerance: TOLERANCE.temp,
-  })
+  type Monthly = (number | null)[]
+  // Worst-month check: a month is judged against the same band (temperature) or a third of it (day counts), with a third of the tolerance.
+  const bandAdd = (key: FactorKey, value: number | null, band: [number, number] | null, fmt: (x: number) => string, noCity = false, monthlyValues?: Monthly) => {
+    const label = band === null ? null : `${fmt(band[0])}–${fmt(band[1])}`
+    const third = key === 'temp' ? 1 : 3
+    const monthly = monthlyValues && band
+      ? { values: monthlyValues, past: (v: number) => outside(v, [band[0] / third, band[1] / third] as [number, number]), tolerance: TOLERANCE[key] / (key === 'temp' ? 1 : 3) }
+      : undefined
+    add(key, value, label, band !== null, (v) => outside(v, band ?? [v, v]), noCity, monthly)
+    const added = factors[factors.length - 1]
+    if (added.active && band !== null && value !== null && value < band[0]) added.below = true
+  }
+
+  bandAdd('temp', q.temp, limits.temp, (x) => `${x}°F`, false, months.map((m) => m.tmax_p50))
 
   const crowdValue = q.crowd === null ? null : crowdLevel(q.crowd)
   const crowdCap = limits.crowd === null ? 0 : limits.crowd + 1
   add('crowd', crowdValue, limits.crowd === null ? null : CROWD_LIMIT_LABEL[limits.crowd], limits.crowd !== null, (v) => v - crowdCap)
 
-  // Day counts: one month is judged against a third of the quarter's limit and a third of its tolerance.
-  const share = (cap: number | null, key: 'smoky' | 'wet', values: (number | null)[]) => ({
-    values,
-    past: (v: number) => v - (cap ?? 0) / 3,
-    tolerance: TOLERANCE[key] / 3,
-  })
-  add('smoky', q.smoky, limits.smoky === null ? null : `${limits.smoky} days`, limits.smoky !== null, (v) => v - (limits.smoky ?? 0), false, share(limits.smoky, 'smoky', months.map((m) => m.smoky_days)))
-  add('wet', q.wet, limits.wet === null ? null : `${limits.wet} days`, limits.wet !== null, (v) => v - (limits.wet ?? 0), false, share(limits.wet, 'wet', months.map((m) => m.wet_days)))
+  bandAdd('smoky', q.smoky, limits.smoky, (x) => `${x} days`, false, months.map((m) => m.smoky_days))
+  bandAdd('wet', q.wet, limits.wet, (x) => `${x} days`, false, months.map((m) => m.wet_days))
 
   const hours = travel ? travelHours(travel) : null
-  add('travel', hours, limits.travelHr === null ? null : `${limits.travelHr} h`, limits.travelHr !== null, (v) => v - (limits.travelHr ?? 0), limits.travelHr === null)
-
-  add('budget', tripTotal, limits.budget === null ? null : `$${limits.budget.toLocaleString('en-US')}`, limits.budget !== null, (v) => v - (limits.budget ?? 0), limits.budget === null)
+  bandAdd('travel', hours, limits.travelHr, (x) => `${x} h`, limits.travelHr === null)
+  bandAdd('budget', tripTotal, limits.budget, usd, limits.budget === null)
 
   const active = factors.filter((f) => f.active)
   const matchValue = active.length ? (100 * sum(active.map((f) => f.score))) / active.length : 100

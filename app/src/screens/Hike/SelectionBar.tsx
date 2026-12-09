@@ -1,16 +1,14 @@
 // "Your selection" (v2): the sticky bar under the hero. Quarter (URL `q`), month and checkpoint (the linked selection every chart reads),
-// and the trip assumptions in words. One tab stop per group; Left and Right step inside the quarter group. Look: selectionBar.css.
+// and a temperature display toggle. One tab stop per group; Left and Right step inside the quarter group. Look: selectionBar.css.
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import type { Hike, HikeMonth, Quarter } from '../../data/schema'
 import { Icon } from '../../components/Icon'
-import { cityByCode } from '../../lib/cities'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { stepMonth } from '../../lib/stepMonth'
 import { checkpointLabel } from '../../lib/trail'
 import { useFilters } from '../../lib/useFilters'
 import { defaultStartMin, formatClock, speedFactorFor, timeline } from '../../models/checkpoints'
-import type { TravelMode } from '../../models/cost'
-import { fmtNights } from '../../lib/money'
+import type { Units } from '../../lib/units'
 import { useSelection } from './selectionContext'
 import { useProfile } from './useProfile'
 import './selectionBar.css'
@@ -19,12 +17,9 @@ interface Props {
   hike: Hike
   /** The three months of each quarter, index 0 = Q1 (the middle month's sunrise sets the default start time). */
   quarterMonths: HikeMonth[][]
-  travellers?: number
-  nights?: number
-  mode?: TravelMode
 }
 
-export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: Props) {
+export function SelectionBar({ hike, quarterMonths }: Props) {
   const [filters, update] = useFilters()
   const { month, setMonth, checkpoint, startOverride, speedKmh } = useSelection()
   const profile = useProfile(hike.id)
@@ -49,13 +44,7 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
     requestAnimationFrame(() => segRef.current?.querySelector<HTMLButtonElement>(`[data-q="${q}"]`)?.focus())
   }
 
-  const city = cityByCode(filters.from)?.name
-  const trip = [
-    city ? `From ${city}` : 'No home city',
-    travellers != null ? `${travellers} ${travellers === 1 ? 'traveller' : 'travellers'}` : null,
-    nights != null ? fmtNights(nights) : null,
-    city && mode ? mode : null,
-  ].filter(Boolean).join(', ')
+  const tempUnits: Units = filters.tempUnits ?? filters.units
 
   return (
     <div className="selbar" role="region" aria-label="Your selection">
@@ -84,7 +73,15 @@ export function SelectionBar({ hike, quarterMonths, travellers, nights, mode }: 
           </button>
         </div>
       )}
-      <span className="selbar-note">{trip}. Every chart follows this.</span>
+      <button
+        type="button"
+        className="selbar-unit"
+        aria-label={`Show °${tempUnits === 'metric' ? 'F' : 'C'} (${tempUnits === 'metric' ? 'Fahrenheit' : 'Celsius'})`}
+        aria-pressed={tempUnits === 'metric'}
+        onClick={() => update({ tempUnits: tempUnits === 'metric' ? 'us' : 'metric' })}
+      >
+        Show °{tempUnits === 'metric' ? 'F' : 'C'}
+      </button>
     </div>
   )
 }

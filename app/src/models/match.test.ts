@@ -50,7 +50,7 @@ describe('computeMatch', () => {
   it('averages only the active factors', () => {
     // temp perfect (100), smoky 5 days over a limit of 0 -> 0 => mean 50
     const months = q([{ smoky_days: 2 }, { smoky_days: 2 }, { smoky_days: 1 }])
-    const r = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 90], smoky: 0 })
+    const r = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 90], smoky: [0, 0] })
     expect(r.match).toBeCloseTo(50)
     expect(r.factors.filter((f) => f.active)).toHaveLength(2)
   })
@@ -58,7 +58,15 @@ describe('computeMatch', () => {
   it('sums smoky and wet days over the quarter', () => {
     const months = q([{ wet_days: 4 }, { wet_days: 4 }, { wet_days: 4 }])
     // 12 wet days vs limit 7 -> 5 past, tolerance 10 -> 0.5
-    expect(computeMatch(months, null, { ...NO_LIMITS, wet: 7 }).match).toBeCloseTo(50)
+    expect(computeMatch(months, null, { ...NO_LIMITS, wet: [0, 7] }).match).toBeCloseTo(50)
+  })
+
+  it('scores days under the lowest end the same way as days over the highest', () => {
+    const months = q([{ wet_days: 1 }, { wet_days: 1 }, { wet_days: 1 }])
+    // 3 wet days vs a band of 8-20 -> 5 under, tolerance 10 -> 0.5
+    const r = computeMatch(months, null, { ...NO_LIMITS, wet: [8, 20] })
+    expect(r.match).toBeCloseTo(50)
+    expect(r.factors.find((f) => f.key === 'wet')!.below).toBe(true)
   })
 
   it('scores crowds by band steps: a Busy park under a Quiet limit is far past it', () => {
@@ -72,17 +80,17 @@ describe('computeMatch', () => {
 
   it('uses the default mode for travel and ignores the limit when no city is chosen', () => {
     // Seattle -> Angels Landing: default mode "fly" = 6.4 h; limit 4 h -> 2.4 h past, tolerance 2 -> 0
-    const r = computeMatch(angelsQ3, travelSeaAngels, { ...NO_LIMITS, travelHr: 4 })
+    const r = computeMatch(angelsQ3, travelSeaAngels, { ...NO_LIMITS, travelHr: [0, 4] })
     expect(r.factors.find((f) => f.key === 'travel')!.value).toBe(6.4)
     expect(r.match).toBe(0)
-    const noCity = computeMatch(angelsQ3, null, { ...NO_LIMITS, travelHr: 4 })
+    const noCity = computeMatch(angelsQ3, null, { ...NO_LIMITS, travelHr: [0, 4] })
     expect(noCity.match).toBe(100)
     expect(noCity.factors.find((f) => f.key === 'travel')!.active).toBe(false)
   })
 
   it('leaves out factors with missing data and lists them', () => {
     const months = q([{ tmax_p50: null, wet_days: null, missing: ['temp', 'wet'] }, { tmax_p50: null, wet_days: null, missing: ['temp', 'wet'] }, { tmax_p50: null, wet_days: null, missing: ['temp', 'wet'] }])
-    const r = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 80], wet: 5, smoky: 3 })
+    const r = computeMatch(months, null, { ...NO_LIMITS, temp: [60, 80], wet: [0, 5], smoky: [0, 3] })
     expect(r.skipped.sort()).toEqual(['temp', 'wet'])
     expect(r.factors.filter((f) => f.active).map((f) => f.key)).toEqual(['smoky'])
     expect(r.match).toBe(100)
@@ -103,12 +111,12 @@ describe('worst-month check, dealbreakers, closed months', () => {
   })
   it('judges one month of smoke against a third of the limit and a third of the tolerance', () => {
     const months = q([{ smoky_days: 3 }, { smoky_days: 0 }, { smoky_days: 0 }]) // limit 3: quarter fine, month cap 1, past 2, tol 5/3
-    const r = computeMatch(months, null, { ...NO_LIMITS, smoky: 3 })
+    const r = computeMatch(months, null, { ...NO_LIMITS, smoky: [0, 3] })
     expect(r.match).toBeCloseTo(50) // 0.5*1 + 0.5*0
     expect(r.dealbreakers).toEqual([])
   })
   it('lists the factors at 0 as dealbreakers', () => {
-    const r = computeMatch(angelsQ3, null, { ...NO_LIMITS, temp: [60, 85], smoky: 3 })
+    const r = computeMatch(angelsQ3, null, { ...NO_LIMITS, temp: [60, 85], smoky: [0, 3] })
     expect(r.dealbreakers).toEqual(['temp'])
     expect(r.greyed).toBe(true)
     expect(computeMatch(angelsQ3, null, NO_LIMITS).dealbreakers).toEqual([])
@@ -127,16 +135,23 @@ describe('bestQuarter', () => {
 
 describe('budget limit', () => {
   it('scores 1 inside the budget and falls to 0 at $500 over', () => {
-    const inside = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 2800)
+    const inside = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: [500, 3000] }, 2800)
     expect(inside.factors.find((f) => f.key === 'budget')!.score).toBe(1)
-    const over = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 3250)
+    const over = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: [500, 3000] }, 3250)
     expect(over.match).toBeCloseTo(50)
-    const way = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, 3600)
+    const way = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: [500, 3000] }, 3600)
     expect(way.greyed).toBe(true)
+  })
+  it('also scores a trip that costs less than the lowest end', () => {
+    const under = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: [2000, 3000] }, 1750)
+    const budget = under.factors.find((f) => f.key === 'budget')!
+    expect(budget.score).toBeCloseTo(0.5)
+    expect(budget.below).toBe(true)
+    expect(budget.limit).toBe('$2,000–$3,000')
   })
   it('is left out without a limit or without a cost', () => {
     expect(computeMatch(angelsQ3, null, NO_LIMITS, 5000).factors.find((f) => f.key === 'budget')!.active).toBe(false)
-    const noCost = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: 3000 }, null)
+    const noCost = computeMatch(angelsQ3, null, { ...NO_LIMITS, budget: [500, 3000] }, null)
     expect(noCost.factors.find((f) => f.key === 'budget')!.active).toBe(false)
     expect(noCost.skipped).toContain('budget')
   })

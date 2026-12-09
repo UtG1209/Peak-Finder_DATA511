@@ -21,7 +21,7 @@ async function mapReady(page: Page) {
 }
 
 const SHOTS: { name: string; url: string; phoneOnly?: boolean; element?: string; ready: (p: Page) => Promise<void> }[] = [
-  { name: '1-guide', url: './#/', ready: async (p) => { await expect(p.locator('.guide')).toBeVisible() } },
+  { name: '1-guide', url: './#/', ready: async (p) => { await expect(p.locator('.stepcue')).toBeVisible() } },
   { name: '2-explore', url: './#/?from=SEA&q=3&go=1', ready: mapReady },
   { name: '3-selected', url: './#/?from=SEA&q=3&go=1&pick=angels-landing', ready: mapReady },
   {

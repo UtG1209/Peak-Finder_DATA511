@@ -84,27 +84,6 @@ test('map controls are 44 px targets with names and drive the map', async ({ pag
   }
   await ctl.getByRole('button', { name: 'Zoom in' }).click()
   await ctl.getByRole('button', { name: 'Whole US' }).click()
-  await page.getByRole('button', { name: '3D view' }).click()
-  await expect(ctl).toBeHidden() // the 3D view has its own Reset view
-})
-
-test('3D scene recolours on theme toggle (canvas pixels change) without a new canvas', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto(`${URL_GO}&view=3d`)
-  const canvas = page.locator('#mapPane canvas.v3d-canvas')
-  await expect(canvas).toHaveAttribute('data-ready', '1')
-  await page.waitForTimeout(800)
-  await canvas.evaluate((c) => ((c as HTMLElement).dataset.mark = 'same'))
-  const box = (await canvas.boundingBox())!
-  const x = box.x + box.width / 2 - 12
-  const y = box.y + box.height / 2 - 12
-  const dark = await dominantColor(page, x, y)
-  await page.getByRole('button', { name: 'Dark theme' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.waitForTimeout(800)
-  const light = await dominantColor(page, x, y)
-  expect(near(light, dark, 20), `3D ground ${dark} -> ${light}`).toBe(false)
-  await expect(canvas).toHaveAttribute('data-mark', 'same')
 })
 
 test('with WebGL blocked the map pane explains it and the ranked list still works', async ({ page }) => {
@@ -117,7 +96,7 @@ test('with WebGL blocked the map pane explains it and the ranked list still work
   })
   await page.goto(URL_GO)
   await expect(page.locator('.map-fail-msg')).toContainText('The map needs WebGL')
-  await expect(page.locator('.map-fail-msg')).toContainText('The ranked list on the left has every hike')
+  await expect(page.locator('.map-fail-msg')).toContainText('The ranked list on the left can show every hike')
   await expect(page.locator('.ranked li')).toHaveCount(23)
   await page.locator('.ranked li').first().hover() // the page is alive
   await expect(page.locator('#count')).toBeVisible()

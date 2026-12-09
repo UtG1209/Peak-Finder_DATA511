@@ -8,12 +8,12 @@ import { Icon } from '../../components/Icon'
 import { costFor } from '../../data/loaders'
 import type { CostRow, CostSource, Meta, Quarter, Travel } from '../../data/schema'
 import { CITIES } from '../../lib/cities'
-import { modeSpreads, partSpreads, spreadAnswer, SPREAD_LABEL, type SpreadPart } from '../../lib/costSpread'
+import { modeSpreads, partSpreads, SPREAD_LABEL, type SpreadPart } from '../../lib/costSpread'
 import { whatIf } from '../../lib/costWhatIf'
 import { distanceLine, driveFacts, speedLine } from '../../lib/driveFacts'
 import type { FilterState } from '../../lib/filters'
 import { fmtNights, fmtNightsNum, usd } from '../../lib/money'
-import type { CostLine, TravelMode, TripCost } from '../../models/cost'
+import { tripCost, type CostLine, type TravelMode, type TripCost } from '../../models/cost'
 import { QUARTERS } from '../../lib/quarters'
 import './cost.css'
 
@@ -58,7 +58,26 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
   const rows = filters.from ? partSpreads(costs) : null
   const rowsByQuarter = filters.from ? ([1, 2, 3, 4] as Quarter[]).map((q) => costFor(index, hikeId, filters.from!, q)) : []
   const modes = filters.from ? modeSpreads(rowsByQuarter, { travellers, nights }) : []
-  const answer = spreadAnswer(rows)
+  const selectedCost = costs[filters.q - 1] ?? null
+  const selectedRow = rowsByQuarter[filters.q - 1] ?? null
+  const selectedModes = selectedRow
+    ? {
+        fly: tripCost(selectedRow, { travellers, nights, mode: 'fly' }),
+        drive: tripCost(selectedRow, { travellers, nights, mode: 'drive' }),
+      }
+    : null
+  const largestPart = selectedCost
+    ? ([
+        ['Transport', selectedCost.transport], ['Lodging', selectedCost.lodging], ['Food', selectedCost.food],
+        ['Entry and permit', selectedCost.activity], ['Buffer and other', selectedCost.buffer],
+      ] as const).reduce((largest, part) => part[1] > largest[1] ? part : largest)
+    : null
+  const answer = selectedCost && largestPart
+    ? {
+        title: `About ${usd(selectedCost.total)} in ${QUARTER_NAME[filters.q]}`,
+        detail: `${largestPart[0]} is the biggest part, ${Math.round((largestPart[1] / selectedCost.total) * 100)}% of this trip.`,
+      }
+    : null
   const deltas = row ? whatIf(row, { travellers, nights, mode }, travel) : []
   const src = data.meta.cost_sources
   const close = () => {
@@ -67,17 +86,15 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
     el?.focus()
   }
   const hrs = (m: TravelMode) => (travel ? `, ${(m === 'fly' ? travel.fly_drive_hr : travel.drive_hr).toFixed(1)} h` : '')
-  const srcLink = (k: keyof typeof src) => (src[k].url ? <a href={src[k].url} target="_blank" rel="noreferrer">{src[k].label}</a> : src[k].label)
   // the detail under the chart: the four quarterly numbers behind the row, and the sources of its line items
   const activePart = active && (SPREAD_LABEL as Record<string, string>)[active] ? (active as SpreadPart) : null
   const activeSpread = active ? (rows?.find((r) => r.key === active)?.spread ?? modes.find((m) => `mode-${m.mode}` === active)?.total ?? null) : null
   const activeName = active ? (rows?.find((r) => r.key === active)?.label ?? (active.startsWith('mode-') ? `Whole trip, ${active === 'mode-fly' ? 'flying' : 'driving'}` : '')) : ''
-  const activeLines: CostLine[] = activePart && activePart !== 'buffer' ? (costs.find((c) => c)?.lines[activePart] ?? []) : []
+  const activeLines: CostLine[] = activePart && activePart !== 'buffer' ? (costs[filters.q - 1]?.lines[activePart] ?? []) : []
 
   return (
     <section aria-labelledby="cost-h" className="costsec">
       <div className="cost-sh">
-        <p className="eyebrow">How much</p>
         <h2 id="cost-h">{answer ? answer.title : 'What it costs'}</h2>
         {answer && <p className="cost-ans" aria-live="polite">{answer.detail} A typical trip from past years, for {travellers} {travellers === 1 ? 'traveller' : 'travellers'} and {fmtNights(nights)}.</p>}
       </div>
@@ -87,16 +104,13 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
             <p className="empty-cost">Pick a home city in the What if panel to see the typical cost and how much it varies between quarters.</p>
           ) : (
             <>
-              <CostSpread rows={rows} modes={modes} mode={mode} active={active} onSelect={setActive} />
-              <p className="cost-cap">
-                Average and variance across the four quarters, from past data. Fares: {srcLink('fare')}. Lodging and meals: {srcLink('lodging')}. Gas: {srcLink('gas')}. Rental car: {srcLink('car')}. Fuel economy: {srcLink('mpg')}. Fees: {srcLink('fees')}.
-              </p>
+              <CostSpread rows={rows} modes={modes} mode={mode} selectedQuarter={filters.q} selectedCosts={selectedModes} active={active} onSelect={setActive} />
               <aside className="costdetail" aria-live="polite">
                 {active && activeSpread ? (
                   <>
                     <div className="cd-head"><h3>{activeName}<span className="cd-amt">{usd(activeSpread.avg)} on average</span></h3><button type="button" className="icon-btn" aria-label="Close details" onClick={close}><Icon name="close" /></button></div>
                     <ul>
-                      <li><span>Quarter by quarter</span><b>{activeSpread.values.map((v, i) => `Q${i + 1} ${usd(v)}`).join(', ')}</b></li>
+                      <li><span>Quarter by quarter</span><b>{activeSpread.quarters.map((q, i) => `Q${q} ${usd(activeSpread.values[i])}`).join(', ')}</b></li>
                       <li><span>Variance, in dollars squared</span><b>{Math.round(activeSpread.variance).toLocaleString('en-US')}</b><small>Standard deviation {usd(activeSpread.sd)}, {(activeSpread.cv * 100).toFixed(1)}% of the average.</small></li>
                       {activePart === 'buffer' && <li><span>A fixed 15% on top of everything else, for the unexpected</span></li>}
                       {activeLines.map((l) => {
@@ -109,7 +123,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
                         )
                       })}
                     </ul>
-                    {activeLines.length > 0 && <p className="fine">Line items shown for the first quarter.</p>}
+                    {activeLines.length > 0 && <p className="fine">Line items shown for {QUARTER_NAME[filters.q]}.</p>}
                   </>
                 ) : (
                   <>

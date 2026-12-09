@@ -6,7 +6,7 @@ import { useData } from '../../data/DataContext'
 import { Icon } from '../../components/Icon'
 import { costFor, quarterMonths, travelFor } from '../../data/loaders'
 import type { Quarter } from '../../data/schema'
-import { toLimits } from '../../lib/filters'
+import { toLimits, tripOf } from '../../lib/filters'
 import { QUARTERS } from '../../lib/quarters'
 import { useFilters } from '../../lib/useFilters'
 import { tripTotal } from '../../lib/tripBudget'
@@ -16,7 +16,6 @@ import { headline } from '../../models/headline'
 import { CITIES } from '../../lib/cities'
 import { fmtTemp } from '../../lib/units'
 import { tripCost, type TravelMode } from '../../models/cost'
-import { AdviceCard } from './AdviceCard'
 import { SelectionProvider } from './selection'
 import { FitSection } from './FitSection'
 import { HikeFacts, HikeHeader } from './HikeHeader'
@@ -37,7 +36,7 @@ export default function Hike() {
 
 function HikePage() {
   const { id } = useParams()
-  const { data, index } = useData()
+  const { index } = useData()
   const [filters, update] = useFilters()
   const hike = id ? index.hikeById.get(id) : undefined
 
@@ -63,7 +62,7 @@ function HikePage() {
   const mode: TravelMode = modePick ?? travel?.default_mode ?? 'fly'
 
   const matches = useMemo(
-    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q))) : []),
+    () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q, tripOf(filters)))) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hike, index, travel, filters.temp, filters.crowd, filters.smoke, filters.rain, filters.travel, filters.budget, filters.from],
   )
@@ -89,16 +88,16 @@ function HikePage() {
   const best = (bestQuarter(matches.map((m) => m.match), costs.map((c) => c?.total ?? null)) + 1) as Quarter
   const sel = QUARTERS[filters.q - 1]
   const bestValues = quarterValues(byQuarter[best - 1])
+  const tempUnits = filters.tempUnits ?? filters.units
   const answer = headline({
     matches: matches.map((m) => m.match),
     costs: costs.map((c) => c?.total ?? null),
     best,
     anyLimit: Object.values(limits).some((v) => v !== null),
-    high: bestValues.temp == null ? null : fmtTemp(bestValues.temp, filters.units),
+    high: bestValues.temp == null ? null : fmtTemp(bestValues.temp, tempUnits),
     smoky: bestValues.smoky,
     city: CITIES.find((c) => c.code === filters.from)?.name ?? null,
   })
-  const advice = data.advice.find((a) => a.hike_id === hike.id)
   const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name })
 
   const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })
@@ -106,7 +105,7 @@ function HikePage() {
 
   return (
     <main className="hikepage">
-      <div className="hp-wrap hp-navwrap"><HikeNav backTo={backTo} hasAdvice={!!advice} /></div>
+      <div className="hp-wrap hp-navwrap"><HikeNav backTo={backTo} /></div>
 
       <HikeHeader
         hike={hike}
@@ -120,24 +119,30 @@ function HikePage() {
         {...stats}
       />
 
+      <div className="hp-facts-wrap"><HikeFacts hike={hike} units={filters.units} /></div>
+
       <div className="hp-wrap">
-        <HikeFacts hike={hike} units={filters.units} walkHref={walkHref} seasonLabel={sel.season} onWalkStart={startWalk} />
-        <SelectionBar hike={hike} quarterMonths={byQuarter} travellers={travellers} nights={nights} mode={mode} />
+        <SelectionBar hike={hike} quarterMonths={byQuarter} />
 
-        <div className="hp-sec" id="when"><FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} /></div>
+        <div className="hp-sec" id="when">
+          <div className="hp-sec-label"><span>1</span><span aria-hidden="true">|</span><span>WHEN TO GO</span></div>
+          <FitSection matches={matches} best={best} months={byQuarter[filters.q - 1]} filters={filters} onQuarter={(q) => update({ q })} hike={hike} year={byQuarter.flat()} costs={costs.map((c) => c?.total ?? null)} />
+        </div>
 
-        {advice && <div className="hp-sec" id="advice"><AdviceCard advice={advice} /></div>}
+        <div className="hp-sec" id="trail">
+          <p className="hp-sec-label"><span>2</span><span aria-hidden="true">|</span><span>YOUR ROUTE</span></p>
+          <TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} />
+        </div>
 
-        <div className="hp-sec" id="trail"><TrailSection hike={hike} quarterMonths={byQuarter} q={filters.q} units={filters.units} /></div>
+        <div className="hp-sec" id="cost">
+          <p className="hp-sec-label"><span>3</span><span aria-hidden="true">|</span><span>TRIP COST</span></p>
+          <CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} />
+        </div>
 
-        <div className="hp-sec" id="cost"><CostSection hikeId={hike.id} filters={filters} update={update} travel={travel} costs={costs} travellers={travellers} nights={nights} mode={mode} onTravellers={setTravellers} onNights={setNights} onMode={setModePick} /></div>
-
-        <div className="hp-sec" id="similar"><SimilarHikes hike={hike} /></div>
+        <div className="hp-sec" id="similar">
+          <SimilarHikes hike={hike} />
+        </div>
       </div>
-
-      <footer className="hp-wrap">
-        <p className="fine hp-foot">Every number on this page is typical, from past years (not a forecast or a price quote). <Link to="/about">How the numbers are made: About the data</Link>.</p>
-      </footer>
 
     </main>
   )

@@ -40,15 +40,21 @@ describe('stripColumns', () => {
   })
 
   it('quarter day limits: a month is marked when it alone is above a third of the limit', () => {
-    const cols = stripColumns(year((m) => ({ smoky_days: m === 8 ? 4 : 0.2, wet_days: m === 8 ? 12 : 2 })), { ...open, smoke: 6, rain: 15 }, 'us')
+    const cols = stripColumns(year((m) => ({ smoky_days: m === 8 ? 4 : 0.2, wet_days: m === 8 ? 12 : 2 })), { ...open, smoke: [0, 6], rain: [0, 15] }, 'us')
     expect(cols[7].smoky.state).toBe('past') // 4 > 6 / 3
     expect(cols[6].smoky.state).toBe('ok')
     expect(cols[7].wet.state).toBe('past') // 12 > 15 / 3
     expect(cols[6].wet.state).toBe('ok')
   })
 
+  it('a month under a third of the lowest end is marked too', () => {
+    const cols = stripColumns(year((m) => ({ wet_days: m === 8 ? 1 : 5 })), { ...open, rain: [9, 30] }, 'us')
+    expect(cols[7].wet).toMatchObject({ state: 'past', note: 'Less than a third of your wet-day minimum' }) // 1 < 9 / 3
+    expect(cols[6].wet.state).toBe('ok')
+  })
+
   it('no station: grey cells that say why, and they are never marked past', () => {
-    const cols = stripColumns(year(() => ({ tmax_p50: null, tmax_p25: null, tmax_p75: null, wet_days: null, heat_days: null, snow_days: null, missing: ['temp', 'wet'] })), { ...open, temp: [60, 85], rain: 5 }, 'us')
+    const cols = stripColumns(year(() => ({ tmax_p50: null, tmax_p25: null, tmax_p75: null, wet_days: null, heat_days: null, snow_days: null, missing: ['temp', 'wet'] })), { ...open, temp: [60, 85], rain: [0, 5] }, 'us')
     expect(cols[0].temp).toMatchObject({ state: 'missing', note: 'No station within 50 km' })
     expect(cols[0].wet).toMatchObject({ state: 'missing', note: 'No station within 50 km' })
     expect(cols[0].hazards).toEqual([])

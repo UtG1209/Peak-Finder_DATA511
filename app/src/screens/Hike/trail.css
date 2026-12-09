@@ -4,7 +4,7 @@
 
 /* answer first */
 .trailsec .tr-sh { display: flex; flex-direction: column; gap: var(--space-1); }
-.trailsec .tr-sh h2 { margin: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-snug) var(--font-display); }
+.trailsec .tr-sh h2 { margin: 0; padding: 0; border: 0; font: var(--fw-medium) var(--fs-h2) / var(--lh-snug) var(--font-display); }
 .trailsec .tr-ans { margin: 0; max-width: 62ch; font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); color: var(--text-body); text-wrap: pretty; }
 .trailsec .tr-hz { display: inline-flex; align-items: flex-start; gap: var(--space-2); align-self: flex-start; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-3); background: var(--hazard-soft); color: var(--hazard); font-size: var(--fs-body); font-weight: var(--fw-medium); max-width: 72ch; }
 .trailsec .tr-hz .icon { color: var(--hazard); margin-top: 1px; }
@@ -48,6 +48,8 @@
 /* scrubber */
 .trailsec .scrub-range { display: flex; flex-direction: column; gap: var(--space-1); }
 .trailsec .scrub-range input { width: 100%; height: var(--hit); margin: 0; accent-color: var(--accent); }
+.trailsec .tr-play { display: flex; margin-top: var(--space-2); }
+.trailsec .tr-play .tr-btn { flex: none; }
 
 /* daylight band */
 .trailsec .daylightband { border: 0; }

@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Explore interactions added with the restyle: quarter re-sort, the designed empty state, the guide.
+// Explore interactions added with the restyle: quarter re-sort, the designed empty state, the guided start.
 const names = (page: Page) => page.locator('.ranked li .name').allTextContents()
 
 test('changing the quarter keeps 23 rows and can change the order', async ({ page }) => {
   await page.goto('./#/?from=SEA&q=1&temp=60-80&go=1')
+  await expect(page.locator('.ranked li')).toHaveCount(7) // few hikes at 100%, so the list is topped up to seven
+  await page.getByRole('button', { name: 'Show all 23 hikes' }).click()
   await expect(page.locator('.ranked li')).toHaveCount(23)
   const q1 = await names(page)
   await page.getByRole('button', { name: /^Q3/ }).click()
@@ -24,16 +26,15 @@ test('empty state offers a one-click fix that brings hikes back', async ({ page 
   await expect(page.locator('#count b')).not.toHaveText('0')
 })
 
-test('guide steps tick off and Show hikes unblurs the map', async ({ page }) => {
+test('guided start: the rail opens one step at a time and Show hikes unblurs the map', async ({ page }) => {
   await page.goto('./#/')
-  const guide = page.locator('.guide')
-  await expect(guide.locator('.steps li')).toHaveCount(3)
-  await expect(guide.locator('.steps li.now')).toHaveCount(1)
+  const cue = page.locator('.stepcue')
+  await expect(cue).toContainText('Step 1 of 3')
   await page.getByLabel('Home city').selectOption('SEA')
-  await expect(guide.locator('.steps li.done')).toHaveCount(1)
-  await guide.getByRole('button', { name: /Show hikes/ }).click()
+  await expect(cue).toContainText('Step 2 of 3')
+  await page.getByRole('button', { name: /^Show hikes/ }).click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
-  await expect(guide).toHaveCount(0)
+  await expect(cue).toHaveCount(0)
   await expect(page.locator('.tip')).toContainText('peak')
 })
 
@@ -47,16 +48,35 @@ test('the bare address opens the welcome page, and the app is still one click or
 
 test('budget filter: needs a home city, then hikes over the budget turn grey and the URL keeps it', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
-  const slider = page.getByLabel(/Max trip budget/)
+  const slider = page.getByLabel(/^Trip budget \(.*\), highest$/)
   await expect(slider).toBeDisabled()
   await page.getByLabel('Home city').selectOption('SEA')
   await expect(slider).toBeEnabled()
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
+  // the default trip is 1 person, 1 night: pick a bigger party and more nights, so $1,500 is a real limit
+  await expect(page.getByLabel(/Trip budget \(1 person, 1 night\), highest/)).toBeVisible()
+  await page.getByLabel('Travellers').selectOption('4')
+  await page.getByLabel('Nights').selectOption('5')
+  await expect(page).toHaveURL(/people=4/)
+  await expect(page).toHaveURL(/nights=5/)
+  await expect(page.getByLabel(/Trip budget \(4 people, 5 nights\), highest/)).toBeVisible()
   await slider.fill('1500')
-  await expect(page).toHaveURL(/budget=1500/)
+  await expect(page).toHaveURL(/budget=\d+-1500/) // the low end follows the trip size
   await expect.poll(fitting).toBeLessThan(all)
-  await slider.fill('6000') // the far end is "Any"
+  await slider.fill((await slider.getAttribute('max'))!) // both handles at the ends is "Any" (the far end grows with a bigger trip)
   await expect(page).not.toHaveURL(/budget=/)
+  await expect.poll(fitting).toBe(all)
+})
+
+test('band sliders: the low handle sets a minimum and the URL keeps both ends', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  const fitting = async () => Number(await page.locator('#count b').innerText())
+  const all = await fitting()
+  await page.getByLabel('Wet days in the quarter, lowest').fill('20')
+  await expect(page).toHaveURL(/rain=20-30/)
+  await expect.poll(fitting).toBeLessThan(all)
+  await page.getByLabel('Wet days in the quarter, lowest').fill('0')
+  await expect(page).not.toHaveURL(/rain=/)
   await expect.poll(fitting).toBe(all)
 })

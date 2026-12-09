@@ -1,15 +1,13 @@
 /* cost.css: the v2 "How much" block (CostSection + CostSpread). Tokens only; rules are scoped to .costsec so they win over the older ones in hike.css. */
 .costsec .cost-sh { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-5); }
 .costsec .cost-sh .eyebrow { color: var(--text-muted); }
-.costsec .cost-sh h2 { margin: 0; }
+.costsec .cost-sh h2 { margin: 0; padding: 0; border: 0; }
 .costsec .cost-ans { margin: 0; max-width: 62ch; font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); color: var(--text-body); text-wrap: pretty; }
 
 .costsec .cost-grid { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: stretch; }
 .costsec .cost-card { flex: 999 1 620px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--space-5); }
 .costsec .cost-side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-5); }
 .costsec .cost-panel { flex: none; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--space-5); }
-.costsec .cost-cap { margin: var(--space-2) 0 0; font-size: var(--fs-small); line-height: var(--lh-snug); color: var(--text-muted); }
-.costsec .cost-cap a { color: var(--text-body); }
 
 /* what if */
 .costsec .wi-h { margin: 0; font: var(--fw-medium) var(--fs-h3) / var(--lh-tight) var(--font-display); color: var(--text); }
@@ -95,7 +93,9 @@
 .costsec .sp-avg { position: absolute; top: 4px; height: 20px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
 .costsec .sp-dot { position: absolute; top: 14px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--viz-1); box-shadow: 0 0 0 2px var(--surface); }
 .costsec .sp-dot::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; } /* a 30 px hit area around a 12 px dot */
+.costsec .sp-dot.selected { background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .costsec .sp-dot:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
+.costsec .sp-missing { margin: var(--space-3) 0; color: var(--text-muted); }
 .costsec .sp-end { position: absolute; top: 25px; transform: translateX(-50%); display: inline-flex; gap: 4px; align-items: baseline; font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .costsec .sp-end small { font-size: inherit; color: var(--text); font-weight: var(--fw-medium); }
 .costsec .sp-nums { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--lh-tight); }

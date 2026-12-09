@@ -8,10 +8,11 @@
 .hp-wrap.hp-navwrap { padding-top: var(--space-2); }
 .hp-wrap:last-child { padding-bottom: 64px; }
 .hikepage h2 { margin-bottom: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line-strong); }
-/* sections 1 to 5 on one ruled line: the number comes from a counter, so a hike with no advice card is still 1, 2, 3, 4 */
-.hp-wrap { counter-reset: sec; }
-.hp-sec { counter-increment: sec; scroll-margin-top: var(--space-16, 64px); }
-.hp-sec::before { content: counter(sec); display: block; margin-bottom: var(--space-1); font: var(--fw-semibold) var(--fs-small) / 1 var(--font-num); font-stretch: 75%; color: var(--accent-text); }
+.hp-sec { scroll-margin-top: var(--space-16, 64px); }
+.hp-sec-label { display: flex; align-items: baseline; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0 0 var(--space-2); border: 0; border-bottom: 1px solid var(--line-strong); font: var(--fw-semibold) var(--fs-small) / 1.2 var(--font-body); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
+.hp-sec-label span:first-child { color: var(--accent-text); font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.hp-sec-label span[aria-hidden='true'] { color: var(--line-strong); }
+.similarsec > .hp-sec-label { margin: 0 0 var(--space-3); padding: 0 0 var(--space-2); border: 0; border-bottom: 1px solid var(--line-strong); }
 
 .eyebrow { margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-semibold); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--accent-text); }
 
@@ -53,7 +54,6 @@
 
 /* ---------- gear, status icons, links ---------- */
 .fine a, .strip-notes a { color: var(--text-body); }
-.hp-foot { text-align: center; }
 .gear { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .gear li { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 32px; padding: 0 var(--space-3) 0 var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--line-strong); font-size: var(--fs-body); color: var(--text-body); }
 .gear svg { flex: none; color: var(--text); }
@@ -95,12 +95,6 @@ table.strip .sc.hz li { display: flex; align-items: flex-start; gap: var(--space
 table.strip .sc.hz li .icon { margin-top: 1px; }
 .cv-none { color: var(--off-text); }
 .strip-notes { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
-
-.advice { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 2px solid var(--accent); display: flex; flex-direction: column; gap: var(--space-3); max-width: 760px; }
-.advice h3 { margin: 0; font: var(--fw-semibold) var(--fs-small) var(--font-body); color: var(--accent-text); text-transform: uppercase; letter-spacing: var(--tracking-caps); }
-.advice .claim { margin: 0; font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); color: var(--text); }
-.advice .finding { margin: 0; color: var(--text-body); line-height: var(--lh-body); }
-.advice p { margin: 0; }
 
 /* ---------- on the trail: elevation profile with time ---------- */
 .trailsec { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -196,3 +190,7 @@ table.strip .hazard-row th { vertical-align: top; padding-top: var(--space-3); }
 .twin-name { font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); }
 .twin-sub { font-size: var(--fs-small); color: var(--text-muted); }
 .twin-why { font-size: var(--fs-body); color: var(--text-body); line-height: var(--lh-body); }
+
+/* The facts band starts at the same left edge as the hero's text (the page gutter), not in the centred content column below it. */
+.hp-facts-wrap { padding: 0 var(--space-6); margin-bottom: var(--space-12); }
+@media (max-width: 860px) { .hp-facts-wrap { padding: 0 var(--space-4); margin-bottom: var(--space-8); } }

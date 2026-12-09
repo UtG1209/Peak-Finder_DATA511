@@ -18,8 +18,8 @@ export class MapBoundary extends Component<{ children: ReactNode }, State> {
       <div className="map-fail" role="status">
         <p className="map-fail-msg">
           {noGl
-            ? 'The map needs WebGL, which this browser does not offer. The ranked list on the left has every hike.'
-            : 'The map could not load. The ranked list on the left has every hike.'}
+            ? 'The map needs WebGL, which this browser does not offer. The ranked list on the left can show every hike.'
+            : 'The map could not load. The ranked list on the left can show every hike.'}
         </p>
         {!noGl && <button type="button" className="go" onClick={() => this.setState({ failed: false })}>Try again</button>}
       </div>

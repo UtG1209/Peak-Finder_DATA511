@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Text-only layout fix for the walk pages (Plan 3 task 4). Safe on finished walks: no tile step is run.
 
-Fixes three things seen on every walk page:
+Fixes four things seen on every walk page:
   1. "Back toHalf Dome": #backToHike is inline-flex, so the text and the name <span> are separate flex items and the
      space between them collapses. A `gap` restores it.
   2. The elevation strip's labels overlap on short walks (the key label sits on top of the end label, which wraps).
      Labels do not wrap, are spaced, and the key label hides itself when it would collide with the start or end label.
   3. On a phone the Back button grows with the hike name and runs under the HUD chips. It gets a maximum width and the
      name is cut with an ellipsis (the full name stays in the page text for screen readers).
+  4. The "Peak Finder · Trail walk" label sits top left on every walk (the later kit template centred it).
 
 It inserts one marked block (CSS + script) before </body> (or at the end of a page that has none) in walks/*/index.html (every walk in walks/manifest.json)
 and in the trail-kit template, so new walks get it too. Running it again replaces the block (idempotent).
@@ -34,6 +35,7 @@ CSS = """#backToHike{gap:.35em;box-sizing:border-box;white-space:nowrap}
 #profile .lab{gap:12px}
 #profile .lab span{white-space:nowrap}
 #scoutLab[data-hidden]{visibility:hidden}
+#brand{left:max(16px,env(safe-area-inset-left,0px));transform:none}
 @media(max-width:640px){#backToHike{max-width:calc(100vw - 232px)}}"""
 
 # Hide the key label (#scoutLab) when it would touch the start or end label, or just repeats the end label's name.
