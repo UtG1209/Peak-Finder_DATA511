@@ -88,10 +88,11 @@ test('slider domains refit to the selected quarter and trip while preserving act
 
   await page.getByRole('button', { name: /^Q3/ }).click()
   await expect(page).toHaveURL(/q=3/)
+  await expect(page.getByRole('button', { name: /^Q3/ })).toHaveAttribute('aria-pressed', 'true')
   await expect(page).toHaveURL(/temp=30-65/)
   await expect(page).toHaveURL(/budget=1000-2500/)
+  await expect.poll(() => Promise.all([temperature, smoke, wet].map(readMax))).not.toEqual(winterDomains)
   const summerDomains = await Promise.all([temperature, smoke, wet].map(readMax))
-  expect(summerDomains).not.toEqual(winterDomains)
   expect(summerDomains[0]).toBeGreaterThan(winterDomains[0]) // typical highs rise in summer
 
   const travel = page.getByLabel('Travel time, door to trailhead, highest')
