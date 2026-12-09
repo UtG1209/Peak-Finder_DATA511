@@ -3,20 +3,6 @@ import { withoutWalk } from './helpers'
 
 const URL = './#/hike/angels-landing?from=SEA&q=3&go=1'
 
-test('keyboard: Tab to a cost row, Enter opens its quarterly numbers and sources, Esc closes', async ({ page }) => {
-  await page.goto(URL)
-  await expect(page.locator('.costspread')).toBeVisible()
-  const row = page.locator('.costspread [data-spread="lodging"]')
-  await row.focus()
-  await expect(row).toBeFocused()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.costdetail li').first()).toBeVisible()
-  await expect(page.locator('.costdetail h3')).toContainText('Lodging')
-  await expect(page.locator('.costdetail')).toContainText('Q3')
-  await page.keyboard.press('Escape')
-  await expect(page.locator('.costdetail h3')).toContainText('Pick a row')
-})
-
 test('the cost summary and stacked bars follow the selected quarter while the comparison remains across quarters', async ({ page }) => {
   await page.goto(URL)
   const chart = page.locator('.costspread')
@@ -37,9 +23,18 @@ test('the cost summary and stacked bars follow the selected quarter while the co
   await expect(chart.locator('.sp-seg.p-transport').first()).not.toHaveAttribute('aria-label', q3Transport ?? '')
   await expect(chart.locator('.sp-row[data-spread="transport"] .sp-dot.selected')).not.toHaveAttribute('style', q3SelectedTransportDot ?? '')
   expect(await chart.locator('.sp-dot.selected').count()).toBe(selectedDotCount)
+  await expect(chart.locator('.sp-row').first()).toContainText('Average') // the average tick is named
+  await expect(chart.locator('.sp-qs').first().locator('span')).toHaveCount(4) // every quarter's figure is listed
+  await expect(page.locator('.costdetail')).toHaveCount(0) // rows are not pickable
   await expect(page.locator('.costbars')).toHaveCount(0)
   await expect(page.locator('.cost-cap')).toHaveCount(0)
-  await expect(chart.getByText('Show as table')).toBeVisible()
+  await expect(chart.getByRole('button', { name: 'Show as table' })).toBeVisible()
+  await chart.getByRole('button', { name: 'Show as table' }).click() // the table replaces the movement graph
+  await expect(chart.locator('table.cptable')).toBeVisible()
+  await expect(chart.locator('.sp-rows')).toHaveCount(0)
+  await chart.getByRole('button', { name: 'Show as graph' }).click()
+  await expect(chart.locator('.sp-rows')).toBeVisible()
+  await expect(chart.locator('table.cptable')).toHaveCount(0)
 })
 
 test('the cost bar fills follow the theme', async ({ page }) => {

@@ -21,20 +21,21 @@ interface Props {
 
 export function SelectionBar({ hike, quarterMonths }: Props) {
   const [filters, update] = useFilters()
-  const { month, setMonth, checkpoint, startOverride, speedKmh } = useSelection()
+  const { month, setMonth, checkpoint, setCheckpoint, startOverride, speedKmh } = useSelection()
   const profile = useProfile(hike.id)
   const qInfo = QUARTERS[filters.q - 1]
   const segRef = useRef<HTMLDivElement>(null)
 
   const mid = quarterMonths[filters.q - 1]?.[1]
-  const cp = useMemo(() => {
-    if (checkpoint == null || !profile || profile.checkpoints.length < 2 || !mid) return null
-    const c = profile.checkpoints[checkpoint]
-    if (!c) return null
+  // every checkpoint with its clock time going up, at the chosen (or default) start and speed: the options of the checkpoint dropdown
+  const cpOptions = useMemo(() => {
+    if (!profile || profile.checkpoints.length < 2 || !mid) return []
     const tl = timeline(profile, startOverride ?? defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back', speedFactorFor(speedKmh))
-    const up = tl.find((e) => e.checkpoint.id === c.id && e.dir === 'up') ?? tl.find((e) => e.checkpoint.id === c.id)
-    return { label: `${checkpointLabel(c.id)} ${c.name}`, time: up ? formatClock(up.time) : null }
-  }, [checkpoint, profile, mid, startOverride, speedKmh, hike.route_type])
+    return profile.checkpoints.map((c, i) => {
+      const up = tl.find((e) => e.checkpoint.id === c.id && e.dir === 'up') ?? tl.find((e) => e.checkpoint.id === c.id)
+      return { i, text: `${checkpointLabel(c.id)} ${c.name}${up ? `, ${formatClock(up.time)}` : ''}` }
+    })
+  }, [profile, mid, startOverride, speedKmh, hike.route_type])
 
   const onSegKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
@@ -64,13 +65,13 @@ export function SelectionBar({ hike, quarterMonths }: Props) {
         <output className="selbar-month" aria-live="polite">{month ? MONTH_NAMES[month - 1] : `Whole ${qInfo.label}`}</output>
         <button type="button" className="selbar-ico" aria-label="Next month" onClick={() => setMonth(stepMonth(qInfo.monthNumbers, month, 1))}><Icon name="arrow-right" /></button>
       </div>
-      {cp && (
+      {cpOptions.length > 0 && checkpoint != null && (
         <div className="selbar-grp selbar-cp">
-          <span className="selbar-lab">Checkpoint</span>
-          <button type="button" className="selbar-pill" title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'}
-            onClick={() => document.getElementById('trail-h')?.scrollIntoView({ block: 'start' })}>
-            {cp.label}{cp.time && `, ${cp.time}`}
-          </button>
+          <label className="selbar-lab" htmlFor="selbar-cp">Checkpoint</label>
+          <select id="selbar-cp" className="selbar-select" value={checkpoint} onChange={(e) => setCheckpoint(Number(e.target.value))}
+            title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'}>
+            {cpOptions.map((o) => <option key={o.i} value={o.i}>{o.text}</option>)}
+          </select>
         </div>
       )}
       <button
