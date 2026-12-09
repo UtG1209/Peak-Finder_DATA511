@@ -19,8 +19,8 @@ class WalkNoCredits(unittest.TestCase):
             self.assertEqual(html.count('id="walkNoCredits"'), 1, p)
             self.assertEqual(pcr.apply_fix(html), html, f"{p} is stale: run patch_walk_credits.py")
 
-    def test_the_block_hides_the_sources_strip(self):
-        self.assertIn("#credits{display:none!important}", pcr.BLOCK)
+    def test_the_block_hides_the_sources_strip_and_the_photo_credits(self):
+        self.assertIn("#credits,.step .credit{display:none!important}", pcr.BLOCK)
 
     def test_the_credit_text_stays_in_the_page(self):
         html = pcr.apply_fix(self.page())

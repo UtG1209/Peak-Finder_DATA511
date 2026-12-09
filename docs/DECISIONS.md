@@ -164,3 +164,4 @@ Each is one small change if the team disagrees. Tick the box when confirmed.
 
 ## 3D walk pages
 - 2026-12-08 (owner request) The sources strip on the walk pages (the illustrative-season note, USGS imagery, Terrain Tiles, OpenStreetMap) is hidden on screen: the team lists these sources in the paper. `pipeline/walks/patch_walk_credits.py` adds one style block to every walk and the kit template, so no walk is rebuilt and removing the block brings the strip back. The credit text stays in each page's HTML, so `build_walk.py`'s credit check is unchanged; `--verify-all` now also fails a page without the block.
+- 2026-12-08 (owner request) The photo credit line in each stop's photo box ("Photo: author · licence · Wikimedia Commons") is hidden the same way, by the same block: the photo credits are in the paper too. The hero photo credits on the hike page and the landing page are unchanged.

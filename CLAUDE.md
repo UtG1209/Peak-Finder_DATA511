@@ -308,7 +308,7 @@ docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open pla
 - Never re-run s2/s3 on a finished trail; rebuild from its cache (a fresh download can change the route).
 - Walk pages support `?season=winter|spring|summer|autumn`. Camera settings are per trail; don't copy them.
 - The 511-file limit only applied to Claude artifacts; on GitHub Pages it no longer matters.
-- Walk pages keep their credits in the HTML (USGS imagery, Mapzen/AWS terrain, © OpenStreetMap, each photo's Commons credit), but the sources strip is hidden on screen (decided 2026-12-08: the sources are listed in the team's paper; `patch_walk_credits.py`).
+- Walk pages keep their credits in the HTML (USGS imagery, Mapzen/AWS terrain, © OpenStreetMap, each photo's Commons credit), but the sources strip and the photo credit line in each stop's photo box are hidden on screen (decided 2026-12-08: the sources are listed in the team's paper; `patch_walk_credits.py`).
 
 ## 9. How to work in this repo
 

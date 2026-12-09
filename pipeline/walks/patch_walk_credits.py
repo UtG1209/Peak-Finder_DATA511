@@ -3,8 +3,8 @@
 Safe on finished walks: no tile step is run.
 
 It hides the sources strip above the elevation chart (#credits: the illustrative-season note, USGS imagery, Terrain
-Tiles, OpenStreetMap). The credit text stays in the page, so build_walk.py's credit check still finds it and removing
-the block brings the credits back.
+Tiles, OpenStreetMap) and the photo credit line in each stop's photo box (.step .credit). The credit text stays in the
+page, so build_walk.py's credit check still finds it and removing the block brings the credits back.
 
 It inserts one marked block before </body> (or at the end of a page that has none) in walks/*/index.html (every walk in
 walks/manifest.json) and in the trail-kit template, so new walks get it too. Running it again replaces the block (idempotent).
@@ -26,7 +26,7 @@ TEMPLATE = ROOT / "pipeline" / "trail_kit" / "template" / "template.html"
 
 START, END = "<!-- walk no credits -->", "<!-- /walk no credits -->"
 
-CSS = "#credits{display:none!important}"
+CSS = "#credits,.step .credit{display:none!important}"
 
 BLOCK = f'{START}\n<style id="walkNoCredits">\n{CSS}\n</style>\n{END}\n'
 _BLOCK_RE = re.compile(re.escape(START) + r".*?" + re.escape(END) + r"\n", re.S)
