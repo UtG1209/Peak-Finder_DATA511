@@ -2,10 +2,9 @@
    Tokens only. Imported by screens/Hike/FitSection.tsx. The chart's plot runs from x 72 to 752 of a 760-wide viewBox:
    the cards use the same insets (9.47% left, 1.05% right) so each card sits over its three month columns. */
 
-.hikepage .when-head { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--line-strong); }
+.hikepage .when-head { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-5); padding-top: var(--space-3); }
 .hikepage .when-head h2 { margin: 0; padding: 0; border: 0; }
-.when-eyebrow { margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
-.when-ans { margin: 0; max-width: 62ch; font-family: var(--font-display); font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-body); text-wrap: pretty; }
+.when-ans { margin: 0; max-width: 62ch; font-family: var(--font-display); font-size: var(--fs-h3); line-height: var(--lh-snug); color: var(--text-body); text-align: justify; text-wrap: pretty; }
 
 .when-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-3); padding: var(--space-5); min-width: 0; }
 
@@ -69,8 +68,7 @@
 .wc-tip b { color: var(--text); font-weight: var(--fw-semibold); }
 .wc-tip small { color: var(--text-muted); font-size: var(--fs-micro); }
 
-.when-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
-.when-foot .fine { margin: 0; }
+.when-foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
 .when-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: transparent; color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); cursor: pointer; }
 .when-btn:hover { background: var(--hover); }
 

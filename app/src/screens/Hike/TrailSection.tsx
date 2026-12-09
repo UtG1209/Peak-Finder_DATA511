@@ -50,13 +50,13 @@ export function TrailSection({ hike, quarterMonths, q, units }: Props) {
     <section aria-labelledby="trail-h" className="trailsec">
       {!ready && (
         <>
-          <div className="tr-sh"><p className="eyebrow">On the trail</p><h2 id="trail-h">On the trail</h2></div>
+          <div className="tr-sh"><h2 id="trail-h">On the trail</h2></div>
           <div className="skeleton-block" aria-busy="true" role="status"><span className="sr-only">Loading the elevation profile…</span></div>
         </>
       )}
       {ready?.error && (
         <>
-          <div className="tr-sh"><p className="eyebrow">On the trail</p><h2 id="trail-h">On the trail</h2></div>
+          <div className="tr-sh"><h2 id="trail-h">On the trail</h2></div>
           <p className="empty-cost" role="alert">
             We could not load the elevation profile. {ready.error} <button type="button" className="linkbtn" onClick={() => setAttempt((a) => a + 1)}>Retry</button>
           </p>
@@ -100,7 +100,7 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   if (!tl) {
     return (
       <>
-        <div className="tr-sh"><p className="eyebrow">On the trail</p><h2 id="trail-h">On the trail</h2></div>
+        <div className="tr-sh"><h2 id="trail-h">On the trail</h2></div>
         <p className="empty-cost">This hike has no checkpoints yet, so there is no timed profile.</p>
       </>
     )
@@ -194,7 +194,6 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   return (
     <>
       <div className="tr-sh trail-verdict" aria-live="polite">
-        <p className="eyebrow">On the trail</p>
         <h2 id="trail-h">{trailHeadline(verdict, roundTrip, formatClock)}</h2>
         <p className="tr-ans">
           Start {formatClock(start)}{startOverride === null ? ', an hour after sunrise' : ''} in {monthWord} ({sel.label}'s middle month). Reach {summitWord} at about {formatClock(turn.time)}

@@ -1,5 +1,5 @@
 // All Explore state lives in the URL (CLAUDE.md section 2):
-//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&people=2&nights=3&diff=easy,moderate&units=metric&go=1&pick=<id>&view=3d
+//   ?from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&people=2&nights=3&diff=easy,moderate&units=metric&tempunit=c&go=1&pick=<id>&view=3d
 // A missing parameter means "Any" / wide open, so the map is never empty on arrival.
 // Older links wrote a single number (smoke=3): it still reads as "up to 3".
 import type { Quarter } from '../data/schema'
@@ -29,6 +29,8 @@ export interface FilterState {
   diff: Difficulty[] // empty = all
   /** `units=metric` switches the words on screen to °C, km and m. The limits themselves stay in °F inside the model. */
   units: Units
+  /** Optional Hike temperature display override; null follows `units`. */
+  tempUnits: Units | null
   /** The user pressed "Show hikes": until then the map is blurred and the guide asks what to do next. */
   go: boolean
   /** The hike whose photo tile is open on the map (clicked, not yet opened). Lives in the URL so Back from the hike page returns to the same tile. */
@@ -59,6 +61,7 @@ export const defaultFilters = (today = new Date()): FilterState => ({
   nights: 1,
   diff: [],
   units: 'us',
+  tempUnits: null,
   go: false,
   pick: null,
   view: '2d',
@@ -90,6 +93,7 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
   const tm = tempRaw?.match(/^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/)
   const temp: [number, number] | null = tm ? [Number(tm[1]), Number(tm[2])] : null
   const crowd = int(params.get('crowd'))
+  const tempunit = params.get('tempunit')
   const diff = (params.get('diff') ?? '').split(',').filter((d): d is Difficulty => (DIFFICULTIES as string[]).includes(d))
   return {
     from: from && CITIES.some((c) => c.code === from) ? from : null,
@@ -104,6 +108,7 @@ export function parseFilters(params: URLSearchParams, today = new Date()): Filte
     nights: (() => { const n = int(params.get('nights')); return n !== null && n >= 1 && n <= 14 ? n : 1 })(),
     diff,
     units: params.get('units') === 'metric' ? 'metric' : 'us',
+    tempUnits: tempunit === 'c' ? 'metric' : tempunit === 'f' ? 'us' : null,
     go: params.get('go') === '1',
     pick: /^[a-z0-9-]{1,60}$/.test(params.get('pick') ?? '') ? params.get('pick') : null,
     view: params.get('view') === '3d' ? '3d' : '2d',
@@ -125,6 +130,7 @@ export function serializeFilters(f: FilterState): URLSearchParams {
   if (f.nights !== 1) p.set('nights', String(f.nights))
   if (f.diff.length) p.set('diff', f.diff.join(','))
   if (f.units === 'metric') p.set('units', 'metric')
+  if (f.tempUnits !== null) p.set('tempunit', f.tempUnits === 'metric' ? 'c' : 'f')
   if (f.go) p.set('go', '1')
   if (f.pick) p.set('pick', f.pick)
   if (f.view === '3d') p.set('view', '3d')
