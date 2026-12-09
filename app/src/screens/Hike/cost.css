@@ -73,14 +73,17 @@
 .costsec .sp-rows li { border-top: 1px solid var(--line); }
 .costsec .sp-rows li:last-child { border-bottom: 1px solid var(--line); }
 .costsec .sp-total { border-top-color: var(--line-strong); }
-.costsec .sp-row { display: grid; grid-template-columns: var(--name-col) 1fr minmax(var(--end-col), auto); align-items: center; column-gap: var(--gap); width: 100%; min-height: 96px; padding: var(--space-2); border: 0; border-radius: 0; background: none; color: var(--text-body); font: var(--fw-regular) var(--fs-body) var(--font-body); text-align: left; }
+.costsec .sp-row { display: grid; grid-template-columns: var(--name-col) 1fr minmax(var(--end-col), auto); align-items: center; column-gap: var(--gap); width: 100%; min-height: 124px; padding: var(--space-2); border: 0; border-radius: 0; background: none; color: var(--text-body); font: var(--fw-regular) var(--fs-body) var(--font-body); text-align: left; }
 .costsec .sp-row.flat { min-height: 52px; }
 .costsec .sp-row .sp-name { display: inline-flex; align-items: center; gap: var(--space-2); }
 .costsec .sp-total .sp-name { font-weight: var(--fw-semibold); color: var(--text); }
 .costsec .sp-flat { color: var(--text-muted); font-size: var(--fs-small); }
-.costsec .sp-moves { position: relative; display: block; height: 72px; margin: 0 var(--space-4); }
+.costsec .sp-moves { position: relative; display: block; height: 100px; margin: 0 var(--space-4); }
 .costsec .sp-avglab { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--fs-small); color: var(--text); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.costsec .sp-qs { position: absolute; left: 0; right: 0; top: 46px; display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.costsec .sp-dotlab { position: absolute; top: 46px; transform: translateX(-50%); font-size: var(--fs-small); color: var(--text-muted); font-weight: var(--fw-medium); white-space: nowrap; pointer-events: none; }
+.costsec .sp-dotlab.row2 { top: 62px; }
+.costsec .sp-dotlab.selected { color: var(--text); font-weight: var(--fw-semibold); }
+.costsec .sp-qs { position: absolute; left: 0; right: 0; top: 82px; display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .costsec .sp-qs small { font-size: inherit; color: var(--text); font-weight: var(--fw-medium); }
 .costsec .sp-qs .selected { color: var(--text); font-weight: var(--fw-semibold); }
 .costsec .sp-range { position: absolute; top: 30px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--viz-1) 22%, transparent); }

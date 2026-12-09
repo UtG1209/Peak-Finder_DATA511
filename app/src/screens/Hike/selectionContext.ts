@@ -8,7 +8,9 @@ export interface Selection {
   setMonth: (m: number | null) => void
   /** Index into the hike's checkpoints (0 = trailhead), or null = none picked. */
   checkpoint: number | null
-  setCheckpoint: (i: number | null) => void
+  /** Which pass of an out-and-back the checkpoint is: on the way up or on the way back. */
+  checkpointDir: 'up' | 'down'
+  setCheckpoint: (i: number | null, dir?: 'up' | 'down') => void
   /** The start time the user typed on the trail chart, in minutes after midnight, or null = the default (1 hour after sunrise). */
   startOverride: number | null
   setStartOverride: (m: number | null) => void

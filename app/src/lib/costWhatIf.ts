@@ -39,7 +39,7 @@ export interface Delta { key: string; label: string; value: string; note?: strin
 const hours = (t: Travel | null, m: TravelMode) => (t ? (m === 'fly' ? t.fly_drive_hr : t.drive_hr) : null)
 
 /** The "What if" lines for the current inputs: one more night, the other travel mode, one more traveller. Only the ones that apply. */
-export function whatIf(row: CostRow, p: TripParams, travel: Travel | null, max = { travellers: 12, nights: 21 }): Delta[] {
+export function whatIf(row: CostRow, p: TripParams, travel: Travel | null, max = { travellers: 12, nights: 14 }): Delta[] {
   const base = tripCost(row, p).total
   const out: Delta[] = []
   if (p.nights < max.nights) {
@@ -61,8 +61,8 @@ export function whatIf(row: CostRow, p: TripParams, travel: Travel | null, max =
     const n = p.travellers + 1
     const t = tripCost(row, { ...p, travellers: n }).total
     out.push({
-      key: 'traveller', label: n === 2 ? 'Two travellers' : `${n} travellers`, value: usd(t),
-      note: `${usd(t / n)} each${n === 2 ? `: rooms and ${p.mode === 'fly' ? 'car' : 'gas'} are shared` : ''}.`,
+      key: 'traveller', label: 'One more traveller', value: usd(t),
+      note: `${n} travellers in all, ${usd(t / n)} each${n === 2 ? `: rooms and ${p.mode === 'fly' ? 'car' : 'gas'} are shared` : ''}.`,
     })
   }
   return out

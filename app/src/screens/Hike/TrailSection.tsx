@@ -85,7 +85,7 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   const speedHi = speedFromKmh(SPEED_RANGE_KMH[1], units)
   const start = startOverride ?? defaultStart
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
-  const [syncedCp, setSyncedCp] = useState<number | null>(null)
+  const [syncedCp, setSyncedCp] = useState<string>('')
   const [photoFailed, setPhotoFailed] = useState<string | null>(null)
   const [stopCredits, setStopCredits] = useState<Record<string, StopCredit>>({}) // credits of the stop photos kept outside the walks
   useEffect(() => {
@@ -114,23 +114,27 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   }
 
   const duration = finishTime(tl) - start
+  const eventAtElapsed = (el: number) => tl[Math.max(0, eventIndexAt(tl, start + clamp(el, 0, duration)))]
   const cpIndexAtElapsed = (el: number) => {
-    const i = eventIndexAt(tl, start + clamp(el, 0, duration))
-    return profile.checkpoints.findIndex((c) => c.id === tl[Math.max(0, i)].checkpoint.id)
+    const id = eventAtElapsed(el).checkpoint.id
+    return profile.checkpoints.findIndex((c) => c.id === id)
   }
+  const selKey = (i: number | null, dir: string) => `${i}-${dir}`
   // another block picked a checkpoint: jump there (its time going up), unless we are already at it
-  if (selection.checkpoint !== syncedCp) {
-    setSyncedCp(selection.checkpoint)
+  if (selKey(selection.checkpoint, selection.checkpointDir) !== syncedCp) {
+    setSyncedCp(selKey(selection.checkpoint, selection.checkpointDir))
     const cp = selection.checkpoint === null ? null : profile.checkpoints[selection.checkpoint]
-    const e = cp && tl.find((ev) => ev.checkpoint.id === cp.id && ev.dir === 'up')
-    if (e && cpIndexAtElapsed(elapsed) !== selection.checkpoint) setElapsed(e.time - start)
+    const e = cp && (tl.find((ev) => ev.checkpoint.id === cp.id && ev.dir === selection.checkpointDir) ?? tl.find((ev) => ev.checkpoint.id === cp.id))
+    const cur = eventAtElapsed(elapsed)
+    if (e && !(cur.checkpoint.id === e.checkpoint.id && cur.dir === e.dir)) setElapsed(e.time - start)
   }
   const moveTo = (el: number) => {
     setElapsed(el)
     const i = cpIndexAtElapsed(el)
-    setSyncedCp(i)
+    const dir = eventAtElapsed(el).dir
+    setSyncedCp(selKey(i, dir))
     // always set (React skips an unchanged value): the play animation calls this from an older render, whose selection.checkpoint is stale
-    selection.setCheckpoint(i)
+    selection.setCheckpoint(i, dir)
   }
   const stopPlay = () => {
     if (anim.current !== null) cancelAnimationFrame(anim.current)
