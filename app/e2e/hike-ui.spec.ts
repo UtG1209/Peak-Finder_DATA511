@@ -106,7 +106,8 @@ test('sources are one focus away: Tab to a hero tile shows its source, Esc leave
 // ---- Hike v6 hero (Plan 1): the clip rules, the no-walk variant, the hold, the numbered sections ----
 const CLIPS = { 'angels-landing': { webm: 1, mp4: 1 } }
 const withClip = (page: Page) => page.route('**/clips/clips.json', (r) => r.fulfill({ json: CLIPS }))
-const walkRequests = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/walks\//.test(r.url())) seen.push(r.url()) }); return seen }
+// A walk's still stop photo (the trail chart's first stop) is allowed; the walk itself is not.
+const walkRequests = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/walks\//.test(r.url()) && !/\/walks\/[^/]+\/photos\/[^/]+\.jpg$/.test(r.url())) seen.push(r.url()) }); return seen }
 
 test('hero clip: nothing from walks/ loads, the video starts after load and the poster stays if it fails', async ({ page }) => {
   const walks = walkRequests(page)

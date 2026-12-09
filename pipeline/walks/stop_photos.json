@@ -1,0 +1,27 @@
+{
+  "photos": {
+    "alum-cave-bluffs": "Alum-cave-bluffs-tn1.jpg",
+    "fairy-falls-spur": "Fairy Falls Trail, Yellowstone National Park.jpg",
+    "haystack-pass": "Haystack Butte.jpg",
+    "garden-wall": "The Garden Wall from the Highline (51419385837).jpg",
+    "swiftcurrent-lake": "Sunrise at Swiftcurrent Lake as seen from the Many Glacier Hotel (48490111337).jpg",
+    "lake-josephine": "Lake Josephine Shoreline (52395844674).jpg",
+    "upper-grinnell-lake": "Visitors at Upper Grinnell Lake (48920702481).jpg",
+    "nevada-fall": "Nevada Fall - Yosemite.jpg",
+    "mount-washburn": "Mount Washburn (49228569906).jpg",
+    "riverside-walk-end": "Riverside Walk, Gateway to the Narrows, Zion National Park - 49118595278.jpg",
+    "orderville-canyon": "Orderville Canyon (8314971345).jpg",
+    "bryce-wall-street": "Bryce Canyon Wallstreet Tree MC.jpg",
+    "bryce-canyon-floor": "Queens Garden Trail, Bryce Canyon (21381159726).jpg"
+  },
+  "map": {
+    "alum_cave_leconte": {"Alum Cave Bluffs": "alum-cave-bluffs"},
+    "fairy_falls_only": {"Fairy Falls spur": "fairy-falls-spur"},
+    "highline_to_granite_park": {"Haystack Pass": "haystack-pass", "Garden Wall viewpoints": "garden-wall"},
+    "grinnell_glacier_overlook": {"Swiftcurrent Lake shore": "swiftcurrent-lake", "Lake Josephine shore": "lake-josephine", "Upper Grinnell Lake": "upper-grinnell-lake"},
+    "half_dome": {"Nevada Fall": "nevada-fall"},
+    "mount_washburn": {"Above treeline": "mount-washburn"},
+    "navajo_queens_garden": {"Wall Street": "bryce-wall-street", "Canyon floor": "bryce-canyon-floor"},
+    "zion_narrows": {"End of the Riverside Walk": "riverside-walk-end", "Orderville Canyon junction": "orderville-canyon"}
+  }
+}

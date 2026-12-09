@@ -102,6 +102,31 @@ describe('computeMatch', () => {
   })
 })
 
+describe('worst-month check, dealbreakers, closed months', () => {
+  it('Delicate Arch style: a cold December drags a quarter that averages inside the band', () => {
+    const months = q([{ tmax_p50: 43 }, { tmax_p50: 70 }, { tmax_p50: 82 }]) // mean 65, band 50-75
+    const r = computeMatch(months, null, { ...NO_LIMITS, temp: [50, 75] })
+    expect(r.factors[0].score).toBeCloseTo(0.5 * 1 + 0.5 * 0.3) // worst month 7 F below, tolerance 10
+    expect(r.match).toBeCloseTo(65)
+  })
+  it('judges one month of smoke against a third of the limit and a third of the tolerance', () => {
+    const months = q([{ smoky_days: 3 }, { smoky_days: 0 }, { smoky_days: 0 }]) // limit 3: quarter fine, month cap 1, past 2, tol 5/3
+    const r = computeMatch(months, null, { ...NO_LIMITS, smoky: [0, 3] })
+    expect(r.match).toBeCloseTo(50) // 0.5*1 + 0.5*0
+    expect(r.dealbreakers).toEqual([])
+  })
+  it('lists the factors at 0 as dealbreakers', () => {
+    const r = computeMatch(angelsQ3, null, { ...NO_LIMITS, temp: [60, 85], smoky: [0, 3] })
+    expect(r.dealbreakers).toEqual(['temp'])
+    expect(r.greyed).toBe(true)
+    expect(computeMatch(angelsQ3, null, NO_LIMITS).dealbreakers).toEqual([])
+  })
+  it('names the closed months', () => {
+    const months = q([{ closed: false }, { closed: true }, { closed: false }])
+    expect(computeMatch(months, null, NO_LIMITS).closedMonths).toEqual([2])
+  })
+})
+
 describe('bestQuarter', () => {
   it('picks the highest match', () => expect(bestQuarter([40, 90, 70, 60])).toBe(1))
   it('breaks a tie with the cheaper quarter', () => expect(bestQuarter([80, 80, 60, 50], [900, 700, 500, 500])).toBe(1))

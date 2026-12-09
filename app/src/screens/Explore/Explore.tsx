@@ -17,6 +17,7 @@ import { tripTotal } from '../../lib/tripBudget'
 import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
 import { HikeCard } from '../../components/HikeCard'
+import { MatchNotes } from '../../components/MatchNotes'
 import { NextTip, type NavStep } from '../../components/Navigator'
 import { DIFFICULTY_LABEL } from '../../lib/difficulty'
 import { Icon } from '../../components/Icon'
@@ -399,6 +400,7 @@ export default function Explore() {
                   <span className="row-top">{hike.park_name}{hike.featured && <em title="Has a 3D walk"><Icon name="walk3d" size={12} />3D walk</em>}</span>
                   <span className="row-sub"><i className={`dd d-${hike.difficulty}`} /><span><span className="name">{hike.name}</span> · {DIFFICULTY_LABEL[hike.difficulty]} · {fmtLength(hike.length_mi, units)}</span></span>
                   <span className={`pct${out ? ' out' : ''}`}>{Math.round(result.match)}%{out && <small aria-hidden="true">past a limit</small>}<span className="sr-only"> match{out ? ', past a limit' : ''}</span></span>
+                  <MatchNotes dealbreakers={result.dealbreakers} closedMonths={result.closedMonths} />
                 </button>
               </li>
             ))}
@@ -435,7 +437,7 @@ export default function Explore() {
         )}
         {started && shown && (
           <HikeCard
-            hike={shown.hike} quarterLabel={quarter.label} match={shown.result.match} fits={!shown.out}
+            hike={shown.hike} quarterLabel={quarter.label} match={shown.result.match} result={shown.result} fits={!shown.out}
             rows={reasonRows(shown.result, shown.months, units)} onOpen={() => open(shown.hike.id)} units={units}
             selected={picked?.hike.id === shown.hike.id} onClose={closeTile}
           />

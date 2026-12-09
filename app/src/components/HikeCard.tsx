@@ -3,11 +3,15 @@ import type { ReasonRow } from '../lib/reasons'
 import { DIFFICULTY_LABEL } from '../lib/difficulty'
 import { fmtLength, type Units } from '../lib/units'
 import { Icon, type IconName } from './Icon'
+import { MatchNotes } from './MatchNotes'
+import type { MatchResult } from '../models/match'
 
 interface Props {
   hike: Hike
   quarterLabel: string
   match: number
+  /** For the dealbreaker and closed-month notes. */
+  result: Pick<MatchResult, 'dealbreakers' | 'closedMonths'>
   fits: boolean
   rows: ReasonRow[]
   onOpen: () => void
@@ -20,7 +24,7 @@ interface Props {
 const iconFor = (r: ReasonRow): IconName => (r.warn ? 'alert' : r.missing || r.note === 'No limit' ? 'dash' : 'check')
 
 /** The preview tile (hover to peek, click a peak to keep it open): photo with name on it, fit line, reasons with icon + words, one button. */
-export function HikeCard({ hike, quarterLabel, match, fits, rows, onOpen, selected = false, onClose, units = 'us' }: Props) {
+export function HikeCard({ hike, quarterLabel, match, result, fits, rows, onOpen, selected = false, onClose, units = 'us' }: Props) {
   return (
     <aside id="detail" className={selected ? 'selected' : ''} aria-live="polite" aria-label={`${hike.name} summary`}>
       <div className="ph">
@@ -40,6 +44,7 @@ export function HikeCard({ hike, quarterLabel, match, fits, rows, onOpen, select
           <span className={`fit-pct${fits ? '' : ' out'}`}>{Math.round(match)}%</span>
           <span className="fit-words">{fits ? `match, fits ${quarterLabel}` : `match, past a limit in ${quarterLabel}`}</span>
         </div>
+        <MatchNotes dealbreakers={result.dealbreakers} closedMonths={result.closedMonths} />
         <div className="diff-tag"><i className={`d-${hike.difficulty}`} /> {DIFFICULTY_LABEL[hike.difficulty]} · {fmtLength(hike.length_mi, units)} {hike.length_type}</div>
         <div className="rows">
           <div className="rows-head" aria-hidden="true">

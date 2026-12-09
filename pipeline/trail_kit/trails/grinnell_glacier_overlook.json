@@ -1,19 +1,19 @@
 {
   "id": "grinnell_glacier_overlook",
-  "title": "Grinnell Glacier to Overlook Walk",
-  "hike_name": "Grinnell Glacier",
+  "title": "Grinnell Glacier Trail to the Overlook Walk",
+  "hike_name": "Grinnell Glacier Trail to the Overlook",
   "brand": "Peak Finder · Trail walk",
-  "map_label": "A 3D walk from the Many Glacier trailhead to the Grinnell Glacier viewpoint, following the official route endpoint in the catalog.",
-  "park": "Glacier National Park, Montana",
+  "map_label": "A 3D walk from the Grinnell Glacier Trailhead past Swiftcurrent Lake and Lake Josephine to the Grinnell Glacier overlook.",
+  "park": "Glacier National Park, MT",
   "start": {
-    "name": "Many Glacier Trailhead",
-    "lat": 48.7967,
-    "lon": -113.6565
+    "name": "Grinnell Glacier Trailhead",
+    "lat": 48.797036,
+    "lon": -113.668423
   },
   "end": {
-    "name": "Grinnell Glacier Overlook",
-    "lat": 48.7578,
-    "lon": -113.7273
+    "name": "Grinnell Glacier Overlook (end of lane 2 walk route)",
+    "lat": 48.757929,
+    "lon": -113.727217
   },
   "gap_bridge_m": 80,
   "osm_bbox": [
@@ -44,22 +44,31 @@
     "corridor_m": 850
   },
   "camera": {
-    "pitch": 48,
-    "zoom": 14.9,
-    "scroll_vh": 4300
+    "pitch": 50,
+    "zoom": 15.2,
+    "scroll_vh": 3620.0
   },
   "profile_labels": {
     "start": "Trailhead",
     "end": "Grinnell Glacier Overlook",
     "key_stop": {
       "label": "Grinnell Glacier Overlook",
-      "at_m": 6141
+      "at_m": 8045
     }
   },
   "profile_checkpoints": [
-    { "name": "Swiftcurrent Lake shore", "at": 0.14 },
-    { "name": "Lake Josephine shore", "at": 0.25 },
-    { "name": "Upper Grinnell Lake", "at": 0.78 }
+    {
+      "name": "Swiftcurrent Lake shore",
+      "at": 0.14
+    },
+    {
+      "name": "Lake Josephine shore",
+      "at": 0.25
+    },
+    {
+      "name": "Upper Grinnell Lake",
+      "at": 0.78
+    }
   ],
   "stops": [
     {
@@ -67,9 +76,9 @@
       "photo": "trailhead",
       "commons_file": "Grinnell Glacier Trail (85746255).jpeg",
       "alt": "The trail climbs above the Many Glacier lakes toward the high basin.",
-      "eyebrow": "Start · Many Glacier Trailhead",
-      "title": "Many Glacier Trailhead",
-      "text": "The route starts here. Follow the marked trail toward Grinnell Glacier Overlook.",
+      "eyebrow": "Start · Grinnell Glacier Trailhead",
+      "title": "Grinnell Glacier Trailhead",
+      "text": "The route starts at the Grinnell Glacier Trailhead near Swiftcurrent Lake and follows the trail toward the glacier.",
       "elev_at_m": 0,
       "season_photos": {
         "summer": "trailhead"
@@ -82,7 +91,7 @@
       "alt": "Grinnell Glacier, Grinnell Lake, and Salamander Glacier from the overlook.",
       "eyebrow": "End · Grinnell Glacier Overlook",
       "title": "Grinnell Glacier Overlook",
-      "text": "You have reached Grinnell Glacier Overlook. The route profile follows the trail from the named trailhead to this endpoint.",
+      "text": "You have reached the Grinnell Glacier overlook, above Upper Grinnell Lake.",
       "elev_at_m": "end",
       "season_photos": {
         "summer": "destination"
@@ -181,21 +190,7 @@
         }
       },
       "summer": {
-        "band_m": [
-          800,
-          2250
-        ],
-        "colour_a": [
-          70,
-          105,
-          45
-        ],
-        "colour_b": [
-          115,
-          140,
-          60
-        ],
-        "alpha": 0.3,
+        "alpha": 0,
         "paint": {
           "saturation": 0.12,
           "contrast": 0.0,
@@ -210,21 +205,7 @@
         }
       },
       "autumn": {
-        "band_m": [
-          1400,
-          2150
-        ],
-        "colour_a": [
-          205,
-          100,
-          35
-        ],
-        "colour_b": [
-          238,
-          178,
-          55
-        ],
-        "alpha": 0.3,
+        "alpha": 0,
         "paint": {
           "saturation": 0.18,
           "contrast": 0.0,

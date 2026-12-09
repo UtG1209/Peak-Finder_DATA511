@@ -63,6 +63,16 @@ def walk_paths():
     return {w["hike_id"]: f"walks/{wid}/" for wid, w in manifest["walks"].items()}
 
 
+def difficulty_score(length_mi, length_type, gain_ft):
+    """Shenandoah/NPS-style score sqrt(2 * gain_ft * round-trip miles). A one-way length is doubled; loops and round trips are already whole."""
+    miles = length_mi * 2 if length_type == "one-way" else length_mi
+    return (2 * gain_ft * miles) ** 0.5
+
+
+def difficulty_label(score):
+    return "easy" if score < 50 else "moderate" if score < 100 else "hard"
+
+
 def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None):
     hike = dict(base)
     source = {name: "placeholder" for name in COVERAGE_FIELDS}
@@ -71,8 +81,6 @@ def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None)
 
     own = fields[base["id"]]
     hike["route_type"], source["route_type"] = own["route_type"], "judgement"
-    hike["difficulty"] = own["difficulty"]
-    source["difficulty"] = "nps" if own["difficulty_basis"].startswith("NPS") else "rule"
     hike["description"], source["description"] = own["description"], "judgement"
     hike["permit_note"], source["permit_note"] = own["permit_note"] or None, "judgement"
     hike["closure_note"], source["closure_note"] = own["closure_note"] or None, "judgement"
@@ -97,6 +105,13 @@ def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None)
             hike["max_elev_ft"], source["max_elev"] = number(place["max_elev_ft"]), place["max_elev_source"]
         if place["gain_ft"]:
             hike["gain_ft"], source["gain"] = number(place["gain_ft"]), place["gain_source"]
+
+    basis = own["difficulty_basis"]
+    if basis.startswith("override: "):  # one recorded reason per override, in hike_fields.csv
+        hike["difficulty"], source["difficulty"] = own["difficulty"], "override"
+    else:
+        hike["difficulty"] = difficulty_label(difficulty_score(hike["length_mi"], hike["length_type"], hike["gain_ft"]))
+        source["difficulty"] = "formula"
 
     if base["id"] in photos:
         credit = photos[base["id"]]

@@ -13,7 +13,7 @@ const want = (n) => plan === 4 || plan === n
 
 const rows = readFileSync(join(root, 'docs/work/Old Plans/final-23/final_hikes.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
 const ids = new Set(rows.map((r) => r[0]))
-const diffCount = { easy: 6, moderate: 7, hard: 10 }
+const diffCount = { easy: 6, moderate: 6, hard: 11 }
 const results = []
 const check = (group, name, ok, detail = '') => { if (want(group)) results.push({ group, name, ok, detail }) }
 const cityAirport = { SEA: 'SEA', SFO: 'SFO', LAX: 'LAX', PHX: 'PHX', DEN: 'DEN', DFW: 'DFW', ORD: 'ORD', ATL: 'ATL', NYC: 'JFK', DCA: 'DCA' }

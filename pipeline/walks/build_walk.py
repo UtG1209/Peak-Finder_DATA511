@@ -210,23 +210,36 @@ def compare_with_hike(summary: dict, hike: dict, offsets: dict | None = None) ->
 def profile_json(walk_id: str, cfg: dict, summary: dict, profile: list[list[float]], hike: dict) -> dict:
     total = int(round(summary["length_m"]))
     nps = int(round(hike["length_mi"] * 1609.344 / (2 if hike["route_type"] == "out-and-back" else 1)))
+    def photo_path(name: str | None) -> str | None:  # only photos that exist in the walk (their Commons credit is on the walk page)
+        return f"walks/{walk_id}/photos/{name}.jpg" if name and (WALKS / walk_id / "photos" / f"{name}.jpg").is_file() else None
+
+    extra = load_json(Path(__file__).with_name("stop_photos.json"))["map"].get(walk_id, {})  # Commons photos kept in app/public/stop-photos/
+
+    def stop_photo(name: str) -> str | None:
+        k = extra.get(name)
+        return f"stop-photos/{k}.jpg" if k and (ROOT / "app/public/stop-photos" / f"{k}.jpg").is_file() else None
+
+    edge = {"start": None, "end": None}  # photo of a stop too close to either end to be its own checkpoint
     cps = [{"id": "c0", "name": cfg["start"]["name"], "dist_m": 0, "photo": None}]
     interior = []
     for s in cfg["stops"]:
         d = int(round(s["at"] * total / 10) * 10)
         if d < 100 or total - d < 100:  # a stop right at the start or end would duplicate c0 / the last checkpoint
+            edge["start" if d < 100 else "end"] = photo_path(s["photo"])
             continue
         interior.append({"name": s["title"], "dist_m": d, "photo": f"walks/{walk_id}/photos/{s['photo']}.jpg"})
     for s in cfg.get("profile_checkpoints", []):
         d = int(round(s["at"] * total / 10) * 10)
         if d < 100 or total - d < 100:
             continue
-        interior.append({"name": s["name"], "dist_m": d, "photo": None})
+        interior.append({"name": s["name"], "dist_m": d, "photo": photo_path(s.get("photo")) or stop_photo(s["name"])})
     for cp in sorted(interior, key=lambda x: x["dist_m"]):
         if cps[-1]["dist_m"] == cp["dist_m"]:
             continue
         cps.append({"id": f"c{len(cps)}", **cp})
     cps.append({"id": f"c{len(cps)}", "name": cfg["end"]["name"], "dist_m": total, "photo": None})
+    cps[0]["photo"] = edge["start"] or photo_path("trailhead")
+    cps[-1]["photo"] = edge["end"] or photo_path("destination")
     return {"hike_id": hike["id"], "step_m": 10, "points": [[round(p[2]), round(p[3], 1)] for p in profile],
             "osm_length_m": total, "nps_length_m": nps, "scale": round(nps / total, 3), "checkpoints": cps}
 

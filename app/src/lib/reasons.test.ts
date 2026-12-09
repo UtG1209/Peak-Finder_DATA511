@@ -44,6 +44,8 @@ const result = (smoky: Partial<FactorResult>): MatchResult => ({
   greyed: false,
   skipped: [],
   hasClosedMonth: false,
+  closedMonths: [],
+  dealbreakers: [],
   factors: [factor('temp', {}), factor('crowd', {}), factor('smoky', smoky), factor('wet', {}), factor('travel', {})],
 })
 const smokyNote = (r: MatchResult) => reasonRows(r, angelsQ3).find((x) => x.key === 'smoky')!

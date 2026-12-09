@@ -5,7 +5,7 @@ Items marked **Decision** need the team's answer.
 
 ## Team decisions
 
-1. **Walk check offsets. Decided 2026-12-03.** Five walks were built before the final coordinates and must not be rebuilt from new tiles. Each offset is recorded with a reason in `walks/manifest.json` (`offsets`), and `build_walk.py --verify-all` warns up to it and fails beyond it: Mount Washburn start 1,204 m from Dunraven Pass Trailhead, Fairy Falls start 1,074 m, Grinnell start 874 m, Highline end 1,651 m from Granite Park Chalet, Delicate Arch end 448 m from the arch. The Highline and Delicate Arch causes are not yet checked (Plan 3).
+1. **Walk rebuilds. Done 2026-12-08.** Mount Washburn (Dunraven Pass route), Fairy Falls, Grinnell and Highline were rebuilt from new tiles with approval; no manifest offsets remain and Highline ends at Granite Park Chalet. Remaining limits: the Mount Washburn route is 1.17x the NPS length (`--verify-all` WARN), and some season photos are borrowed from other walks.
 2. **Accepted limits on the About page. Decided 2026-12-03.** Written as text in About (no `meta.json` field, so no data-shape change).
 3. **Map pins hidden behind the guide card. Decided 2026-12-03 (Plan 2, A5).** The card sits to the right on desktop; the blur stays.
 4. **Clutter. Done 2026-12-03.** `docs/design/` is untracked and ignored; `docs/reference/oct29-prototype.html`, `docs/KICKOFF_PROMPT.md`, `pipeline/walks/patch_legacy_navigation.py` and `pipeline/cut_to_final.py` are deleted.
@@ -16,7 +16,7 @@ Items marked **Decision** need the team's answer.
 - **Moro Rock and General Sherman weather** comes from the Lemon Cove station, about 30 km away and about 6,000 ft lower, so the typical high (102°F in July) is a foothills value. Team answer 2026-12-02: keep it with a caveat.
 - **Closed months:** NPS gives no dates for Glacier (Highline, Grinnell: "closed for the season"), and the Narrows closes when the river runs over 150 CFS, so no closed months are recorded for these.
 - **Weak figures:** net gains (summit minus trailhead) for Fairy Falls (54 ft), Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak; the Highline top (7,273 ft) comes from the route; Moro Rock's summit is USGS (6,711 ft), because the NPS page's "6,275 ft" is a digit swap.
-- **Profiles:** Cadillac North Ridge (scale 1.30) and Glacier Highline (1.21) use a documented scale because the OSM route is far from the NPS length. Fairy Falls and Grinnell start at the old walk start (overflow O4). All 23 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
+- **Profiles:** Cadillac North Ridge (scale 1.30) and Glacier Highline (1.21) use a documented scale because the OSM route is far from the NPS length. All 23 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
 - **Rental car** is one national figure per quarter (mean of Avis and Hertz Americas revenue per day); the releases do not break out taxes and airport fees.
 - **Not modelled:** optional boats (Many Glacier, Jenny Lake) and permit fees charged only when a permit is awarded (Angels Landing $3 a person, Half Dome $10 a person). The Smokies' $5 daily parking tag is the entry fee for the hike day; a longer stay may need the $15 weekly tag.
 

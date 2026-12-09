@@ -81,6 +81,10 @@ export interface MatchResult {
   skipped: FactorKey[]
   /** The quarter has at least one closed month. */
   hasClosedMonth: boolean
+  /** Month numbers (1..12) of the quarter that are closed. */
+  closedMonths: number[]
+  /** Active factors that scored 0 (what turns the dot grey). */
+  dealbreakers: FactorKey[]
 }
 
 export interface QuarterValues {
@@ -133,6 +137,8 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
     hasLimit: boolean,
     pastFn: (v: number) => number,
     noCity = false,
+    // Worst-month check (temp, smoky, wet): the factor score is half the quarter score and half the worst single month's.
+    monthly?: { values: (number | null)[]; past: (v: number) => number; tolerance: number },
   ) => {
     const tolerance = TOLERANCE[key]
     if (!hasLimit) {
@@ -144,24 +150,36 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
       return
     }
     const distancePast = Math.max(0, pastFn(value))
-    factors.push({ key, value, limit: limitLabel, distancePast, tolerance, score: score(distancePast, tolerance), active: true })
+    let sc = score(distancePast, tolerance)
+    const vals = monthly?.values.filter((x): x is number => x !== null) ?? []
+    if (monthly && vals.length) {
+      const worstPast = Math.max(0, ...vals.map((x) => monthly.past(x)))
+      sc = 0.5 * sc + 0.5 * score(worstPast, monthly.tolerance)
+    }
+    factors.push({ key, value, limit: limitLabel, distancePast, tolerance, score: sc, active: true })
   }
 
-  const bandAdd = (key: FactorKey, value: number | null, band: [number, number] | null, fmt: (x: number) => string, noCity = false) => {
+  type Monthly = (number | null)[]
+  // Worst-month check: a month is judged against the same band (temperature) or a third of it (day counts), with a third of the tolerance.
+  const bandAdd = (key: FactorKey, value: number | null, band: [number, number] | null, fmt: (x: number) => string, noCity = false, monthlyValues?: Monthly) => {
     const label = band === null ? null : `${fmt(band[0])}–${fmt(band[1])}`
-    add(key, value, label, band !== null, (v) => outside(v, band ?? [v, v]), noCity)
+    const third = key === 'temp' ? 1 : 3
+    const monthly = monthlyValues && band
+      ? { values: monthlyValues, past: (v: number) => outside(v, [band[0] / third, band[1] / third] as [number, number]), tolerance: TOLERANCE[key] / (key === 'temp' ? 1 : 3) }
+      : undefined
+    add(key, value, label, band !== null, (v) => outside(v, band ?? [v, v]), noCity, monthly)
     const added = factors[factors.length - 1]
     if (added.active && band !== null && value !== null && value < band[0]) added.below = true
   }
 
-  bandAdd('temp', q.temp, limits.temp, (x) => `${x}°F`)
+  bandAdd('temp', q.temp, limits.temp, (x) => `${x}°F`, false, months.map((m) => m.tmax_p50))
 
   const crowdValue = q.crowd === null ? null : crowdLevel(q.crowd)
   const crowdCap = limits.crowd === null ? 0 : limits.crowd + 1
   add('crowd', crowdValue, limits.crowd === null ? null : CROWD_LIMIT_LABEL[limits.crowd], limits.crowd !== null, (v) => v - crowdCap)
 
-  bandAdd('smoky', q.smoky, limits.smoky, (x) => `${x} days`)
-  bandAdd('wet', q.wet, limits.wet, (x) => `${x} days`)
+  bandAdd('smoky', q.smoky, limits.smoky, (x) => `${x} days`, false, months.map((m) => m.smoky_days))
+  bandAdd('wet', q.wet, limits.wet, (x) => `${x} days`, false, months.map((m) => m.wet_days))
 
   const hours = travel ? travelHours(travel) : null
   bandAdd('travel', hours, limits.travelHr, (x) => `${x} h`, limits.travelHr === null)
@@ -175,6 +193,8 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
     greyed: active.some((f) => f.score === 0),
     skipped: factors.filter((f) => f.skippedBecause === 'missing').map((f) => f.key),
     hasClosedMonth: months.some((m) => m.closed),
+    closedMonths: months.filter((m) => m.closed).map((m) => m.month),
+    dealbreakers: active.filter((f) => f.score === 0).map((f) => f.key),
   }
 }
 

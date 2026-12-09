@@ -280,6 +280,11 @@ input.r:disabled::-moz-range-thumb { cursor: not-allowed; border-color: var(--of
 .wordmark a { color: inherit; text-decoration: none; }
 .wordmark a:hover { color: var(--accent-text); }
 
+/* Dealbreaker and closed-month notes next to a match number: words plus an icon, hazard colour. */
+.match-notes { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.match-note { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--hazard); font-size: var(--fs-small); }
+.ranked .match-notes { grid-column: 1 / -1; }
+
 /* Budget filter: who travels and for how many nights, the two numbers the budget is for */
 .trip-pick { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); margin-bottom: var(--space-3); }
 .trip-pick label { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-small); color: var(--text-muted); }

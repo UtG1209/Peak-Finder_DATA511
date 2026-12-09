@@ -1,0 +1,14 @@
+{
+  "id": "fairy_falls_only",
+  "hike_id": "fairy-falls-grand-prismatic",
+  "title": "Fairy Falls",
+  "map_label": "A 3D walk from the Fairy Falls Trailhead along the forest trail to Fairy Falls. This route ends at the waterfall and does not include the Grand Prismatic overlook.",
+  "end_label": "Fairy Falls",
+  "pad_wide": 0.045,
+  "snow": {"winter": 1800, "spring": 2250},
+  "checkpoints": [{"name": "Fairy Falls spur", "at": 0.72}],
+  "stops": [
+    {"file": "Fairy Falls Trailhead (39bd2091-69ca-4093-b87b-aca9146d0e9e).jpg", "title": "Fairy Falls Trailhead", "alt": "The trail leaves the Fairy Falls trailhead beside the thermal area.", "text": "The route starts here. Follow the marked trail toward Fairy Falls."},
+    {"file": "Fairy Falls, Yellowstone National Park - 49206054843.jpg", "title": "Fairy Falls", "alt": "Fairy Falls drops through a forested ravine.", "text": "You have reached Fairy Falls. The route ends at the waterfall and does not include the Grand Prismatic overlook."}
+  ]
+}
