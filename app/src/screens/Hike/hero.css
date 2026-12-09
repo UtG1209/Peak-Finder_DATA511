@@ -49,9 +49,9 @@
 .hero .copy { position: relative; left: var(--space-6); z-index: 3; display: flex; flex-direction: column; gap: 14px; max-width: min(640px, 58%); transform: translateY(calc(-18px * var(--hold, 0))); will-change: transform; }
 .copy .eyebrow { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
 .hero-diff { display: inline-flex; gap: var(--space-2); align-items: center; color: var(--text-body); }
-.hero .copy h1 { margin: 0 0 4px; max-width: 5em; font: var(--fw-medium) var(--fs-hero) / 0.9 var(--font-display); letter-spacing: -0.04em; font-optical-sizing: auto; text-wrap: balance; }
-/* a short name stays on two stacked lines; a long one gets a wider measure so the block never outgrows the hero */
-.hero .copy h1.long { max-width: 9.5em; }
+.hero-where { display: flex; }
+.hero .copy .eyebrow h1 { margin: 0; font: inherit; letter-spacing: inherit; }
+.hero .copy .hero-park { margin: 0 0 4px; max-width: 9.5em; font: var(--fw-medium) var(--fs-hero) / 0.9 var(--font-display); letter-spacing: -0.04em; font-optical-sizing: auto; text-wrap: balance; color: var(--text); }
 .copy .desc { margin: 0; max-width: 52ch; color: var(--text-body); font-size: var(--fs-body-l); line-height: var(--lh-body); }
 .copy .headline { margin: 0; max-width: 42ch; font: var(--fw-regular) var(--fs-h2) / var(--lh-snug) var(--font-display); letter-spacing: -0.01em; color: var(--text); text-wrap: pretty; }
 

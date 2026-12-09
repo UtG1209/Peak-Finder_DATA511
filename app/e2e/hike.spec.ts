@@ -147,7 +147,7 @@ test('changing the quarter changes the fit, the strip frame, the daylight and th
   const startQ3 = await page.locator('.starttime input').inputValue()
   await page.locator('.when-q').getByRole('button', { name: /Q1/ }).click()
   await expect(page.locator('.wq.on')).toContainText('Q1')
-  await page.getByRole('button', { name: 'Show as table' }).click()
+  await page.locator('.when-btn').click()
   await expect(page.locator('table.strip thead th.inq')).toContainText(['Jan'])
   expect(await page.locator('.starttime input').inputValue()).not.toBe(startQ3) // sunrise + 1 h moved
   await expect(page.locator('.trail-verdict')).toContainText('Q1')
@@ -242,13 +242,11 @@ test('selection bar temperature switch is independent of other units and persist
   await expect(page.locator('.wc-svg')).toContainText('°F')
 })
 
-test('what it costs still works: click a row for its quarterly numbers, line items and source', async ({ page }) => {
+test('what it costs still works: the chart and the What if note show', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('#cost-h')).toBeVisible()
   await expect(page.locator('.costspread')).toBeVisible()
   await expect(page.locator('.cost-panel .fine')).toHaveText('Typical, from past data. Not a price quote.')
-  await page.locator('.costspread .sp-row').first().click()
-  await expect(page.locator('.costdetail')).toContainText('Source:')
 })
 
 test('About: sources with dates, the worked match example and honest limits', async ({ page }) => {

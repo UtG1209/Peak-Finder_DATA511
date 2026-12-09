@@ -1,6 +1,5 @@
 // "How much" (v2): the answer sentence, the stacked bars with direct labels, the line-item popover, and the "What if" panel with live deltas.
 // Split out of Hike.tsx (Plan 5b step 1). The trip state stays in Hike because the best quarter depends on it.
-import { useState } from 'react'
 import { useData } from '../../data/DataContext'
 import { CostSpread } from '../../components/charts/CostSpread'
 import { CostReceipt } from '../../components/CostReceipt'
@@ -8,7 +7,7 @@ import { Icon } from '../../components/Icon'
 import { costFor } from '../../data/loaders'
 import type { CostRow, CostSource, Meta, Quarter, Travel } from '../../data/schema'
 import { CITIES } from '../../lib/cities'
-import { modeSpreads, partSpreads, SPREAD_LABEL, type SpreadPart } from '../../lib/costSpread'
+import { modeSpreads, partSpreads } from '../../lib/costSpread'
 import { whatIf } from '../../lib/costWhatIf'
 import { distanceLine, driveFacts, speedLine } from '../../lib/driveFacts'
 import type { FilterState } from '../../lib/filters'
@@ -51,8 +50,6 @@ interface Props {
 
 export function CostSection({ hikeId, filters, update, travel, costs, travellers, nights, mode, onTravellers, onNights, onMode }: Props) {
   const { data, index } = useData()
-  // the row in focus: a part of the trip ('transport', 'lodging', ..., 'total') or a way of getting there ('mode-fly', 'mode-drive')
-  const [active, setActive] = useState<string | null>(null)
   const hike = index.hikeById.get(hikeId)
   const row = filters.from ? costFor(index, hikeId, filters.from, filters.q) : null
   const rows = filters.from ? partSpreads(costs) : null
@@ -80,18 +77,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
     : null
   const deltas = row ? whatIf(row, { travellers, nights, mode }, travel) : []
   const src = data.meta.cost_sources
-  const close = () => {
-    const el = active ? document.querySelector<HTMLButtonElement>(`.costspread [data-spread="${active}"]`) : null
-    setActive(null)
-    el?.focus()
-  }
   const hrs = (m: TravelMode) => (travel ? `, ${(m === 'fly' ? travel.fly_drive_hr : travel.drive_hr).toFixed(1)} h` : '')
-  // the detail under the chart: the four quarterly numbers behind the row, and the sources of its line items
-  const activePart = active && (SPREAD_LABEL as Record<string, string>)[active] ? (active as SpreadPart) : null
-  const activeSpread = active ? (rows?.find((r) => r.key === active)?.spread ?? modes.find((m) => `mode-${m.mode}` === active)?.total ?? null) : null
-  const activeName = active ? (rows?.find((r) => r.key === active)?.label ?? (active.startsWith('mode-') ? `Whole trip, ${active === 'mode-fly' ? 'flying' : 'driving'}` : '')) : ''
-  const activeLines: CostLine[] = activePart && activePart !== 'buffer' ? (costs[filters.q - 1]?.lines[activePart] ?? []) : []
-
   return (
     <section aria-labelledby="cost-h" className="costsec">
       <div className="cost-sh">
@@ -99,40 +85,12 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
         {answer && <p className="cost-ans" aria-live="polite">{answer.detail} A typical trip from past years, for {travellers} {travellers === 1 ? 'traveller' : 'travellers'} and {fmtNights(nights)}.</p>}
       </div>
       <div className="cost-grid">
-        <div className="cost-card" onKeyDown={(e) => { if (e.key === 'Escape' && active) close() }}>
+        <div className="cost-card">
           {!filters.from || !rows ? (
             <p className="empty-cost">Pick a home city in the What if panel to see the typical cost and how much it varies between quarters.</p>
           ) : (
             <>
-              <CostSpread rows={rows} modes={modes} mode={mode} selectedQuarter={filters.q} selectedCosts={selectedModes} active={active} onSelect={setActive} />
-              <aside className="costdetail" aria-live="polite">
-                {active && activeSpread ? (
-                  <>
-                    <div className="cd-head"><h3>{activeName}<span className="cd-amt">{usd(activeSpread.avg)} on average</span></h3><button type="button" className="icon-btn" aria-label="Close details" onClick={close}><Icon name="close" /></button></div>
-                    <ul>
-                      <li><span>Quarter by quarter</span><b>{activeSpread.quarters.map((q, i) => `Q${q} ${usd(activeSpread.values[i])}`).join(', ')}</b></li>
-                      <li><span>Variance, in dollars squared</span><b>{Math.round(activeSpread.variance).toLocaleString('en-US')}</b><small>Standard deviation {usd(activeSpread.sd)}, {(activeSpread.cv * 100).toFixed(1)}% of the average.</small></li>
-                      {activePart === 'buffer' && <li><span>A fixed 15% on top of everything else, for the unexpected</span></li>}
-                      {activeLines.map((l) => {
-                        const s = src[l.source]
-                        return (
-                          <li key={l.label}>
-                            <span>{l.label}</span><b>{usd(l.amount)}</b>
-                            {s && <small>Source: {s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a> : s.label}. {s.detail}</small>}
-                          </li>
-                        )
-                      })}
-                    </ul>
-                    {activeLines.length > 0 && <p className="fine">Line items shown for {QUARTER_NAME[filters.q]}.</p>}
-                  </>
-                ) : (
-                  <>
-                    <h3>Pick a row</h3>
-                    <p>Click or press Enter on a row to see its four quarterly numbers and where each comes from.</p>
-                    {row && <p className="fine">{mode === 'fly' ? `Flight fare used in ${QUARTER_NAME[filters.q]}: ${usd(row.fare_one_way)} one way.` : `Drive: ${row.drive_mi.toLocaleString()} mi each way.`}</p>}
-                  </>
-                )}
-              </aside>
+              <CostSpread rows={rows} modes={modes} mode={mode} selectedQuarter={filters.q} selectedCosts={selectedModes} />
             </>
           )}
         </div>

@@ -157,6 +157,8 @@ def missing_walk_navigation(html: str) -> list[str]:
         "times query handling": "get('times')",
         "layout fix": 'id="walkTextFix"',
         "clouds off": 'id="walkNoClouds"',
+        "credits hidden": 'id="walkNoCredits"',
+        "end centred": 'id="walkEndCentred"',
     }
     return [name for name, needle in required.items() if needle not in html]
 
@@ -423,14 +425,14 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/{walk_id}/
 - [ ] **Start**: the first stop is the NPS trailhead (name and photo agree).
 - [ ] **End**: the last stop is the end point the NPS page describes for this hike.
 - [ ] **Length**: the walk says {n.get('route_km', '?')} km; the NPS says {nps}. Same endpoints? Any gap explained (OSM shortens switchbacks)?
-- [ ] **Stops**: every stop photo shows what its title says; every credit is visible and not covered by the profile strip.
+- [ ] **Stops**: every stop photo shows what its title says.
 - [ ] **Seasons**: all four buttons work; `?season=` opens the right one; seasons with no own photo say they borrow another (counts above).
 - [ ] **Camera**: scroll start to end once. The dot follows the trail, the camera is never inside rock, nothing spins on switchbacks.
       Screenshots: `cd pipeline/trail_kit && SEASON=winter SHOTS=0,0.5,1 node tools/screenshot_test.js {trail_id}`.
 - [ ] **Illustrative**: the page says the season map is illustrative (snow lines are assumptions); you agree the snow line looks plausible.
 - [ ] **Hike page**: open `#/hike/{run.hike_id}`; "Walk it in 3D" opens this walk on the season of the chosen quarter.
 - [ ] **Size**: within the manifest budget (or an exemption is noted in walks/manifest.json).
-- [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit appear on the page.
+- [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit are in the page's HTML (the sources strip and the photo credits are hidden on screen by `patch_walk_credits.py`).
 """
     p = WALKS / walk_id / "BUILD_REPORT.md"
     p.write_text(report, encoding="utf-8")

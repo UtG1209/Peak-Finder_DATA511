@@ -40,8 +40,9 @@ function HikePage() {
   const [filters, update] = useFilters()
   const hike = id ? index.hikeById.get(id) : undefined
 
-  const [travellers, setTravellers] = useState(2)
-  const [nights, setNights] = useState(3)
+  // start from the trip chosen on Explore (URL people, nights); set once, so What if changes survive opening a Similar hike
+  const [travellers, setTravellers] = useState(filters.people)
+  const [nights, setNights] = useState(filters.nights)
   const [modePick, setModePick] = useState<TravelMode | null>(null)
   // a new page: put keyboard and screen-reader focus on its title, so Tab starts at the top of this page and the change is announced
   const title = useRef<HTMLHeadingElement>(null)

@@ -252,7 +252,7 @@ function headingAt(d) {
 const track = document.getElementById('track');
 function layoutSteps() {
   const H = track.offsetHeight - innerHeight;
-  document.querySelectorAll('.step').forEach(s => { { const at = +s.dataset.at, off = at > 0.95 ? Math.min((1 - at) * H, 0.05 * innerHeight) : (1 - at) * H; s.style.top = (innerHeight * 0.18 + H - off) + 'px'; } });
+  document.querySelectorAll('.step').forEach(s => { s.style.top = (innerHeight * 0.18 + H * (+s.dataset.at)) + 'px'; });
 }
 layoutSteps(); addEventListener('resize', layoutSteps);
 
@@ -497,3 +497,36 @@ function tick() {
 })();
 </script>
 <!-- /walk no clouds -->
+<!-- walk no credits -->
+<style id="walkNoCredits">
+#credits,.step .credit{display:none!important}
+</style>
+<!-- /walk no credits -->
+<!-- walk end centred -->
+<script id="walkEndCentred">
+(function(){
+  var track=document.getElementById('track'), steps=document.querySelectorAll('.step');
+  if(!track||!steps.length) return;
+  var last=steps[steps.length-1], strip=document.getElementById('profile');
+  var controls=['brand','backToHike','seasons','hud'].map(function(id){return document.getElementById(id)}).filter(Boolean);
+  function controlsBottom(){
+    var bottom=0;
+    controls.forEach(function(el){
+      var r=el.getBoundingClientRect(); if(r.height) bottom=Math.max(bottom,r.bottom);
+    });
+    return bottom+12;
+  }
+  function place(){
+    var H=track.offsetHeight-innerHeight;
+    var top=controlsBottom(), room=(strip?strip.getBoundingClientRect().top:innerHeight)-top;
+    last.style.top=(H+top+Math.max(0,(room-last.offsetHeight)/2))+'px';
+  }
+  addEventListener('resize',function(){requestAnimationFrame(place)});
+  if('ResizeObserver' in window){
+    var ro=new ResizeObserver(place); ro.observe(last);
+    controls.forEach(function(el){ro.observe(el)});
+  }
+  place();
+})();
+</script>
+<!-- /walk end centred -->

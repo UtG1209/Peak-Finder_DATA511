@@ -63,13 +63,6 @@
 .costsec .sp-seg > span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .costsec .sp-seg small { font-size: var(--fs-small); font-weight: var(--fw-medium); }
 .costsec .sp-seg:last-child { border-radius: 0 6px 6px 0; }
-.costsec .sp-leads { position: absolute; left: 0; top: 52px; overflow: visible; pointer-events: none; }
-.costsec .sp-leader { stroke: var(--text-muted); stroke-width: 1; }
-.costsec .sp-chips { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; font-size: var(--fs-small); color: var(--text-body); }
-.costsec .sp-chips span { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
-.costsec .sp-chips b { color: var(--text); font-weight: var(--fw-semibold); }
-.costsec .sp-callout { position: absolute; display: inline-flex; align-items: center; gap: var(--space-2); padding-left: 2px; font-size: var(--fs-small); color: var(--text-body); white-space: nowrap; }
-.costsec .sp-callout b { color: var(--text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
 .costsec .sp-seg:hover, .costsec .sp-seg:focus-visible { filter: brightness(1.15); outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); z-index: 1; }
 .costsec .sp-total-end { position: absolute; top: 26px; transform: translateY(-50%); font: var(--fw-semibold) 28px / 1 var(--font-num); font-stretch: 75%; color: var(--text); white-space: nowrap; }
 .costsec .sp-legend { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--fs-small); color: var(--text-body); }
@@ -80,24 +73,23 @@
 .costsec .sp-rows li { border-top: 1px solid var(--line); }
 .costsec .sp-rows li:last-child { border-bottom: 1px solid var(--line); }
 .costsec .sp-total { border-top-color: var(--line-strong); }
-.costsec .sp-row { display: grid; grid-template-columns: var(--name-col) 1fr minmax(var(--end-col), auto); align-items: center; column-gap: var(--gap); width: 100%; min-height: 72px; padding: var(--space-2); border: 0; border-radius: 0; background: none; color: var(--text-body); font: var(--fw-regular) var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+.costsec .sp-row { display: grid; grid-template-columns: var(--name-col) 1fr minmax(var(--end-col), auto); align-items: center; column-gap: var(--gap); width: 100%; min-height: 96px; padding: var(--space-2); border: 0; border-radius: 0; background: none; color: var(--text-body); font: var(--fw-regular) var(--fs-body) var(--font-body); text-align: left; }
 .costsec .sp-row.flat { min-height: 52px; }
-.costsec .sp-row:hover, .costsec .sp-row.on { background: var(--selected); }
-.costsec .sp-row:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .costsec .sp-row .sp-name { display: inline-flex; align-items: center; gap: var(--space-2); }
 .costsec .sp-total .sp-name { font-weight: var(--fw-semibold); color: var(--text); }
 .costsec .sp-flat { color: var(--text-muted); font-size: var(--fs-small); }
-.costsec .sp-moves { position: relative; display: block; height: 40px; margin: 0 var(--space-4); }
-.costsec .sp-range { position: absolute; top: 10px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--viz-1) 22%, transparent); }
-.costsec .sp-mid { position: absolute; top: 10px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--viz-1) 55%, transparent); }
-.costsec .sp-avg { position: absolute; top: 4px; height: 20px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
-.costsec .sp-dot { position: absolute; top: 14px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--viz-1); box-shadow: 0 0 0 2px var(--surface); }
+.costsec .sp-moves { position: relative; display: block; height: 72px; margin: 0 var(--space-4); }
+.costsec .sp-avglab { position: absolute; top: 0; transform: translateX(-50%); font-size: var(--fs-small); color: var(--text); font-weight: var(--fw-medium); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.costsec .sp-qs { position: absolute; left: 0; right: 0; top: 46px; display: flex; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.costsec .sp-qs small { font-size: inherit; color: var(--text); font-weight: var(--fw-medium); }
+.costsec .sp-qs .selected { color: var(--text); font-weight: var(--fw-semibold); }
+.costsec .sp-range { position: absolute; top: 30px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--viz-1) 22%, transparent); }
+.costsec .sp-avg { position: absolute; top: 20px; height: 20px; width: 2px; margin-left: -1px; background: var(--text); border-radius: 1px; }
+.costsec .sp-dot { position: absolute; top: 34px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--viz-1); box-shadow: 0 0 0 2px var(--surface); }
 .costsec .sp-dot::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; } /* a 30 px hit area around a 12 px dot */
 .costsec .sp-dot.selected { background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .costsec .sp-dot:hover { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text); }
 .costsec .sp-missing { margin: var(--space-3) 0; color: var(--text-muted); }
-.costsec .sp-end { position: absolute; top: 25px; transform: translateX(-50%); display: inline-flex; gap: 4px; align-items: baseline; font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
-.costsec .sp-end small { font-size: inherit; color: var(--text); font-weight: var(--fw-medium); }
 .costsec .sp-nums { display: flex; flex-direction: column; align-items: flex-end; line-height: var(--lh-tight); }
 .costsec .sp-nums .num { font: var(--fw-semibold) var(--fs-num-m) / var(--lh-tight) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--text); }
 .costsec .sp-sd { font-size: var(--fs-small); color: var(--text-muted); font-variant-numeric: tabular-nums; }
@@ -107,8 +99,8 @@
 .costsec .sp-tip .num { font: var(--fw-semibold) var(--fs-num-m) / 1 var(--font-num); font-stretch: 75%; }
 .costsec .sp-tip span { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-body); }
 .costsec .sp-tip small { color: var(--text-muted); font-size: var(--fs-small); }
-.costsec .sp-table { margin-top: var(--space-5); }
-.costsec .sp-table summary { cursor: pointer; color: var(--text-body); }
+.costsec .sp-toggle { display: inline-flex; align-items: center; min-height: var(--hit); margin-top: var(--space-3); padding: 0; border: 0; background: none; color: var(--text-body); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.costsec .sp-toggle:hover { color: var(--accent-text); }
 
 @media (max-width: 700px) {
   .costsec .costspread { --end-col: 5rem; --gap: var(--space-3); }
@@ -126,8 +118,6 @@
 }
 
 /* the popover for a segment sits under the chart, ruled */
-.costsec .costdetail { margin-top: var(--space-4); min-height: 0; }
-.costsec .cd-amt { margin-left: var(--space-2); font: var(--fw-semibold) var(--fs-num-m) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 600px) {
   .costsec .cost-card, .costsec .cost-panel { padding: var(--space-4); }
@@ -142,7 +132,7 @@
 .costsec .drive-facts a { color: var(--text-body); }
 
 /* the receipt: a till slip with a torn edge, set in a typewriter face so it reads as a receipt before it is read */
-.costsec .receipt { position: relative; margin-bottom: 10px; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--receipt-paper); color: var(--receipt-ink); font: var(--fw-regular) 13px / 1.5 ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; box-shadow: 0 1px 0 var(--line), 0 6px 18px rgba(0, 0, 0, 0.12); }
+.costsec .receipt { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; margin-bottom: 10px; padding: var(--space-5) var(--space-4) var(--space-4); background: var(--receipt-paper); color: var(--receipt-ink); font: var(--fw-regular) 13px / 1.5 ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace; box-shadow: 0 1px 0 var(--line), 0 6px 18px rgba(0, 0, 0, 0.12); }
 .costsec .receipt::after { content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: linear-gradient(-45deg, transparent 6px, var(--receipt-paper) 0), linear-gradient(45deg, transparent 6px, var(--receipt-paper) 0); background-size: 12px 12px; background-repeat: repeat-x; }
 .costsec .receipt p, .costsec .receipt h4, .costsec .receipt ul, .costsec .receipt dl { margin: 0; padding: 0; }
 .costsec .receipt header { text-align: center; }
@@ -151,16 +141,11 @@
 .costsec .r-hike { margin-top: var(--space-2); font-weight: 700; font-size: 14px; }
 .costsec .r-rule { margin: var(--space-3) 0; height: 0; border-top: 1px dashed var(--receipt-muted); }
 .costsec .r-rule.thick { border-top: 2px solid var(--receipt-ink); margin: var(--space-2) 0; }
-.costsec .r-meta-grid { display: flex; flex-direction: column; gap: 0; margin-top: var(--space-2); text-align: left; }
-.costsec .r-meta-grid > div { display: flex; justify-content: space-between; gap: var(--space-3); }
-.costsec .r-meta-grid dt { color: var(--receipt-muted); }
-.costsec .r-meta-grid dd { margin: 0; text-align: right; }
-.costsec .r-sec h4 { font: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; margin-bottom: var(--space-1); }
-.costsec .r-sec ul { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
-.costsec .r-sec li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--space-3); }
+.costsec .r-items { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
+.costsec .r-items li { display: flex; justify-content: space-between; gap: var(--space-3); cursor: help; }
+.costsec .r-items li:hover, .costsec .r-items li:focus-visible { color: var(--accent-text); outline: none; }
 .costsec .r-amt { font-variant-numeric: tabular-nums; text-align: right; }
-.costsec .r-how { grid-column: 1 / -1; color: var(--receipt-muted); font-size: 12px; line-height: 1.35; }
 .costsec .r-line { display: flex; justify-content: space-between; gap: var(--space-3); font-variant-numeric: tabular-nums; }
 .costsec .r-total { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
 .costsec .r-each { color: var(--receipt-muted); }
-.costsec .receipt footer { text-align: center; color: var(--receipt-muted); }
+.costsec .receipt footer { margin-top: auto; text-align: center; color: var(--receipt-muted); }
