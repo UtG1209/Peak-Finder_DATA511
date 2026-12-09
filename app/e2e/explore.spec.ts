@@ -77,6 +77,40 @@ test('clicking a peak opens its tile; the tile opens the hike; Back returns to t
   expect(after.lat).toBeCloseTo(before.lat, 1)
 })
 
+test('after closing a hike card, hovering a list row previews it and clicking keeps its card open', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  const firstRow = page.locator('.ranked li').first()
+  await firstRow.locator('button').click()
+  await expect(page).toHaveURL(/pick=/)
+  await expect(page.locator('#detail.selected')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Close preview' }).click()
+  await expect(page.locator('#detail')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/pick=/)
+
+  const secondRow = page.locator('.ranked li').nth(1)
+  await secondRow.hover()
+  await expect(page.locator('#detail')).toBeVisible()
+  await expect(page.locator('#detail')).not.toHaveClass(/selected/)
+  await expect(page.locator('#detail h3')).toContainText(await secondRow.locator('.name').innerText())
+
+  await secondRow.locator('button').click()
+  await expect(page.locator('#detail.selected')).toBeVisible()
+  await expect(page).toHaveURL(/pick=/)
+  await page.mouse.move(5, 5)
+  await expect(page.locator('#detail.selected')).toBeVisible()
+})
+
+test('Escape closes the selected hike card', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  await page.locator('.ranked li').first().locator('button').click()
+  await expect(page.locator('#detail.selected')).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#detail')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/pick=/)
+})
+
 test('hovering a bubble highlights its list row (and the list row highlights the card)', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
   const b = await firstBubble(page)
