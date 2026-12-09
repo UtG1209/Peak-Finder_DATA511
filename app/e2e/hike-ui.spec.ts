@@ -262,7 +262,10 @@ test('walking speed: entering your own speed changes the finish time, the clock 
 })
 
 test('receipt: itemised lines, subtotal, buffer and total that follow the What if controls, with half nights', async ({ page }) => {
-  await page.goto(URL)
+  // the trip chosen on Explore (people, nights) carries over to the What if controls
+  await page.goto(`${URL}&people=2&nights=3`)
+  await expect(page.locator('.wi-field output').nth(0)).toHaveText('2')
+  await expect(page.locator('.wi-field output').nth(1)).toHaveText('3')
   const receipt = page.getByRole('region', { name: /Trip receipt/ })
   await expect(receipt).toBeVisible()
   await expect(receipt).toContainText('TOTAL')
