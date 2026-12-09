@@ -48,15 +48,11 @@ function Moves({ s, selectedQuarter, show }: { s: Spread; selectedQuarter: Quart
   const lo = s.min - pad
   const at = (v: number) => ((v - lo) / (range + 2 * pad)) * 100
   const sorted = s.values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v)
-  let prevX = -Infinity
-  let prevRow = 1
-  const labelRows = sorted.map(({ v, i }) => {
-    const x = at(v)
-    const row = x - prevX < 9 && prevRow === 1 ? 2 : 1
-    prevX = x
-    prevRow = row
-    return { v, i, row }
-  })
+  const labelRows = sorted.map(({ v, i }, k) => ({ v, i, x: at(v), k })).reduce<{ v: number; i: number; x: number; row: number }[]>((acc, d) => {
+    const prev = acc[acc.length - 1]
+    acc.push({ v: d.v, i: d.i, x: d.x, row: prev && d.x - prev.x < 9 && prev.row === 1 ? 2 : 1 })
+    return acc
+  }, [])
   return (
     <span className="sp-moves">
       <span className="sp-avglab" style={{ left: `${at(s.avg)}%` }} aria-hidden="true">Average {usd(s.avg)}</span>

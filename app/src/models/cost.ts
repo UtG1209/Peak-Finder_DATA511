@@ -36,8 +36,8 @@ export const defaultMode = (t: Travel | null): TravelMode => t?.default_mode ?? 
 
 export function tripCost(row: CostRow, p: TripParams): TripCost {
   const travellers = Math.max(1, Math.floor(p.travellers))
-  // nights come in halves (a half night is a late arrival or an early start); rental cars are charged by the started day
-  const nights = Math.max(0, Math.round(p.nights * 2) / 2)
+  // whole nights, at least 1; rental cars are charged by the started day
+  const nights = Math.max(1, Math.round(p.nights))
   const carDays = Math.ceil(nights + 1)
   const vehicles = Math.ceil(travellers / 4)
   const rooms = Math.ceil(travellers / 2)

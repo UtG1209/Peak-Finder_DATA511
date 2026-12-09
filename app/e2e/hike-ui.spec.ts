@@ -311,11 +311,11 @@ test('receipt: itemised lines, subtotal, buffer and total that follow the What i
   await expect(receipt).toContainText('Subtotal')
   await expect(receipt).toContainText('Buffer, 15%')
   const total = (await receipt.locator('.r-total').textContent()) ?? ''
-  await page.getByRole('button', { name: 'Half a night more' }).click()
-  await expect(page.locator('.wi-field output').nth(1)).toHaveText('3½')
-  await expect(receipt).toContainText('3.5 nights')
+  await page.getByRole('button', { name: 'One night more' }).click()
+  await expect(page.locator('.wi-field output').nth(1)).toHaveText('4')
+  await expect(receipt).toContainText('4 nights')
   expect(await receipt.locator('.r-total').textContent()).not.toBe(total)
-  await page.getByRole('button', { name: 'Half a night fewer' }).click()
+  await page.getByRole('button', { name: 'One night fewer' }).click()
   await expect(receipt.locator('.r-total')).toHaveText(total.replace(/\s+/g, ' '))
 })
 
