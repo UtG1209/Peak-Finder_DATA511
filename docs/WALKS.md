@@ -33,7 +33,7 @@ Read `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md` and `LESSONS_LEARNED.md` 
 | B5 | Season overlays | Kit `s6_season_tiles` | overlay tiles written |
 | B6 | Walk page | Kit `s5_build_page` | `index.html` written |
 | C1 | Structure | Every file the page names exists, the route parses | no missing files |
-| C2 | Credits, seasons and navigation | USGS, Terrain Tiles, OpenStreetMap, Commons credited; "illustrative"; four seasons; `?season=`; Back button, the **layout fix block** (`walkTextFix`) the **clouds-off block** (`walkNoClouds`) and the **credits-hidden block** (`walkNoCredits`; the credit text stays in the HTML), see Rules | all present |
+| C2 | Credits, seasons and navigation | USGS, Terrain Tiles, OpenStreetMap, Commons credited; "illustrative"; four seasons; `?season=`; Back button, the **layout fix block** (`walkTextFix`) the **clouds-off block** (`walkNoClouds`) the **credits-hidden block** (`walkNoCredits`; the credit text stays in the HTML) and the **end block** (`walkEndCentred`), see Rules | all present |
 | C3 | Route vs the hike | Start near the trailhead, end near the end point, length vs NPS (0.6 to 1.15), highest point vs NPS (10%) | strict when data is real, loose while fake |
 | C4 | Size budget | **30 MB or less after optimization** per walk (aim for 25; since 2026-12-02 the original three are inside it too), no file over 5 MB | within budget |
 | C5 | Season photos | Real photos per season (others borrow one, and the page says so) | counts reported |

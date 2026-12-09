@@ -158,6 +158,7 @@ def missing_walk_navigation(html: str) -> list[str]:
         "layout fix": 'id="walkTextFix"',
         "clouds off": 'id="walkNoClouds"',
         "credits hidden": 'id="walkNoCredits"',
+        "end centred": 'id="walkEndCentred"',
     }
     return [name for name, needle in required.items() if needle not in html]
 
