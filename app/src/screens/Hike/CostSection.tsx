@@ -5,7 +5,7 @@ import { CostSpread } from '../../components/charts/CostSpread'
 import { CostReceipt } from '../../components/CostReceipt'
 import { Icon } from '../../components/Icon'
 import { costFor } from '../../data/loaders'
-import type { CostRow, CostSource, Meta, Quarter, Travel } from '../../data/schema'
+import type { CostRow, Quarter, Travel } from '../../data/schema'
 import { CITIES } from '../../lib/cities'
 import { modeSpreads, partSpreads } from '../../lib/costSpread'
 import { whatIf } from '../../lib/costWhatIf'
@@ -19,17 +19,16 @@ import './cost.css'
 const QUARTER_NAME: Record<number, string> = { 1: 'Q1', 2: 'Q2', 3: 'Q3', 4: 'Q4' }
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
 
-/** Under the controls with Drive chosen: the distance, the hours, the average speed they imply, the fuel inputs and each fuel line with its source. */
-function DriveFacts({ travel, row, metric, lines, src }: { travel: Travel; row: CostRow; metric: boolean; lines: CostLine[]; src: Meta['cost_sources'] }) {
+/** Under the controls with Drive chosen: distance, travel time, average speed, fuel inputs, and gas costs. */
+function DriveFacts({ travel, row, metric, lines }: { travel: Travel; row: CostRow; metric: boolean; lines: CostLine[] }) {
   const f = driveFacts(travel, row)
-  const link = (s?: CostSource) => (s ? (s.url ? <a href={s.url} target="_blank" rel="noreferrer">{s.label}</a> : s.label) : null)
   return (
     <dl className="drive-facts" aria-label="Driving facts">
       <div><dt>Drive</dt><dd>{distanceLine(f, metric)}</dd></div>
       <div><dt>Average speed</dt><dd>{speedLine(f, metric)}</dd></div>
-      <div><dt>Fuel price</dt><dd>${f.gasPerGal.toFixed(2)} a gallon, {link(src.gas)}</dd></div>
-      <div><dt>Fuel economy</dt><dd>{f.mpg} mpg, {link(src.mpg)}</dd></div>
-      {lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{usd(l.amount)}, {link(src[l.source])}</dd></div>)}
+      <div><dt>Fuel price</dt><dd>${f.gasPerGal.toFixed(2)} a gallon</dd></div>
+      <div><dt>Fuel economy</dt><dd>{f.mpg} mpg</dd></div>
+      {lines.map((l) => <div key={l.label}><dt>{l.label}</dt><dd>{usd(l.amount)}</dd></div>)}
     </dl>
   )
 }
@@ -123,7 +122,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
             <span id="mode-l">Getting there</span>
             <span className="seg2" role="group" aria-labelledby="mode-l">
               {(['fly', 'drive'] as const).map((m) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)}>{m === 'fly' ? 'Fly' : 'Drive'}{hrs(m)}{travel && travel.default_mode === m ? ' (shorter)' : ''}</button>
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)}>{m === 'fly' ? 'Fly' : 'Drive'}{hrs(m)}</button>
               ))}
             </span>
           </div>
@@ -137,7 +136,7 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
               ))}
             </dl>
           )}
-          {mode === 'drive' && row && travel && <DriveFacts travel={travel} row={row} metric={filters.units === 'metric'} lines={costs[filters.q - 1]?.lines.transport ?? []} src={src} />}
+          {mode === 'drive' && row && travel && <DriveFacts travel={travel} row={row} metric={filters.units === 'metric'} lines={costs[filters.q - 1]?.lines.transport ?? []} />}
         </div>
         {filters.from && costs[filters.q - 1] && hike && (
           <CostReceipt
