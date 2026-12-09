@@ -12,8 +12,8 @@ export function HikeNav({ backTo }: Props) {
   const links = [['when', 'When to go'], ['trail', 'Your route'], ['cost', 'Trip cost'], ['similar', 'Similar hikes']]
   return (
     <nav className="hp-nav" aria-label="Page">
+      <a href={`${import.meta.env.BASE_URL}flow/landing/index.html`} className="brand">Peak Finder</a>
       <Link to={backTo} className="back"><Icon name="arrow-left" />Back to map</Link>
-      <Link to={backTo} className="brand">Peak Finder</Link>
       <ul>
         {links.map(([id, name]) => <li key={id}><button type="button" onClick={() => go(id)}>{name}</button></li>)}
       </ul>

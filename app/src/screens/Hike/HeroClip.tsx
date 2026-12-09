@@ -2,7 +2,6 @@
 // Contract (docs/work/ui-design-plan.md): clips live in public/clips/<id>.webm|.mp4 and are listed in clips.json. The video is only created after
 // the window load event, stays invisible until it is really playing, and is dropped (poster stays) on reduced motion or any error.
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '../../components/Icon'
 
 interface Props {
   hikeId: string
@@ -69,7 +68,6 @@ export function HeroClip({ hikeId, poster, label, href, onClick, onHasClip, chil
           <source src={`${base}clips/${hikeId}.mp4`} type="video/mp4" />
         </video>
       )}
-      {hasClip && <span className="hero-badge"><Icon name="walk3d" size={16} />3D walk ready</span>}
       {children}
     </a>
   )

@@ -115,7 +115,7 @@ test('hero clip: nothing from walks/ loads, the video starts after load and the 
   const asked: string[] = []
   await page.route('**/clips/angels-landing.*', (r) => { asked.push(r.request().url()); return r.abort() }) // a broken clip
   await page.goto(URL)
-  await expect(page.locator('.hero .hero-badge')).toHaveText(/3D walk ready/)
+  await expect(page.locator('.hero .hero-frame')).toBeVisible()
   await expect.poll(() => asked.length).toBeGreaterThan(0)
   expect(asked[0]).toMatch(/\.webm$/) // WebM first
   await expect(page.locator('.hero .hero-frame video')).toHaveCount(0) // errored: dropped
@@ -132,7 +132,7 @@ test('hero clip: no clip listed means the still photo and no badge; reduced moti
   await withClip(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.reload()
-  await expect(page.locator('.hero .hero-badge')).toHaveText(/3D walk ready/)
+  await expect(page.locator('.hero .hero-frame')).toBeVisible()
   await page.waitForTimeout(500)
   await expect(page.locator('.hero video')).toHaveCount(0)
 })
@@ -317,4 +317,25 @@ test('receipt: itemised lines, subtotal, buffer and total that follow the What i
   expect(await receipt.locator('.r-total').textContent()).not.toBe(total)
   await page.getByRole('button', { name: 'Half a night fewer' }).click()
   await expect(receipt.locator('.r-total')).toHaveText(total.replace(/\s+/g, ' '))
+})
+
+test('checkpoint picker: hidden until the trail chart is used, one fixed-size line, full names in the list, linked to the stop card', async ({ page }) => {
+  await page.goto(URL)
+  await expect(page.locator('.selbar-cp')).toHaveCount(0)
+  await page.getByRole('button', { name: /Forward/ }).click()
+  const btn = page.locator('.cp-btn')
+  await expect(btn).toBeVisible()
+  const before = (await btn.boundingBox())!
+  await btn.click()
+  const list = page.getByRole('listbox')
+  await expect(list).toBeVisible()
+  await expect(list.getByRole('option')).not.toHaveCount(0)
+  await list.getByRole('option').last().click()
+  await expect(list).toHaveCount(0)
+  const after = (await btn.boundingBox())!
+  expect(Math.round(after.width)).toBe(Math.round(before.width)) // the box never changes size
+  expect(Math.round(after.height)).toBe(Math.round(before.height))
+  await expect(page.locator('.ro-stop h3')).toContainText((await page.locator('.cp-val').textContent())!.split(' ')[0])
+  await page.getByRole('link', { name: 'Peak Finder' }).first().focus() // the wordmark leads to the landing page
+  await expect(page.locator('.hp-nav .brand')).toHaveAttribute('href', /flow\/landing\/index\.html$/)
 })

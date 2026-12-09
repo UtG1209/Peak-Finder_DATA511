@@ -3,6 +3,7 @@
 import { useMemo, useRef, type KeyboardEvent } from 'react'
 import type { Hike, HikeMonth, Quarter } from '../../data/schema'
 import { Icon } from '../../components/Icon'
+import { CheckpointPicker } from './CheckpointPicker'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { stepMonth } from '../../lib/stepMonth'
 import { checkpointLabel } from '../../lib/trail'
@@ -67,11 +68,9 @@ export function SelectionBar({ hike, quarterMonths }: Props) {
       </div>
       {cpOptions.length > 0 && checkpoint != null && (
         <div className="selbar-grp selbar-cp">
-          <label className="selbar-lab" htmlFor="selbar-cp">Checkpoint</label>
-          <select id="selbar-cp" className="selbar-select" value={checkpoint} onChange={(e) => setCheckpoint(Number(e.target.value))}
-            title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'}>
-            {cpOptions.map((o) => <option key={o.i} value={o.i}>{o.text}</option>)}
-          </select>
+          <span className="selbar-lab" id="selbar-cp-l">Checkpoint</span>
+          <CheckpointPicker options={cpOptions} value={checkpoint} onChange={setCheckpoint} labelledBy="selbar-cp-l"
+            title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'} />
         </div>
       )}
       <button
