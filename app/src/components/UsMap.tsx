@@ -101,7 +101,7 @@ function mix(a: string, b: string, t: number): string {
 const landFill = (c: MapColors): maplibregl.ExpressionSpecification =>
   ['match', ['%', ['to-number', ['id']], 4], 0, c.land, 1, mix(c.land, c.ink, 0.07), 2, mix(c.land, c.ink, 0.13), mix(c.land, c.ink, 0.04)]
 
-const relief = reliefJson as { corners: [[number, number], [number, number], [number, number], [number, number]] }
+const relief = reliefJson as unknown as { corners: [[number, number], [number, number], [number, number], [number, number]] }
 /** How strong the terrain shading is: the dark land needs more to show, the light land less. */
 const reliefOpacity = (theme: string) => (theme === 'dark' ? 0.85 : 0.6)
 
