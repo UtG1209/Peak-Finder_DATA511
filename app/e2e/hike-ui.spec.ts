@@ -246,17 +246,23 @@ test('no sideways scroll on a phone, and Similar hikes is the last section witho
   await expect(page.locator('.similarsec')).not.toContainText('Matched mostly on length')
 })
 
-test('cost facts: with Drive chosen the page shows distance, hours, average speed, fuel price and economy with their sources', async ({ page }) => {
+test('cost facts: Drive shows measurements and costs without source links', async ({ page }) => {
   await page.goto(URL)
   await expect(page.locator('.costspread')).toBeVisible()
-  await expect(page.locator('.drive-facts')).toHaveCount(0) // Fly is the shorter way from Seattle
+  await expect(page.locator('.drive-facts')).toHaveCount(0)
+  const modes = page.locator('.wi-mode')
+  await expect(modes).toContainText(/Fly, \d+\.\d h/)
+  await expect(modes).not.toContainText(/\(shorter\)/)
   await page.locator('.wi-mode').getByRole('button', { name: /^Drive/ }).click()
   const facts = page.locator('.drive-facts')
   await expect(facts).toContainText(/\d[\d,]* mi \(\d[\d,]* km\), \d+\.\d h each way/)
   await expect(facts).toContainText(/\d+ mph \(\d+ km\/h\) on average/)
-  await expect(facts).toContainText(/\$\d\.\d\d a gallon, EIA/)
-  await expect(facts).toContainText(/\d+ mpg, /)
-  await expect(facts.locator('a').first()).toHaveAttribute('href', /eia\.gov/)
+  await expect(facts).toContainText(/\$\d\.\d\d a gallon/)
+  await expect(facts).toContainText(/\d+ mpg/)
+  await expect(facts.locator('a')).toHaveCount(0)
+  await expect(facts).not.toContainText(/EIA|EPA|Avis|Hertz|GSA|DOT/)
+  await expect(modes).toContainText(/Drive, \d+\.\d h/)
+  await expect(modes).not.toContainText(/\(shorter\)/)
   await page.locator('.wi-mode').getByRole('button', { name: /^Fly/ }).click()
   await expect(page.locator('.drive-facts')).toHaveCount(0)
 })
