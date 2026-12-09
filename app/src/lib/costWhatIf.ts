@@ -61,8 +61,8 @@ export function whatIf(row: CostRow, p: TripParams, travel: Travel | null, max =
     const n = p.travellers + 1
     const t = tripCost(row, { ...p, travellers: n }).total
     out.push({
-      key: 'traveller', label: n === 2 ? 'Two travellers' : `${n} travellers`, value: usd(t),
-      note: `${usd(t / n)} each${n === 2 ? `: rooms and ${p.mode === 'fly' ? 'car' : 'gas'} are shared` : ''}.`,
+      key: 'traveller', label: 'One more traveller', value: usd(t),
+      note: `${n} travellers in all, ${usd(t / n)} each${n % 2 === 0 || n % 4 !== 1 ? `: rooms and ${p.mode === 'fly' ? 'car' : 'gas'} are shared` : ''}.`,
     })
   }
   return out
