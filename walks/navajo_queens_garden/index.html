@@ -253,7 +253,7 @@ function headingAt(d) {
 const track = document.getElementById('track');
 function layoutSteps() {
   const H = track.offsetHeight - innerHeight;
-  document.querySelectorAll('.step').forEach(s => { s.style.top = (innerHeight * 0.18 + H * (+s.dataset.at)) + 'px'; });
+  document.querySelectorAll('.step').forEach(s => { { const at = +s.dataset.at, off = at > 0.95 ? Math.min((1 - at) * H, 0.05 * innerHeight) : (1 - at) * H; s.style.top = (innerHeight * 0.18 + H - off) + 'px'; } });
 }
 layoutSteps(); addEventListener('resize', layoutSteps);
 
