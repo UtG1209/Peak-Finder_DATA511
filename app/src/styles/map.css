@@ -1,7 +1,7 @@
 /* map.css: the map pane, its canvas, the zoom controls and the MapLibre overrides. Everything else drawn over the map (count, legend, tile, guide,
    tip, 2D|3D control) is in explore.css; the 3D view is in view3d.css. */
 
-#mapPane { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; background: var(--map-sea); }
+#mapPane { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; background: radial-gradient(ellipse at 45% 40%, color-mix(in srgb, var(--map-sea) 82%, var(--map-land)) 0%, var(--map-sea) 65%, color-mix(in srgb, var(--map-sea) 85%, var(--map-border)) 100%); }
 /* #mapPane is in the selector on purpose: MapLibre's own stylesheet (.maplibregl-map { position: relative }) loads AFTER this file now that the map is a lazy chunk,
    and would otherwise win and collapse the map to height 0. An id beats a class regardless of order. */
 #mapPane .us-map { position: absolute; inset: 0; width: 100%; height: 100%; }

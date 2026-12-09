@@ -263,13 +263,6 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
               aria-valuetext={`${formatClock(t)}, ${where.toLowerCase()}, ${fmtDist(pos.walkedM, units)} walked, elevation ${fmtElev(pos.elev / 0.3048, units)}`}
             />
           </label>
-          <div className="tr-play">
-            {playing
-              ? <button type="button" className="tr-btn" onClick={stopPlay}><Icon name="stop" size={18} />Stop</button>
-              : el >= duration
-                ? <button type="button" className="tr-btn" onClick={() => playTo(0)}><Icon name="arrow-left" size={18} />Back to the start</button>
-                : <button type="button" className="tr-btn" onClick={() => playTo(duration)}><Icon name="play" size={18} />Play the hike</button>}
-          </div>
 
           <DaylightBand verdict={verdict} nowMin={t} monthLabel={MONTH_NAMES[mid.month - 1]} />
         </div>
@@ -300,6 +293,13 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
           <p className="ro-next fine">
             {pos.nextCheckpoint ? <>Next: <b>{checkpointLabel(pos.nextCheckpoint.checkpoint.id)} {pos.nextCheckpoint.checkpoint.name}</b>, {formatClock(pos.nextCheckpoint.time)}. Arrow keys on the profile step checkpoints.</> : 'You have finished the route.'}
           </p>
+          <div className="tr-play">
+            {playing
+              ? <button type="button" className="tr-btn" onClick={stopPlay}><Icon name="stop" size={18} />Stop</button>
+              : el >= duration
+                ? <button type="button" className="tr-btn" onClick={() => playTo(0)}><Icon name="arrow-left" size={18} />Back to the start</button>
+                : <button type="button" className="tr-btn" onClick={() => playTo(duration)}><Icon name="play" size={18} />Play the hike</button>}
+          </div>
         </aside>
       </div>
 
