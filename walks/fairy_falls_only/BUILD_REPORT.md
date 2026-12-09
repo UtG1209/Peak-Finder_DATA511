@@ -1,30 +1,30 @@
 # Walk build report: fairy_falls_only
 
 - Hike: **Fairy Falls (without Grand Prismatic Overlook) (Yellowstone National Park)** (`fairy-falls-grand-prismatic`)  ·  kit trail: `fairy_falls_only`  ·  mode: verify
-- Generated: 2026-11-19 20:28  ·  Python 3.14.8  ·  data fake: True
+- Generated: 2026-12-08 16:48  ·  Python 3.13.5
 - Reproduce: `python3 pipeline/walks/build_walk.py fairy_falls_only --hike-id fairy-falls-grand-prismatic`  ·  re-check only: `python3 pipeline/walks/build_walk.py --verify fairy_falls_only`
 
 ## What ran
 | Step | Name | Result | Detail |
 |---|---|---|---|
-| C1 | Structure | PASS | 5 referenced files exist, route has 321 points |
+| C1 | Structure | PASS | 5 referenced files exist, route has 398 points |
 | C2 | Credits, seasons and navigation | PASS | credits, four seasons, back link and optional back/times parameters present |
-| C3 | Route vs the hike | PASS | start near trailhead: 0 m from 'Fairy Falls Trailhead' (limit 3000 m) |
-| C3 | Route vs the hike | PASS | end near end point: 5 m from 'Fairy Falls' (limit 3000 m) |
-| C3 | Route vs the hike | PASS | length vs NPS: route 3.19 km vs NPS 3.62 km one way (ratio 0.88; OSM shortens switchbacks, 0.6 to 1.15 is normal) |
-| C3 | Route vs the hike | PASS | highest point vs NPS: route 7,414 ft vs NPS 7,414 ft (0% apart) |
-| C4 | Size budget | PASS | 8.8 MB in 188 files (budget 30 MB); largest season/winter/12/788/1480.webp 0.3 MB |
+| C3 | Route vs the hike | PASS | start near trailhead: 0 m from 'Fairy Falls Trailhead' (limit 300 m) |
+| C3 | Route vs the hike | PASS | end near end point: 6 m from 'Fairy Falls' (limit 300 m) |
+| C3 | Route vs the hike | PASS | length vs NPS: route 3.97 km vs NPS 3.62 km one way (ratio 1.10; OSM shortens switchbacks, 0.6 to 1.15 is normal) |
+| C3 | Route vs the hike | PASS | highest point vs NPS: route 7,382 ft vs NPS 7,304 ft (1% apart) |
+| C4 | Size budget | PASS | 6.4 MB in 171 files (budget 30 MB); largest season/spring/12/786/1481.webp 0.3 MB |
 | C5 | Season photos | WARN | base photos 2; per season spring 0, summer 0, autumn 0, winter 0; no own photo in: spring, summer, autumn, winter |
-| D3 | Hike-page profile | PASS | profile.json: 321 points, 3 checkpoints, scale 1.133 |
+| D3 | Hike-page profile | PASS | profile.json: 398 points, 3 checkpoints, scale 0.913 |
 
 ## Numbers
 | | |
 |---|---|
-| Route length (walk) | 3.19 km |
-| NPS length / highest point | 4.5 mi round-trip, 7,414 ft high |
-| Climb along the route | 74 m |
-| Highest point on the route | 2260 m |
-| Files / size | 188 files, 8.8 MB |
+| Route length (walk) | 3.97 km |
+| NPS length / highest point | 4.5 mi round-trip, 7,304 ft high |
+| Climb along the route | 78 m |
+| Highest point on the route | 2250 m |
+| Files / size | 171 files, 6.4 MB |
 | Real photos | base 2; spring 0, summer 0, autumn 0, winter 0 |
 
 ## Cross-check by hand (tick each box, then commit this file)
@@ -32,7 +32,7 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/fairy_fall
 
 - [ ] **Start**: the first stop is the NPS trailhead (name and photo agree).
 - [ ] **End**: the last stop is the end point the NPS page describes for this hike.
-- [ ] **Length**: the walk says 3.19 km; the NPS says 4.5 mi round-trip, 7,414 ft high. Same endpoints? Any gap explained (OSM shortens switchbacks)?
+- [ ] **Length**: the walk says 3.97 km; the NPS says 4.5 mi round-trip, 7,304 ft high. Same endpoints? Any gap explained (OSM shortens switchbacks)?
 - [ ] **Stops**: every stop photo shows what its title says; every credit is visible and not covered by the profile strip.
 - [ ] **Seasons**: all four buttons work; `?season=` opens the right one; seasons with no own photo say they borrow another (counts above).
 - [ ] **Camera**: scroll start to end once. The dot follows the trail, the camera is never inside rock, nothing spins on switchbacks.

@@ -1,17 +1,17 @@
 {
   "walk": "fairy_falls_only",
-  "before_bytes": 11232298,
+  "before_bytes": 7744572,
   "types": {
     "dem": {
-      "files": 34,
-      "before": 3577187,
-      "after": 2585646,
+      "files": 18,
+      "before": 1860524,
+      "after": 1331376,
       "worst": 1.0
     },
     "season": {
-      "files": 16,
-      "before": 4446782,
-      "after": 3395400,
+      "files": 8,
+      "before": 2437363,
+      "after": 1927854,
       "worst": 1.0
     },
     "photos": {
@@ -22,8 +22,8 @@
     }
   },
   "season_modes": {
-    "lossless": 16
+    "lossless": 8
   },
-  "page_replacements": 6,
-  "after_bytes": 9189411
+  "page_replacements": 9,
+  "after_bytes": 6705984
 }
