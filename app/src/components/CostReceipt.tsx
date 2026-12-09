@@ -32,43 +32,34 @@ const SECTIONS: { key: 'transport' | 'lodging' | 'food' | 'activity'; title: str
   { key: 'activity', title: 'Park fees' },
 ]
 
-export function CostReceipt({ hikeName, parkName, city, mode, quarterLabel, travellers, nights, cost, sources }: Props) {
+export function CostReceipt({ hikeName, city, mode, quarterLabel, travellers, nights, cost, sources }: Props) {
   const subtotal = cost.total - cost.buffer
   const srcOf = (l: CostLine) => sources[l.source]?.label
+  // one row per line item; its arithmetic and source are one hover (or focus) away instead of printed under every row
+  const lines = SECTIONS.flatMap(({ key }) => cost.lines[key].filter((l) => l.amount > 0 || key !== 'activity'))
   return (
     <section className="receipt" aria-label={`Trip receipt: ${money(cost.total)} in total`}>
       <header>
         <p className="r-brand">PEAK FINDER</p>
-        <p className="r-sub">Typical trip estimate</p>
-        <p className="r-rule" aria-hidden="true" />
         <p className="r-hike">{hikeName}</p>
-        <p className="r-meta">{parkName}</p>
-        <dl className="r-meta-grid">
-          <div><dt>From</dt><dd>{city}</dd></div>
-          <div><dt>By</dt><dd>{mode === 'fly' ? 'Flying' : 'Driving'}</dd></div>
-          <div><dt>When</dt><dd>{quarterLabel}</dd></div>
-          <div><dt>Party</dt><dd>{travellers} {travellers === 1 ? 'traveller' : 'travellers'}, {fmtNights(nights)}</dd></div>
-        </dl>
+        <p className="r-meta">{city} · {mode === 'fly' ? 'Flying' : 'Driving'} · {quarterLabel}</p>
+        <p className="r-meta">{travellers} {travellers === 1 ? 'traveller' : 'travellers'}, {fmtNights(nights)}</p>
       </header>
 
-      {SECTIONS.map(({ key, title }) => (
-        <div key={key} className="r-sec">
-          <p className="r-rule" aria-hidden="true" />
-          <h4>{title}</h4>
-          <ul>
-            {cost.lines[key].filter((l) => l.amount > 0 || key !== 'activity').map((l) => {
-              const [name, how] = split(l.label)
-              return (
-                <li key={l.label}>
-                  <span className="r-name">{name}</span>
-                  <span className="r-amt">{money(l.amount)}</span>
-                  {how && <small className="r-how">{how}{srcOf(l) ? `, ${srcOf(l)}` : ''}</small>}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      ))}
+      <p className="r-rule" aria-hidden="true" />
+      <ul className="r-items">
+        {lines.map((l) => {
+          const [name, how] = split(l.label)
+          const tip = how ? `${how}${srcOf(l) ? `, ${srcOf(l)}` : ''}` : srcOf(l)
+          return (
+            <li key={l.label} title={tip} tabIndex={tip ? 0 : undefined}>
+              <span className="r-name">{name}</span>
+              <span className="r-amt">{money(l.amount)}</span>
+              {tip && <span className="sr-only">{tip}</span>}
+            </li>
+          )
+        })}
+      </ul>
 
       <div className="r-sum">
         <p className="r-rule" aria-hidden="true" />
@@ -81,7 +72,6 @@ export function CostReceipt({ hikeName, parkName, city, mode, quarterLabel, trav
       <footer>
         <p className="r-rule" aria-hidden="true" />
         <p>Typical, from past data. Not a price quote.</p>
-        <p>Thank you for hiking.</p>
       </footer>
     </section>
   )

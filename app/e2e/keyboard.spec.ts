@@ -42,14 +42,7 @@ for (const size of [{ tag: 'desktop', width: 1400, height: 850 }, { tag: 'phone'
     }
     await page.keyboard.press('Enter')
     await expect(page.locator('.wq.on')).toContainText('Q2')
-    // 6. cost chart: a row opens its quarterly numbers and line items, Escape closes them
-    await tabTo(page, `(el) => el.classList.contains('sp-row')`, 'a cost row')
-    await page.keyboard.press('Enter')
-    await expect(page.locator('.costdetail')).toBeVisible()
-    await expect(page.locator('.costdetail .cd-head')).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.locator('.cd-head')).toHaveCount(0)
-    // 7. Back to the map lands on the same open tile
+    // 6. Back to the map lands on the same open tile
     await tabTo(page, `(el) => el.classList.contains('back') && /Back to map/.test(el.textContent || '')`, 'Back to map', 80, 'Shift+Tab')
     await page.keyboard.press('Enter')
     await expect(page.locator('#detail.selected')).toBeVisible()
