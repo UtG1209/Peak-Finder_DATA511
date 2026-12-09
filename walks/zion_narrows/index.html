@@ -282,6 +282,7 @@ const map = new maplibregl.Map({
       // Overzoom the complete z14 imagery instead of requesting sparse z15–16
       // tiles beyond the fetched corridor, which leave black gaps in the view.
       imgHigh: { type: 'raster', tileSize: 256, minzoom: 14, maxzoom: 14, bounds: MID, tiles: [base + 'img/{z}/{x}/{y}.jpg'] },
+      imgNear: { type: 'raster', tileSize: 256, minzoom: 15, maxzoom: 16, bounds: CORE, tiles: [base + 'img/{z}/{x}/{y}.jpg'] },
       ahead: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: PROFILE.map(p => [p[0], p[1]]) } } },
       walked: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [pointAt(0), pointAt(1)] } } },
       hiker: { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: pointAt(0) } } },
@@ -292,6 +293,7 @@ const map = new maplibregl.Map({
       { id: 'imgLow', type: 'raster', source: 'imgLow', paint: { 'raster-fade-duration': 0, 'raster-saturation': 0.38, 'raster-contrast': 0.0, 'raster-brightness-min': 0.03, 'raster-hue-rotate': -4 } },
       { id: 'imgMid', type: 'raster', source: 'imgMid', paint: { 'raster-fade-duration': 0, 'raster-saturation': 0.38, 'raster-contrast': 0.0, 'raster-brightness-min': 0.03, 'raster-hue-rotate': -4 } },
       { id: 'imgHigh', type: 'raster', source: 'imgHigh', paint: { 'raster-fade-duration': 0, 'raster-saturation': 0.38, 'raster-contrast': 0.0, 'raster-brightness-min': 0.03, 'raster-hue-rotate': -4 } },
+      { id: 'imgNear', type: 'raster', source: 'imgNear', paint: { 'raster-fade-duration': 0, 'raster-saturation': 0.38, 'raster-contrast': 0.0, 'raster-brightness-min': 0.03, 'raster-hue-rotate': -4 } },
       ...seasonLayers,
       { id: 'shade', type: 'hillshade', source: 'demHs', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-illumination-direction': 300, 'hillshade-shadow-color': 'rgba(40, 14, 4, 0.55)', 'hillshade-highlight-color': 'rgba(255, 226, 180, 0.35)', 'hillshade-accent-color': 'rgba(60, 20, 6, 0.25)' } },
       { id: 'ahead', type: 'line', source: 'ahead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-opacity': 0.75, 'line-dasharray': [1.5, 1.5] } },
@@ -306,7 +308,7 @@ const map = new maplibregl.Map({
 function setSeason(name) {
   const m = SEASONS.map[name];
   Object.keys(SEASONS.map).forEach(n => { if (map.getLayer('season_' + n)) map.setLayoutProperty('season_' + n, 'visibility', n === name ? 'visible' : 'none'); });
-  for (const id of ['imgLow', 'imgMid', 'imgHigh']) {
+  for (const id of ['imgLow', 'imgMid', 'imgHigh', 'imgNear']) {
     map.setPaintProperty(id, 'raster-saturation', m.paint.saturation);
     map.setPaintProperty(id, 'raster-contrast', m.paint.contrast);
     map.setPaintProperty(id, 'raster-brightness-min', m.paint.brightness_min);
