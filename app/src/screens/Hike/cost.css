@@ -99,8 +99,7 @@
 .costsec .sp-tip .num { font: var(--fw-semibold) var(--fs-num-m) / 1 var(--font-num); font-stretch: 75%; }
 .costsec .sp-tip span { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-body); }
 .costsec .sp-tip small { color: var(--text-muted); font-size: var(--fs-small); }
-.costsec .sp-toggle { display: inline-flex; align-items: center; min-height: var(--hit); margin-top: var(--space-3); padding: 0; border: 0; background: none; color: var(--text-body); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.costsec .sp-toggle:hover { color: var(--accent-text); }
+.costsec .sp-toggle { margin-top: var(--space-4); }
 
 @media (max-width: 700px) {
   .costsec .costspread { --end-col: 5rem; --gap: var(--space-3); }
@@ -142,10 +141,9 @@
 .costsec .r-rule { margin: var(--space-3) 0; height: 0; border-top: 1px dashed var(--receipt-muted); }
 .costsec .r-rule.thick { border-top: 2px solid var(--receipt-ink); margin: var(--space-2) 0; }
 .costsec .r-items { list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
-.costsec .r-items li { display: flex; justify-content: space-between; gap: var(--space-3); cursor: help; }
+.costsec .r-items li { display: flex; justify-content: space-between; gap: var(--space-3); }
 .costsec .r-items li:hover, .costsec .r-items li:focus-visible { color: var(--accent-text); outline: none; }
 .costsec .r-amt { font-variant-numeric: tabular-nums; text-align: right; }
 .costsec .r-line { display: flex; justify-content: space-between; gap: var(--space-3); font-variant-numeric: tabular-nums; }
 .costsec .r-total { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
 .costsec .r-each { color: var(--receipt-muted); }
-.costsec .receipt footer { margin-top: auto; text-align: center; color: var(--receipt-muted); }

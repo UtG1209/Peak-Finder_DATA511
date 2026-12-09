@@ -69,8 +69,8 @@
 .wc-tip small { color: var(--text-muted); font-size: var(--fs-micro); }
 
 .when-foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
-.when-btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: transparent; color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); cursor: pointer; }
-.when-btn:hover { background: var(--hover); }
+.when-btn, .sp-toggle { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: transparent; color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); cursor: pointer; }
+.when-btn:hover, .sp-toggle:hover { background: var(--hover); }
 
 @media (max-width: 640px) {
   .when-card { padding: var(--space-4); }

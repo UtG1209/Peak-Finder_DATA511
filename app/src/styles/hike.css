@@ -5,7 +5,7 @@
 /* the content column; the hero is full width and sits between these */
 .hp-wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-6); display: flex; flex-direction: column; gap: var(--space-12); }
 .hp-wrap > * { min-width: 0; } /* a wide table inside a section scrolls inside its own box, never the page */
-.hp-wrap.hp-navwrap { padding-top: var(--space-2); }
+.hp-wrap.hp-navwrap { max-width: none; padding: var(--space-2) clamp(16px, 4vw, 56px) 0; } /* the nav runs edge to edge: wordmark at the left, links at the right */
 .hp-wrap:last-child { padding-bottom: 64px; }
 .hikepage h2 { margin-bottom: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line-strong); }
 .hp-sec { scroll-margin-top: var(--space-16, 64px); }

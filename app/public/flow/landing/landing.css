@@ -17,7 +17,7 @@ button:focus-visible, a:focus-visible { outline-offset: 3px; }
 .wordmark { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--hit); color: var(--text); text-decoration: none; font: var(--fw-medium) var(--fs-h3) / 1 var(--font-display); }
 .wordmark:hover { color: var(--text); }
 .wordmark .icon { color: var(--text); }
-.top-nav { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1) 0 var(--space-4); border-radius: var(--radius-pill); background: var(--scrim); border: 1px solid var(--line); }
+.top-nav { display: flex; align-items: center; gap: var(--space-2); }
 .top-nav a { color: var(--text); font-size: var(--fs-small); font-weight: var(--fw-medium); text-decoration: none; min-height: var(--hit); display: inline-flex; align-items: center; }
 .top-nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .theme .i-moon { display: none; }
@@ -298,3 +298,6 @@ p.data { border-top: 1px solid var(--line); padding-top: var(--space-2); font-fa
 /* the trail story is retired: the choice page (signpost) replaces it */
 .trail[hidden] { display: none !important; }
 .credits[hidden] { display: none !important; }
+
+/* the theme button sits bare on the photo: no pill behind it and no square on hover */
+.top .icon-btn.theme:hover { background: none; opacity: 0.75; }

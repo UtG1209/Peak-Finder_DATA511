@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 // The Explore screen end to end, in a real browser against the production build:
 // quarter changes the count, a bubble opens its hike, Back returns to the same map view,
-// hover links map and list, the wheel lands on a hike, units and Share link work, the empty state offers its fix.
+// hover links map and list, the selector link navigates, units and Share link work, the empty state offers its fix.
 test.beforeEach(async ({ page }) => {
   await page.route('**/fonts.googleapis.com/**', (r) => r.abort())
 })
@@ -77,6 +77,40 @@ test('clicking a peak opens its tile; the tile opens the hike; Back returns to t
   expect(after.lat).toBeCloseTo(before.lat, 1)
 })
 
+test('after closing a hike card, hovering a list row previews it and clicking keeps its card open', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  const firstRow = page.locator('.ranked li').first()
+  await firstRow.locator('button').click()
+  await expect(page).toHaveURL(/pick=/)
+  await expect(page.locator('#detail.selected')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Close preview' }).click()
+  await expect(page.locator('#detail')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/pick=/)
+
+  const secondRow = page.locator('.ranked li').nth(1)
+  await secondRow.hover()
+  await expect(page.locator('#detail')).toBeVisible()
+  await expect(page.locator('#detail')).not.toHaveClass(/selected/)
+  await expect(page.locator('#detail h3')).toContainText(await secondRow.locator('.name').innerText())
+
+  await secondRow.locator('button').click()
+  await expect(page.locator('#detail.selected')).toBeVisible()
+  await expect(page).toHaveURL(/pick=/)
+  await page.mouse.move(5, 5)
+  await expect(page.locator('#detail.selected')).toBeVisible()
+})
+
+test('Escape closes the selected hike card', async ({ page }) => {
+  await page.goto('./#/?q=3&go=1')
+  await page.locator('.ranked li').first().locator('button').click()
+  await expect(page.locator('#detail.selected')).toBeVisible()
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#detail')).toHaveCount(0)
+  await expect(page).not.toHaveURL(/pick=/)
+})
+
 test('hovering a bubble highlights its list row (and the list row highlights the card)', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
   const b = await firstBubble(page)
@@ -88,28 +122,29 @@ test('hovering a bubble highlights its list row (and the list row highlights the
   await expect(page.locator('.ranked li.hot')).toHaveCount(0)
 })
 
-test('the wheel lands on one of the top hikes and Open goes to its page', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' }) // reduced motion: it picks at once
-  await page.goto('./#/?q=3&go=1')
-  await page.getByRole('button', { name: 'Not sure? Spin the wheel' }).first().click()
-  const dialog = page.getByRole('dialog', { name: /Spin the wheel/ })
-  await expect(dialog).toBeVisible()
-  await expect(dialog.getByText(/Your pick/)).toBeVisible()
-  const pick = await dialog.locator('h3').innerText()
-  const top = await page.locator('.ranked li .name').evaluateAll((els) => els.slice(0, 12).map((e) => (e.textContent ?? '').replace(/3D( walk)?$/, '').trim()))
-  expect(top).toContain(pick)
-  await dialog.getByRole('button', { name: /Open/ }).click()
-  await expect(page).toHaveURL(/#\/hike\//)
-  await expect(page.locator('.hp-head h1')).toHaveText(pick)
-})
+for (const viewport of [
+  { width: 1400, height: 850, label: 'desktop' },
+  { width: 390, height: 844, label: 'phone' },
+]) {
+  test(`Not sure? Spin the wheel opens the standalone selector with defaults on ${viewport.label}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.goto('./#/?from=SEA&q=2&temp=60-80&crowd=0&smoke=2&rain=3&travel=2-8&budget=1000-2000&diff=easy&go=1')
+    await page.getByRole('link', { name: 'Not sure? Spin the wheel' }).click()
 
-test('Escape closes the wheel', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('./#/?q=3&go=1')
-  await page.getByRole('button', { name: 'Not sure? Spin the wheel' }).first().click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(page).toHaveURL(/flow\/random\/index\.html(?:\?|$)/)
+    const params = new URLSearchParams(await page.evaluate(() => location.search))
+    expect(params.get('from')).not.toBe('SEA')
+    for (const filter of ['temp', 'crowd', 'smoke', 'rain', 'travel', 'budget', 'diff']) expect(params.has(filter)).toBe(false)
+    await expect(page.locator('body')).toHaveAttribute('data-mode', 'pick')
+    await expect(page.locator('#spin')).toBeVisible()
+    await expect(page.locator('#city')).toHaveValue('')
+  })
+}
+
+test('the selector link remains available when Explore has no matching hikes', async ({ page }) => {
+  await page.goto('./#/?q=3&temp=0-5&go=1')
+  await expect(page.locator('.empty')).toContainText('No hike fits all your limits')
+  await expect(page.getByRole('link', { name: 'Not sure? Spin the wheel' })).toBeEnabled()
 })
 
 test('metric toggle changes the words and is kept in the URL; Share link copies a link that opens unblurred', async ({ page, context }) => {
