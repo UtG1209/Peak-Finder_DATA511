@@ -86,6 +86,7 @@ export default function About() {
             <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days outside your range in the quarter</td></tr>
             <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days outside your range in the quarter</td></tr>
             <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours outside your range</td></tr>
+            <tr><th scope="row">Budget</th><td>${TOLERANCE.budget} over your budget (typical trip, 1 person and 1 night, only with a home city)</td></tr>
           </tbody>
         </table>
         <p className="fine">A limit left on "Any" is not counted. A factor with no data is left out of the match and the hike card says so. The tolerances are our starting values and will be tuned after user testing.</p>
@@ -113,7 +114,13 @@ export default function About() {
             </li>
           </ol>
         </div>
-        <p className="fine">The best quarter is the one with the highest match; a tie goes to the cheaper one. Cost is shown beside the match, never inside it.</p>
+        <p className="fine">Temperature, smoky days and wet days also check the worst single month: half of each score is the quarter, half is its worst month (for smoky and wet days the month is judged against your range divided by 3). A factor at 0 shows as a "Dealbreaker" and a closed month as "Closed in".</p>
+        <p className="fine">The best quarter is the one with the highest match; a tie goes to the cheaper one.</p>
+      </section>
+
+      <section id="difficulty" aria-labelledby="difficulty-h">
+        <h2 id="difficulty-h">How difficulty is labelled</h2>
+        <p>Difficulty is computed, not hand-picked. We use the score the National Park Service uses at Shenandoah: the square root of (2 x elevation gain in feet x round-trip length in miles). Under 50 is Easy, 50 to under 100 is Moderate, 100 and over is Hard. Where we store a one-way length, we double it first. One hike is overridden: The Narrows is Hard because it is a river-wading hike the NPS rates strenuous. The score ignores altitude, exposure, footing and heat, so treat it as a guide to effort, not to danger.</p>
       </section>
 
       <section id="cost" aria-labelledby="cost-h">

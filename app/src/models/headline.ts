@@ -46,5 +46,6 @@ export function headline(h: HeadlineInput): string {
     h.smoky == null ? null : h.smoky === 0 ? 'no smoky days' : `${Math.round(h.smoky)} smoky ${Math.round(h.smoky) === 1 ? 'day' : 'days'}`,
     about,
   ].filter(Boolean)
-  return `${q} fits ${score}%${parts.length ? `: ${parts.join(', ')}` : ''}.`
+  const fits = score >= 100 ? 'fits your limits' : `fits ${score}%`
+  return `${q} ${fits}${parts.length ? `: ${parts.join(', ')}` : ''}.`
 }
