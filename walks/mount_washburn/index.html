@@ -176,7 +176,7 @@ const WIDE = [-110.50348, 44.7448, -110.38379, 44.83756];
 const CORE = [-110.47948, 44.7648, -110.40779, 44.81756];
 const MID = [-110.48948, 44.7558, -110.39779, 44.82656];
 const KEY_M = 4827;   // distance (m) of the marked stop on the profile
-const PITCH = 50, ZOOM = 15.2;
+const PITCH = 55, ZOOM = 15.4;
 const HEADING = null; // null = short lookahead (old behaviour) or [metres behind, metres ahead] = long chord, smoother on switchbacks
 const SEASONS = {"default":"by_month","labels":{"spring":"Spring","summer":"Summer","autumn":"Autumn","winter":"Winter"},"map":{"winter":{"overlay":true,"paint":{"saturation":-0.2,"contrast":0.0,"brightness_min":0.0,"brightness_max":1.0,"hue":0},"sky":{"sky-color":"#8aa3bd","horizon-color":"#dfe6ec","fog-color":"#dfe6ec"},"shade":{"exaggeration":0.55,"shadow":"rgba(40,62,110,0.50)","highlight":"rgba(255,255,255,0.45)","accent":"rgba(40,62,110,0.25)"}},"spring":{"overlay":true,"paint":{"saturation":0.55,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":6},"sky":{"sky-color":"#4a8fdc","horizon-color":"#eadfce","fog-color":"#e6d9c6"},"shade":{"exaggeration":0.45,"shadow":"rgba(40,50,80,0.45)","highlight":"rgba(255,240,220,0.40)","accent":"rgba(50,40,60,0.25)"}},"summer":{"overlay":false,"paint":{"saturation":0.12,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":8},"sky":{"sky-color":"#3f86d8","horizon-color":"#f6d2a8","fog-color":"#efc9a0"},"shade":null},"autumn":{"overlay":false,"paint":{"saturation":0.18,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":0},"sky":{"sky-color":"#3f86d8","horizon-color":"#f6d2a8","fog-color":"#efc9a0"},"shade":null}},"note":"Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real."}; // null, or {default, labels, map: {season: {overlay, paint, sky}}, note}
 const fmt1 = n => (n / 1000).toFixed(1);
@@ -252,7 +252,7 @@ function headingAt(d) {
 const track = document.getElementById('track');
 function layoutSteps() {
   const H = track.offsetHeight - innerHeight;
-  document.querySelectorAll('.step').forEach(s => { s.style.top = (innerHeight * 0.18 + H * (+s.dataset.at)) + 'px'; });
+  document.querySelectorAll('.step').forEach(s => { s.style.top = (innerHeight * 0.18 + H * (window.Juni ? Juni.cardAt(+s.dataset.at) : +s.dataset.at)) + 'px'; });
 }
 layoutSteps(); addEventListener('resize', layoutSteps);
 
@@ -357,7 +357,7 @@ function progress() {
   const r = track.getBoundingClientRect(); const H = track.offsetHeight - innerHeight;
   return Math.max(0, Math.min(1, -r.top / (H || 1)));
 }
-function onScroll() { target = progress() * TOTAL; document.getElementById('hint').hidden = target > 40; if (!raf) raf = requestAnimationFrame(tick); }
+function onScroll() { target = window.Juni ? Juni.distAt(progress()) : progress() * TOTAL; document.getElementById('hint').hidden = target > 40; if (!raf) raf = requestAnimationFrame(tick); }
 addEventListener('scroll', onScroll, { passive: true });
 function tick() {
   raf = 0;
@@ -366,9 +366,9 @@ function tick() {
   if (Math.abs(target - current) < 0.5) current = target;
   const p = pointAt(current);
   // low-pass the camera heading so it never snaps round (instant under reduced motion)
-  const want = headingAt(current), dBear = ((want - bear + 540) % 360) - 180;
+  const want = headingAt(current) + (window.Juni ? Juni.yaw : 0), dBear = ((want - bear + 540) % 360) - 180;
   bear = (bear + dBear * (reduce ? 1 : 0.08) + 360) % 360;
-  map.jumpTo({ center: p, bearing: bear, pitch: PITCH, zoom: ZOOM });
+  map.jumpTo({ center: p, bearing: bear, pitch: window.Juni ? Juni.pitch(PITCH) : PITCH, zoom: ZOOM });
   document.getElementById('status').hidden = true;
   map.getSource('hiker').setData({ type: 'Feature', geometry: { type: 'Point', coordinates: p } });
   const idx = Math.floor(current / 10);
@@ -530,3 +530,7 @@ function tick() {
 })();
 </script>
 <!-- /walk end centred -->
+<!-- walk juni -->
+<script src="../_shared/juni/three.min.js" defer></script>
+<script src="../_shared/juni/juni.js" defer></script>
+<!-- /walk juni -->
