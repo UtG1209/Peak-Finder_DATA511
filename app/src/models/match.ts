@@ -78,6 +78,10 @@ export interface MatchResult {
   skipped: FactorKey[]
   /** The quarter has at least one closed month. */
   hasClosedMonth: boolean
+  /** Month numbers (1..12) of the quarter that are closed. */
+  closedMonths: number[]
+  /** Active factors that scored 0 (what turns the dot grey). */
+  dealbreakers: FactorKey[]
 }
 
 export interface QuarterValues {
@@ -128,6 +132,8 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
     hasLimit: boolean,
     pastFn: (v: number) => number,
     noCity = false,
+    // Worst-month check (temp, smoky, wet): the factor score is half the quarter score and half the worst single month's.
+    monthly?: { values: (number | null)[]; past: (v: number) => number; tolerance: number },
   ) => {
     const tolerance = TOLERANCE[key]
     if (!hasLimit) {
@@ -139,18 +145,34 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
       return
     }
     const distancePast = Math.max(0, pastFn(value))
-    factors.push({ key, value, limit: limitLabel, distancePast, tolerance, score: score(distancePast, tolerance), active: true })
+    let sc = score(distancePast, tolerance)
+    const vals = monthly?.values.filter((x): x is number => x !== null) ?? []
+    if (monthly && vals.length) {
+      const worstPast = Math.max(0, ...vals.map((x) => monthly.past(x)))
+      sc = 0.5 * sc + 0.5 * score(worstPast, monthly.tolerance)
+    }
+    factors.push({ key, value, limit: limitLabel, distancePast, tolerance, score: sc, active: true })
   }
 
   const [lo, hi] = limits.temp ?? [0, 0]
-  add('temp', q.temp, limits.temp ? `${lo}–${hi}°F` : null, limits.temp !== null, (v) => Math.max(lo - v, v - hi))
+  add('temp', q.temp, limits.temp ? `${lo}–${hi}°F` : null, limits.temp !== null, (v) => Math.max(lo - v, v - hi), false, {
+    values: months.map((m) => m.tmax_p50),
+    past: (v) => Math.max(lo - v, v - hi),
+    tolerance: TOLERANCE.temp,
+  })
 
   const crowdValue = q.crowd === null ? null : crowdLevel(q.crowd)
   const crowdCap = limits.crowd === null ? 0 : limits.crowd + 1
   add('crowd', crowdValue, limits.crowd === null ? null : CROWD_LIMIT_LABEL[limits.crowd], limits.crowd !== null, (v) => v - crowdCap)
 
-  add('smoky', q.smoky, limits.smoky === null ? null : `${limits.smoky} days`, limits.smoky !== null, (v) => v - (limits.smoky ?? 0))
-  add('wet', q.wet, limits.wet === null ? null : `${limits.wet} days`, limits.wet !== null, (v) => v - (limits.wet ?? 0))
+  // Day counts: one month is judged against a third of the quarter's limit and a third of its tolerance.
+  const share = (cap: number | null, key: 'smoky' | 'wet', values: (number | null)[]) => ({
+    values,
+    past: (v: number) => v - (cap ?? 0) / 3,
+    tolerance: TOLERANCE[key] / 3,
+  })
+  add('smoky', q.smoky, limits.smoky === null ? null : `${limits.smoky} days`, limits.smoky !== null, (v) => v - (limits.smoky ?? 0), false, share(limits.smoky, 'smoky', months.map((m) => m.smoky_days)))
+  add('wet', q.wet, limits.wet === null ? null : `${limits.wet} days`, limits.wet !== null, (v) => v - (limits.wet ?? 0), false, share(limits.wet, 'wet', months.map((m) => m.wet_days)))
 
   const hours = travel ? travelHours(travel) : null
   add('travel', hours, limits.travelHr === null ? null : `${limits.travelHr} h`, limits.travelHr !== null, (v) => v - (limits.travelHr ?? 0), limits.travelHr === null)
@@ -165,6 +187,8 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
     greyed: active.some((f) => f.score === 0),
     skipped: factors.filter((f) => f.skippedBecause === 'missing').map((f) => f.key),
     hasClosedMonth: months.some((m) => m.closed),
+    closedMonths: months.filter((m) => m.closed).map((m) => m.month),
+    dealbreakers: active.filter((f) => f.score === 0).map((f) => f.key),
   }
 }
 

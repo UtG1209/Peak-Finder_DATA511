@@ -1,4 +1,5 @@
 """Offline unit tests for lane 2 source parsing and data-contract conversions."""
+import csv
 import json
 import re
 import unittest
@@ -247,3 +248,22 @@ class ProfileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DifficultyTests(unittest.TestCase):
+    def test_thresholds_and_one_way_doubling(self):
+        from hikes import difficulty_label, difficulty_score
+        self.assertEqual(difficulty_label(49.9), "easy")
+        self.assertEqual(difficulty_label(50), "moderate")
+        self.assertEqual(difficulty_label(99.9), "moderate")
+        self.assertEqual(difficulty_label(100), "hard")
+        self.assertAlmostEqual(difficulty_score(5, "round-trip", 1000), 100)
+        self.assertAlmostEqual(difficulty_score(2.5, "one-way", 1000), 100)
+        self.assertAlmostEqual(difficulty_score(5, "loop", 1000), 100)
+
+    def test_only_zion_narrows_is_overridden_with_a_reason(self):
+        rows = list(csv.DictReader((ROOT / "pipeline" / "catalogue" / "hike_fields.csv").open(encoding="utf-8", newline="")))
+        over = {r["id"]: r for r in rows if r["difficulty_basis"] != "formula"}
+        self.assertEqual(list(over), ["zion-narrows"])
+        self.assertTrue(over["zion-narrows"]["difficulty_basis"].startswith("override: "))
+        self.assertEqual(over["zion-narrows"]["difficulty"], "hard")

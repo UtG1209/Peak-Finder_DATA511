@@ -1,6 +1,6 @@
 {
   "walk": "grinnell_glacier_overlook",
-  "before_bytes": 20137977,
+  "before_bytes": 14009562,
   "types": {
     "dem": {
       "files": 30,
@@ -9,9 +9,9 @@
       "worst": 1.0
     },
     "season": {
-      "files": 36,
-      "before": 11042624,
-      "after": 8471504,
+      "files": 18,
+      "before": 5101785,
+      "after": 3906812,
       "worst": 1.0
     },
     "photos": {
@@ -22,8 +22,8 @@
     }
   },
   "season_modes": {
-    "lossless": 36
+    "lossless": 18
   },
-  "page_replacements": 6,
-  "after_bytes": 16453405
+  "page_replacements": 9,
+  "after_bytes": 11701170
 }

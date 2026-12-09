@@ -1,0 +1,20 @@
+{
+  "id": "mount_washburn",
+  "hike_id": "mount-washburn",
+  "title": "Mount Washburn via Dunraven Pass",
+  "map_label": "A 3D walk from the Dunraven Pass trailhead up the Mount Washburn Trail to the summit lookout.",
+  "pad_wide": 0.05,
+  "snow": {"winter": 2450, "spring": 3000},
+  "checkpoints": [{"name": "Above treeline", "at": 0.68}],
+  "stops": [
+    {"file": "Mt. Washburn Dunraven Pass Trailhead (9321bafd-7544-4e97-9e05-b5059b6df524).jpg", "title": "Dunraven Pass Trailhead",
+     "alt": "A small group begins the climb from the Dunraven Pass trailhead.",
+     "text": "The route starts at the Dunraven Pass trailhead on the Grand Loop Road, about 8,700 feet up. The trail climbs gently through whitebark pine."},
+    {"key": "whitebark", "at": 0.35, "file": "Whitebark pine trees on Mt. Washburn (90b94699-eba1-481e-8784-46e83c16690b).jpg", "title": "Whitebark pine",
+     "alt": "Whitebark pine trees on the slopes of Mount Washburn.",
+     "text": "The trail climbs through the last whitebark pines before the open slopes. Trees thin out as the ground rises."},
+    {"file": "The sign at the summit of Mount Washburn (54266636009).jpg", "title": "Mount Washburn Summit",
+     "alt": "The sign at the summit of Mount Washburn.",
+     "text": "You have reached the summit of Mount Washburn, 10,243 feet up, with the fire lookout and views over Yellowstone."}
+  ]
+}

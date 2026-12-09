@@ -4,61 +4,67 @@
   "hike_name": "Highline Trail to Granite Park Chalet",
   "brand": "Peak Finder · Trail walk",
   "map_label": "A 3D point-to-point walk from Logan Pass along the Highline Trail to Granite Park Chalet.",
-  "park": "Glacier National Park, Montana",
+  "park": "Glacier National Park, MT",
   "start": {
-    "name": "Logan Pass",
-    "lat": 48.6967,
-    "lon": -113.7183
+    "name": "Logan Pass (Highline Trailhead)",
+    "lat": 48.6966,
+    "lon": -113.71813
   },
   "end": {
     "name": "Granite Park Chalet",
-    "lat": 48.763311,
-    "lon": -113.75301
+    "lat": 48.77085,
+    "lon": -113.77241
   },
   "gap_bridge_m": 80,
   "osm_bbox": [
-    -113.7587,
-    48.6927,
-    -113.7143,
-    48.7643
+    -113.79041,
+    48.6846,
+    -113.70013,
+    48.78285
   ],
   "bounds": {
-    "core": [
-      -113.7587,
-      48.6927,
-      -113.7143,
-      48.7643
+    "wide": [
+      -113.82241,
+      48.6566,
+      -113.66813,
+      48.81085
     ],
     "mid": [
-      -113.7647,
-      48.6867,
-      -113.7083,
-      48.7703
+      -113.80841,
+      48.6676,
+      -113.68213,
+      48.79985
     ],
-    "wide": [
-      -113.7747,
-      48.6767,
-      -113.6983,
-      48.780300000000004
+    "core": [
+      -113.79841,
+      48.6766,
+      -113.69213,
+      48.79085
     ],
     "corridor_m": 850
   },
   "camera": {
     "pitch": 43,
     "zoom": 14.8,
-    "scroll_vh": 5100
+    "scroll_vh": 5500.0
   },
   "profile_labels": {
     "start": "Trailhead",
     "end": "Granite Park Chalet",
     "key_stop": {
       "label": "Granite Park Chalet",
-      "at_m": 8806
+      "at_m": 12020
     }
   },
   "profile_checkpoints": [
-    { "name": "Haystack Pass", "at": 0.46 },
-    { "name": "Garden Wall viewpoints", "at": 0.74 }
+    {
+      "name": "Haystack Pass",
+      "at": 0.46
+    },
+    {
+      "name": "Garden Wall viewpoints",
+      "at": 0.74
+    }
   ],
   "stops": [
     {
@@ -75,13 +81,39 @@
       }
     },
     {
+      "at": 0.46,
+      "photo": "haystack",
+      "commons_file": "Haystack Butte.jpg",
+      "alt": "Haystack Butte seen from the Highline Trail.",
+      "eyebrow": "Haystack Pass",
+      "title": "Haystack Pass",
+      "text": "The trail crosses Haystack Pass, below Haystack Butte, on its way along the Garden Wall.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "haystack"
+      }
+    },
+    {
+      "at": 0.74,
+      "photo": "gardenwall",
+      "commons_file": "The Garden Wall from the Highline (51419385837).jpg",
+      "alt": "The Garden Wall seen from the Highline Trail.",
+      "eyebrow": "Garden Wall viewpoints",
+      "title": "Garden Wall viewpoints",
+      "text": "Past the pass, the Highline keeps to the Garden Wall, with long views of the valley below.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "gardenwall"
+      }
+    },
+    {
       "at": 0.99,
       "photo": "destination",
       "commons_file": "Granite Park Chalet from the Highline Trail.jpg",
       "alt": "Granite Park Chalet sits above the Highline Trail at the end of this route.",
       "eyebrow": "End · Granite Park Chalet",
       "title": "Granite Park Chalet",
-      "text": "You have reached Granite Park Chalet. The route profile follows the trail from the named trailhead to this endpoint.",
+      "text": "You have reached Granite Park Chalet. The route follows the trail from Logan Pass to this endpoint.",
       "elev_at_m": "end",
       "season_photos": {
         "summer": "destination"
@@ -180,21 +212,7 @@
         }
       },
       "summer": {
-        "band_m": [
-          800,
-          2250
-        ],
-        "colour_a": [
-          70,
-          105,
-          45
-        ],
-        "colour_b": [
-          115,
-          140,
-          60
-        ],
-        "alpha": 0.3,
+        "alpha": 0,
         "paint": {
           "saturation": 0.12,
           "contrast": 0.0,
@@ -209,21 +227,7 @@
         }
       },
       "autumn": {
-        "band_m": [
-          1400,
-          2150
-        ],
-        "colour_a": [
-          205,
-          100,
-          35
-        ],
-        "colour_b": [
-          238,
-          178,
-          55
-        ],
-        "alpha": 0.3,
+        "alpha": 0,
         "paint": {
           "saturation": 0.18,
           "contrast": 0.0,

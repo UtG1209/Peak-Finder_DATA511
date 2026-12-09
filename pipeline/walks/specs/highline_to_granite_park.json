@@ -1,0 +1,48 @@
+{
+  "id": "highline_to_granite_park",
+  "hike_id": "glacier-highline",
+  "title": "Highline Trail to Granite Park Chalet",
+  "map_label": "A 3D point-to-point walk from Logan Pass along the Highline Trail to Granite Park Chalet.",
+  "end_label": "Granite Park Chalet",
+  "end_at_m": 12020,
+  "pitch": 43,
+  "zoom": 14.8,
+  "pad_wide": 0.05,
+  "snow": {"winter": 1850, "spring": 2100},
+  "checkpoints": [
+    {"name": "Haystack Pass", "at": 0.46},
+    {"name": "Garden Wall viewpoints", "at": 0.74}
+  ],
+  "stops": [
+    {
+      "file": "The trailhead for The Highline Trail at Logan Pass, Glacier National Park, MT July 26th, 2007 - panoramio.jpg",
+      "title": "Logan Pass",
+      "alt": "The Highline Trail begins at Logan Pass along the Garden Wall.",
+      "text": "The route starts here. Follow the marked trail toward Granite Park Chalet."
+    },
+    {
+      "key": "haystack",
+      "at": 0.46,
+      "elev_at_m": 0,
+      "file": "Haystack Butte.jpg",
+      "title": "Haystack Pass",
+      "alt": "Haystack Butte seen from the Highline Trail.",
+      "text": "The trail crosses Haystack Pass, below Haystack Butte, on its way along the Garden Wall."
+    },
+    {
+      "key": "gardenwall",
+      "at": 0.74,
+      "elev_at_m": 0,
+      "file": "The Garden Wall from the Highline (51419385837).jpg",
+      "title": "Garden Wall viewpoints",
+      "alt": "The Garden Wall seen from the Highline Trail.",
+      "text": "Past the pass, the Highline keeps to the Garden Wall, with long views of the valley below."
+    },
+    {
+      "file": "Granite Park Chalet from the Highline Trail.jpg",
+      "title": "Granite Park Chalet",
+      "alt": "Granite Park Chalet sits above the Highline Trail at the end of this route.",
+      "text": "You have reached Granite Park Chalet. The route follows the trail from Logan Pass to this endpoint."
+    }
+  ]
+}

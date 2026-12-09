@@ -3,61 +3,64 @@
   "title": "Mount Washburn via Dunraven Pass Walk",
   "hike_name": "Mount Washburn via Dunraven Pass",
   "brand": "Peak Finder · Trail walk",
-  "map_label": "A 3D walk from Dunraven Pass up the Mount Washburn Trail to the summit lookout.",
-  "park": "Yellowstone National Park, Wyoming",
+  "map_label": "A 3D walk from the Dunraven Pass trailhead up the Mount Washburn Trail to the summit lookout.",
+  "park": "Yellowstone National Park, WY",
   "start": {
     "name": "Dunraven Pass Trailhead",
-    "lat": 44.7915,
-    "lon": -110.4415
+    "lat": 44.784805,
+    "lon": -110.453483
   },
   "end": {
-    "name": "Summit",
-    "lat": 44.7978,
-    "lon": -110.4339
+    "name": "Mount Washburn summit",
+    "lat": 44.797556,
+    "lon": -110.433792
   },
   "gap_bridge_m": 80,
   "osm_bbox": [
-    -110.461,
-    44.77746,
-    -110.4144,
-    44.811840000000004
+    -110.47148,
+    44.7728,
+    -110.41579,
+    44.80956
   ],
   "bounds": {
     "wide": [
-      -110.4865,
-      44.7591,
-      -110.38889999999999,
-      44.830200000000005
+      -110.50348,
+      44.7448,
+      -110.38379,
+      44.83756
     ],
     "mid": [
-      -110.47275,
-      44.769,
-      -110.40265,
-      44.8203
+      -110.48948,
+      44.7558,
+      -110.39779,
+      44.82656
     ],
     "core": [
-      -110.46650000000001,
-      44.7735,
-      -110.40889999999999,
-      44.8158
+      -110.47948,
+      44.7648,
+      -110.40779,
+      44.81756
     ],
     "corridor_m": 850
   },
   "camera": {
     "pitch": 50,
     "zoom": 15.2,
-    "scroll_vh": 2350
+    "scroll_vh": 2170.0
   },
   "profile_labels": {
     "start": "Trailhead",
     "end": "Summit",
     "key_stop": {
       "label": "Summit",
-      "at_m": 3000
+      "at_m": 4827
     }
   },
   "profile_checkpoints": [
-    { "name": "Above treeline", "at": 0.68 }
+    {
+      "name": "Above treeline",
+      "at": 0.68
+    }
   ],
   "stops": [
     {
@@ -67,23 +70,39 @@
       "alt": "A small group begins the climb from the Dunraven Pass trailhead.",
       "eyebrow": "Start · Dunraven Pass Trailhead",
       "title": "Dunraven Pass Trailhead",
-      "text": "The route starts here. Follow the marked trail toward Summit.",
+      "text": "The route starts at the Dunraven Pass trailhead on the Grand Loop Road, about 8,700 feet up. The trail climbs gently through whitebark pine.",
       "elev_at_m": 0,
       "season_photos": {
         "summer": "trailhead"
       }
     },
     {
+      "at": 0.35,
+      "photo": "whitebark",
+      "commons_file": "Whitebark pine trees on Mt. Washburn (90b94699-eba1-481e-8784-46e83c16690b).jpg",
+      "alt": "Whitebark pine trees on the slopes of Mount Washburn.",
+      "eyebrow": "Whitebark pine",
+      "title": "Whitebark pine",
+      "text": "The trail climbs through the last whitebark pines before the open slopes. Trees thin out as the ground rises.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "whitebark",
+        "winter": "whitebark_snow",
+        "autumn": "whitebark_snow"
+      }
+    },
+    {
       "at": 0.99,
       "photo": "destination",
       "commons_file": "The sign at the summit of Mount Washburn (54266636009).jpg",
-      "alt": "The summit lookout stands above Yellowstone’s high country.",
-      "eyebrow": "End · Summit",
-      "title": "Summit",
-      "text": "You have reached Summit. The route profile follows the trail from the named trailhead to this endpoint.",
+      "alt": "The sign at the summit of Mount Washburn.",
+      "eyebrow": "End · Mount Washburn Summit",
+      "title": "Mount Washburn Summit",
+      "text": "You have reached the summit of Mount Washburn, 10,243 feet up, with the fire lookout and views over Yellowstone.",
       "elev_at_m": "end",
       "season_photos": {
-        "summer": "destination"
+        "summer": "destination",
+        "autumn": "summit_fall"
       }
     }
   ],
@@ -209,5 +228,9 @@
         }
       }
     }
+  },
+  "season_photo_files": {
+    "whitebark_snow": "The Mount Washburn trail covered in snow during the fall (53519238861).jpg",
+    "summit_fall": "Views from the top of Mount Washburn looking south in the fall (53519553364).jpg"
   }
 }

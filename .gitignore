@@ -40,3 +40,8 @@ docs/design/
 graphify-out/cache/
 graphify-out/.graphify_*
 graphify-out/manifest.json
+
+#files 
+HANDOFF.MD
+ui-decisions.md
+Report/data 511 past projects

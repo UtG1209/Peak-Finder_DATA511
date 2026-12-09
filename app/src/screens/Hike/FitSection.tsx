@@ -1,6 +1,7 @@
 // "When" (v2): the answer sentence, four quarter cards (match %, one "why" line in words) aligned over their three
 // columns of ONE month chart, hazard chips, a "Show as table" toggle and the sources. The quarter lives in the URL (`q`);
 // the picked month is the page's linked selection (useSelection), and picking a month in another quarter moves the quarter too.
+import { closedText, dealbreakerText } from '../../components/MatchNotes'
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import type { Hike, HikeMonth, Quarter } from '../../data/schema'
@@ -91,7 +92,8 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
                 <span className="wq-num">{Math.round(r.match)}%<span className="sr-only"> match</span></span>
                 {why && <span className="wq-why">{why.why}</span>}
                 {why?.leftOut && <span className="wq-why wq-muted">{why.leftOut}</span>}
-                {r.hasClosedMonth && <span className="wq-why wq-hz"><Icon name="alert" size={14} />Has a closed month</span>}
+                {r.dealbreakers.length > 0 && <span className="wq-why wq-hz"><Icon name="alert" size={14} />{dealbreakerText(r.dealbreakers)}</span>}
+                {r.hasClosedMonth && <span className="wq-why wq-hz"><Icon name="alert" size={14} />{closedText(r.closedMonths)}</span>}
                 <span className="wq-meter" aria-hidden="true"><i style={{ width: `${Math.max(r.match, 2)}%` }} /></span>
               </button>
             )

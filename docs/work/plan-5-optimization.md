@@ -50,5 +50,23 @@ First load: initial JS 117.1 KB gzip (budget 150), map chunk 286.7 KB (350), 3D 
 - [ ] Deploy from `main`, open the live link and repeat the walk quickly.
 - [ ] A fresh verifier agent with no memory of the work reads CLAUDE.md and this folder, runs the commands above, clicks every control on Explore, Hike and About, types every URL parameter by hand (`from, q, temp, crowd, smoke, rain, travel, diff, 3d, units, go, pick, view`), opens a Share link in a private window, and reports PASS or FAIL per line. Save the report as `docs/work/FINAL_REPORT.md` with the date, the commit and the evidence. The release is not done with a FAIL in it.
 
+## Ponytail audit log (2026-12-02, whole repo, nothing was run)
+Read: models, URL state, loaders, cost and what-if code, CI and deploy files, the walk page's URL handling, part of the pipeline. Not read: most of the Python pipeline (`ghcn.py`, `epa_aqi.py`, `travel.py`, `cost.py`, `profiles.py`), React screens and charts, the three.js scene, data accuracy, the Playwright specs. Verdict: healthy; fix 1 first, then 2 and 3. Each item names the plan that owns the files (see README); a non-owner sends the owner the exact line.
+
+**Must fix**
+- [ ] **A1. Walk Back link accepts `javascript:` and any URL** (Plan 3: `pipeline/trail_kit/template/template.html:L424-448`, copied into all 21 `walks/*/index.html`). `walks/x/index.html?back=javascript:alert(1)` runs script on the site's origin when Back is clicked with no history; `back=https://evil.example` is an open redirect. Fix: `backUrl = requested?.startsWith('#/') ? siteRoot.href + requested : siteRoot.href`; patch the template, then apply the same text edit to the 21 built pages (no kit tile steps). Verify: `git grep "new URL(requested" walks` finds nothing; `pipeline/walks` unit test or one e2e case opens a walk with `back=javascript:1` and checks the link points at the site root (this is also A5).
+- [ ] **A2. `?q=2.5` gives NaN match numbers** (Plan 2: `app/src/lib/filters.ts`, `parseFilters`). `q >= 1 && q <= 4` lets 2.5 through; no month has quarter 2.5, so the quarter average is 0/0. Fix: `Number.isInteger(q)`. Verify: a `filters.test.ts` case that `q=2.5` and `q=0` fall back to the default quarter.
+
+**Should fix**
+- [ ] **A3. `design:check` is not run by CI or deploy** (Plan 4 owns step contents: `.github/workflows/ci.yml`). The hard rule on raw hex and glyph icons is only enforced by a local `npm run check`. Fix: add `node scripts/check-design-rules.mjs` to the `app` job next to the CLAUDE.md check. `deploy.yml` also skips e2e and the CLAUDE.md check; decide whether that is intended and note it in `docs/DECISIONS.md`. Verify: a PR with a raw hex colour in `app/src` fails CI.
+- [ ] **A4. Pipeline CI may depend on live servers** (Plan 4 / task 6: `pipeline/checks/test_advice.py`, `pipeline/advice.py`). `errors.md` records 8 errors from a 300 s `ReadTimeout` on `aqs.epa.gov`. Not confirmed that `advice.build()` still fetches live data. Fix: check what it downloads; if it uses the network, cache the EPA and DOT files or commit small fixtures (as for GHCN) and skip the network tests when offline. This is the "mark the network tests" line of task 6. Verify: `python -m pytest pipeline/checks` passes with the network off.
+- [ ] **A5. No test for the walk Back-link rule** (Plan 3). It is inline script in a template, so nothing tests it. Fix: move the "accept only `#/`" check into a small function and test it. Done together with A1.
+- [ ] **A6. Walk pages load maplibre from a CDN with no integrity hash** (Plan 3: `template.html:L162`, `maplibre-gl@4.7.1` from jsdelivr, while the app bundles its own copy). A CDN outage breaks all 21 walks, and changed CDN code would run on the site. Fix: add `integrity="sha384-..." crossorigin="anonymous"`, or better ship the file once in `walks/vendor/`. Verify: block jsdelivr in the browser and a walk still loads.
+
+**Nice to have**
+- [ ] **A7. The scrubber redoes the same work on every call** (task 7, Plan 1 owns `models/` use: `app/src/models/checkpoints.ts`). `positionAt` calls `stepsFor()` each time (smooths the whole profile, rebuilds every 10 m step); `timeAtWalked` calls `positionAt` 30 times per drag event. Fix: cache the two step lists per profile in a `WeakMap` inside `stepsFor`. Measure the scrubber before and after in the report; keep only if the trace shows a gain.
+
+Left out: nothing else worth listing. Lean: no dead code measured by the audit (the dead exports are already task 2).
+
 ## Acceptance
 `docs/work/OPTIMIZATION_REPORT.md` has before and after for every target; `npm run check`, `npm run e2e`, `verify:final` green on a clean clone; the live link is verified; `FINAL_REPORT.md` is saved.

@@ -17,6 +17,8 @@ import { defaultStartMin, eventIndexAt, FLAT_KMH, finishTime, formatClock, parse
 import { useSelection } from './selectionContext'
 import './trail.css'
 
+type StopCredit = { author: string; license: string; license_url: string; page: string }
+
 interface Props {
   hike: Hike
   /** The three months of each quarter, index 0 = Q1. The middle month gives sunrise and sunset. */
@@ -83,6 +85,11 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   const [elapsed, setElapsed] = useState(0) // minutes since the start: stays put when the start time or quarter changes
   const [syncedCp, setSyncedCp] = useState<number | null>(null)
   const [photoFailed, setPhotoFailed] = useState<string | null>(null)
+  const [stopCredits, setStopCredits] = useState<Record<string, StopCredit>>({}) // credits of the stop photos kept outside the walks
+  useEffect(() => {
+    if (!profile.checkpoints.some((c) => c.photo?.startsWith('stop-photos/'))) return
+    fetch(`${import.meta.env.BASE_URL}stop-photos/credits.json`).then((r) => r.json()).then(setStopCredits).catch(() => setStopCredits({}))
+  }, [profile])
 
   const hasCheckpoints = profile.checkpoints.length >= 2 && profile.points.length >= 2
   const tl = useMemo(() => (hasCheckpoints ? timeline(profile, start, roundTrip, speedFactor) : null), [profile, start, roundTrip, hasCheckpoints, speedFactor])
@@ -151,6 +158,7 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
 
   // Only show a stop-specific Commons photo; a missing stop photo is stated explicitly below.
   const stopPhoto = here.checkpoint.photo && photoFailed !== here.checkpoint.photo ? here.checkpoint.photo : null
+  const stopCredit = stopPhoto?.startsWith('stop-photos/') ? stopCredits[stopPhoto.split('/').pop()!.replace('.jpg', '')] : undefined
   const walkHref = hike.walk_path ? `${import.meta.env.BASE_URL}${hike.walk_path}index.html` : null
 
   return (
@@ -228,7 +236,9 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
             {stopPhoto
               ? <img src={`${import.meta.env.BASE_URL}${stopPhoto}`} alt={`${here.checkpoint.name}, on ${hike.name}`} loading="lazy" onError={() => setPhotoFailed(stopPhoto)} />
               : <div className="tr-no-photo">No photo for this stop.</div>}
-            {stopPhoto && <figcaption className="fine">Photo from this hike's 3D walk, Wikimedia Commons; {walkHref ? <a href={walkHref}>credits on the walk page</a> : 'credits on the walk page'}.</figcaption>}
+            {stopPhoto && (stopCredit
+              ? <figcaption className="fine">Photo: <a href={stopCredit.page} target="_blank" rel="noopener noreferrer">{stopCredit.author}</a>, {stopCredit.license_url ? <a href={stopCredit.license_url} target="_blank" rel="noopener noreferrer">{stopCredit.license}</a> : stopCredit.license}, via Wikimedia Commons.</figcaption>
+              : <figcaption className="fine">Photo from this hike's 3D walk, Wikimedia Commons; {walkHref ? <a href={walkHref}>credits on the walk page</a> : 'credits on the walk page'}.</figcaption>)}
           </figure>
           <div className="ro-stop" aria-live="polite">
             <span className="eyebrow">Checkpoint {hereIdx} of {lastCp}, {atStop ? (here.dir === 'up' ? 'going up' : 'coming back') : 'last passed'}</span>
