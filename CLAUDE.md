@@ -79,7 +79,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - **Ranked list** of matching peaks with match % (`listedRows` in `lib/explore.ts`, decided 2026-12-07): every fitting hike at 100%, topped up with the next best to at least 7, and a "Show all 23 hikes" button under it (replaces the paper's "Filtered parks" chips; it is also
     the screen-reader version of the map).
   - "Reset filters" link.
-- **Map** ("Click on a peak")
+- **Map** ("Click on a peak"; one map, no repeated worlds when zooming out, lowest zoom 2; states in four close tones with a soft shadow and grey US terrain shading from one pre-rendered image, `app/public/map/us-relief.webp`, built by `pipeline/map_relief.py` from Mapzen/AWS Terrain Tiles, so the browser still calls no tile service)
   - One flat peak (triangle) marker per hike at its trailhead (trailheads that sit within a few pixels are nudged apart at each zoom for display only; data coordinates never change; the hover/selected highlight is an outline ring). Marker **size** (area) = match %, **colour** = difficulty (Easy light teal,
     Moderate gold, Hard violet; always also in words). A hike that fails a limit becomes a small
     hollow grey dot (never disappears). Featured 3D hikes get a thin outer ring. Home city is a marker.
@@ -148,7 +148,7 @@ park-level crowds, county-level AQI, station-based weather, typical not quoted c
 Visual (decided 2026-11-19, `docs/DECISIONS.md`): Claude's design language as the base (warm cream canvas, warm dark surfaces, editorial serif display), the photo-first tile idea from Airbnb,
 and the dense editorial data rules from Wired. **Two themes, dark and light**: the system setting by default, a manual toggle (`app/src/components/ThemeToggle.tsx`) stored in localStorage; `data-theme` on `<html>`
 (`app/src/lib/theme.ts`, set by an inline script in `app/index.html` before first paint). **All colours, type sizes, spacing, radii and motion are tokens in `app/src/styles/tokens.css`**
-(structure and rules: `app/src/styles/README.md`); no raw hex outside it and `app/src/lib/difficulty.ts`. ONE accent, terracotta (`--accent`, about `#cc785c` on dark, a darker variant on light so text and buttons keep 4.5:1).
+(structure and rules: `app/src/styles/README.md`); no raw hex outside it and `app/src/lib/difficulty.ts`. ONE accent, forest green (`--accent`, `#2f6f4a` on light and `#6fb394` on dark; changed from terracotta on 2026-12-09 so the app does not look like a Claude template, a darker variant on light so text and buttons keep 4.5:1).
 Marker colour = difficulty (Easy light teal, Moderate gold, Hard violet, desaturated and retuned per theme in `DIFFICULTY_BY_THEME`, equal to the `--diff-*` tokens; a test enforces it), size = match %.
 Amber/red only for hazards and always with an icon and words; never red/green pairs. °F, miles, feet by default, with a metric toggle. Fonts, self-hosted (`app/src/styles/fonts/`, latin, no Google request):
 Fraunces (display headings), Inter (text), Archivo condensed with tabular figures (big numbers); metric-matched fallbacks avoid layout shift. Icons: `app/src/components/Icon.tsx` (inline SVG, no glyph characters).
@@ -280,7 +280,7 @@ Checks that must pass before data reaches the app (`pipeline/checks/`, run in CI
 
 ```
 pipeline/            one script per source: hikes.py, nps_visits.py, ghcn.py, epa_aqi.py, travel.py, cost.py (with gas.py, gsa.py,
-                     cost_inputs.json, nps_fees.json), daylight.py, profiles.py, build.py, meta.py ; checks/ ; requirements.txt ;
+                     cost_inputs.json, nps_fees.json), daylight.py, profiles.py, map_relief.py, build.py, meta.py ; checks/ ; requirements.txt ;
                      trail_kit/ (s1–s6 from the kit, present)
 data/raw/            download cache (gitignored)
 data/processed/      outputs before copy to the app

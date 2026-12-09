@@ -1,5 +1,5 @@
 /* Design tokens: the ONLY place raw colour values live (plus lib/difficulty.ts, which must match the --diff-* values here; a test checks it).
-   Direction: Claude's warm cream canvas and terracotta accent, Airbnb's photo-first tiles, Wired's dense editorial data rules.
+   Direction: Claude's warm cream canvas and forest green accent, Airbnb's photo-first tiles, Wired's dense editorial data rules.
    Structure, in this order:
      1. :root                      light theme colours (the default)
      2. :root[data-theme='dark']   dark theme colours (set by lib/theme.ts and the inline script in index.html)
@@ -29,11 +29,11 @@
   --off-text: #66645e; /* text for filtered-out / unavailable values (replaces --off-line as text) */
   --on-accent: #ffffff;
 
-  /* accent: terracotta. Darker in light so text and buttons keep 4.5:1 */
-  --accent: #9a4d34;
-  --accent-hover: #843f29;
-  --accent-text: #9a4d34;
-  --accent-soft: #f1ddd3; /* tint behind an accent-coloured label */
+  /* accent: forest green. Darker in light so text and buttons keep 4.5:1 */
+  --accent: #2f6f4a;
+  --accent-hover: #265a3c;
+  --accent-text: #2f6f4a;
+  --accent-soft: #dcebe1; /* tint behind an accent-coloured label */
 
   /* state and hazard: amber only for hazards, always with an icon and words */
   --hazard: #8a5300;
@@ -92,10 +92,10 @@
   --off-text: #a09d96;
   --on-accent: #181715;
 
-  --accent: #cc785c;
-  --accent-hover: #d98a6f;
-  --accent-text: #d9866a;
-  --accent-soft: #3b2a23;
+  --accent: #6fb394;
+  --accent-hover: #86c4a8;
+  --accent-text: #7fc0a2;
+  --accent-soft: #1f3329;
 
   --hazard: #e8a55a;
   --hazard-soft: #3a2d18;
@@ -152,10 +152,10 @@
     --off-text: #a09d96;
     --on-accent: #181715;
 
-    --accent: #cc785c;
-    --accent-hover: #d98a6f;
-    --accent-text: #d9866a;
-    --accent-soft: #3b2a23;
+    --accent: #6fb394;
+    --accent-hover: #86c4a8;
+    --accent-text: #7fc0a2;
+    --accent-soft: #1f3329;
 
     --hazard: #e8a55a;
     --hazard-soft: #3a2d18;
