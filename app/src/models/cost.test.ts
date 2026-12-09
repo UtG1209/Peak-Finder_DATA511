@@ -32,27 +32,9 @@ describe('tripCost', () => {
     expect(c.lines.transport.map((l) => l.source)).toEqual(['fare', 'car'])
     expect(c.lines.activity.map((l) => l.source)).toEqual(['fees', 'fees'])
   })
-
-  it('zero nights still prices half a day of food and one car day', () => {
-    const c = tripCost(costSeaAngelsQ3, { travellers: 1, nights: 0, mode: 'fly' })
-    expect(c.lodging).toBe(0)
-    expect(c.food).toBeCloseTo(68 * 0.5, 2)
-    expect(c.transport).toBeCloseTo(169.78 * 2 + 60, 2)
-  })
-})
-
-describe('half nights', () => {
-  it('1.5 nights costs between 1 and 2 nights, the car is charged by the started day', () => {
-    const one = tripCost(costSeaAngelsQ3, { travellers: 2, nights: 1, mode: 'fly' })
-    const half = tripCost(costSeaAngelsQ3, { travellers: 2, nights: 1.5, mode: 'fly' })
-    const two = tripCost(costSeaAngelsQ3, { travellers: 2, nights: 2, mode: 'fly' })
-    expect(half.lodging).toBeCloseTo((one.lodging + two.lodging) / 2)
-    expect(half.total).toBeGreaterThan(one.total)
-    expect(half.total).toBeLessThan(two.total)
-    expect(half.lines.transport[1].label).toContain('3 days') // 2.5 days of car, rounded up to the started day
-  })
-  it('rounds odd values to the nearest half and never goes below zero', () => {
-    expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1.3, mode: 'drive' }).lodging).toBeCloseTo(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1.5, mode: 'drive' }).lodging)
-    expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: -2, mode: 'drive' }).lodging).toBe(0)
+  it('nights are whole and never below one', () => {
+    const one = tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1, mode: 'fly' })
+    expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 0, mode: 'fly' }).total).toBe(one.total)
+    expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1.5, mode: 'fly' }).lodging).toBeCloseTo(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 2, mode: 'fly' }).lodging)
   })
 })

@@ -114,9 +114,9 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
           <div className="wi-field">
             <span id="nights-l">Nights</span>
             <span className="stepper" role="group" aria-labelledby="nights-l">
-              <button type="button" aria-label="Half a night fewer" disabled={nights <= 0} onClick={() => onNights(clamp(nights - 0.5, 0, 21))}><Icon name="minus" /></button>
+              <button type="button" aria-label="One night fewer" disabled={nights <= 1} onClick={() => onNights(clamp(nights - 1, 1, 14))}><Icon name="minus" /></button>
               <output aria-label={fmtNights(nights)}>{fmtNightsNum(nights)}</output>
-              <button type="button" aria-label="Half a night more" disabled={nights >= 21} onClick={() => onNights(clamp(nights + 0.5, 0, 21))}><Icon name="plus" /></button>
+              <button type="button" aria-label="One night more" disabled={nights >= 14} onClick={() => onNights(clamp(nights + 1, 1, 14))}><Icon name="plus" /></button>
             </span>
           </div>
           <div className="wi-field wi-mode">

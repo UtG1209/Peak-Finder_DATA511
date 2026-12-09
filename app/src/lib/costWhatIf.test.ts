@@ -28,12 +28,12 @@ describe('costAnswer', () => {
 describe('whatIf', () => {
   it('prices one more night, driving instead and a second traveller', () => {
     const d = whatIf(row, p, travel)
-    expect(d.map((x) => [x.label, x.value])).toEqual([['One more night', '+$289'], ['Drive instead', '$926'], ['Two travellers', '$1,709']])
+    expect(d.map((x) => [x.label, x.value])).toEqual([['One more night', '+$289'], ['Drive instead', '$926'], ['One more traveller', '$1,709']])
     expect(d[1].note).toBe('$198 less, but 15.6 h each way instead of 6.4 h.')
-    expect(d[2].note).toBe('$855 each: rooms and car are shared.')
+    expect(d[2].note).toBe('2 travellers in all, $855 each: rooms and car are shared.')
   })
   it('offers flying when already driving, and drops deltas at the limits', () => {
-    const d = whatIf(row, { travellers: 12, nights: 21, mode: 'drive' }, null)
+    const d = whatIf(row, { travellers: 12, nights: 14, mode: 'drive' }, null)
     expect(d.map((x) => x.label)).toEqual(['Fly instead'])
     expect(d[0].note).toMatch(/more\.$/)
   })

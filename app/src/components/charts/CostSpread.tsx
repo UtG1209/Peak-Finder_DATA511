@@ -47,6 +47,12 @@ function Moves({ s, selectedQuarter, show }: { s: Spread; selectedQuarter: Quart
   const pad = range * 0.15
   const lo = s.min - pad
   const at = (v: number) => ((v - lo) / (range + 2 * pad)) * 100
+  const sorted = s.values.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v)
+  const labelRows = sorted.map(({ v, i }, k) => ({ v, i, x: at(v), k })).reduce<{ v: number; i: number; x: number; row: number }[]>((acc, d) => {
+    const prev = acc[acc.length - 1]
+    acc.push({ v: d.v, i: d.i, x: d.x, row: prev && d.x - prev.x < 9 && prev.row === 1 ? 2 : 1 })
+    return acc
+  }, [])
   return (
     <span className="sp-moves">
       <span className="sp-avglab" style={{ left: `${at(s.avg)}%` }} aria-hidden="true">Average {usd(s.avg)}</span>
@@ -55,6 +61,10 @@ function Moves({ s, selectedQuarter, show }: { s: Spread; selectedQuarter: Quart
       {s.values.map((v, i) => ({ v, i })).sort((a, b) => Number(s.quarters[a.i] === selectedQuarter) - Number(s.quarters[b.i] === selectedQuarter)).map(({ v, i }) => (
         <i key={i} className={`sp-dot${s.quarters[i] === selectedQuarter ? ' selected' : ''}`} style={{ left: `${at(v)}%` }} aria-hidden="true"
           onPointerMove={(e) => show(e, { title: `Q${s.quarters[i]}`, value: usd(v), note: `${v >= s.avg ? '+' : '-'}${usd(Math.abs(v - s.avg))} from the average${s.quarters[i] === selectedQuarter ? ' · selected' : ''}` })} />
+      ))}
+      {/* each dot is named under it; a label that would touch its left neighbour drops to a second line */}
+      {labelRows.map(({ i, v, row }) => (
+        <span key={i} className={`sp-dotlab row${row}${s.quarters[i] === selectedQuarter ? ' selected' : ''}`} style={{ left: `${at(v)}%` }} aria-hidden="true">Q{s.quarters[i]}</span>
       ))}
       <span className="sp-qs">{s.values.map((v, i) => <span key={i} className={s.quarters[i] === selectedQuarter ? 'selected' : undefined}><small>Q{s.quarters[i]}</small> {usd(v)}</span>)}</span>
     </span>

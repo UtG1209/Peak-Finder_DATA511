@@ -22,7 +22,7 @@ interface Props {
 
 export function SelectionBar({ hike, quarterMonths }: Props) {
   const [filters, update] = useFilters()
-  const { month, setMonth, checkpoint, setCheckpoint, startOverride, speedKmh } = useSelection()
+  const { month, setMonth, checkpoint, checkpointDir, setCheckpoint, startOverride, speedKmh } = useSelection()
   const profile = useProfile(hike.id)
   const qInfo = QUARTERS[filters.q - 1]
   const segRef = useRef<HTMLDivElement>(null)
@@ -32,10 +32,14 @@ export function SelectionBar({ hike, quarterMonths }: Props) {
   const cpOptions = useMemo(() => {
     if (!profile || profile.checkpoints.length < 2 || !mid) return []
     const tl = timeline(profile, startOverride ?? defaultStartMin(mid.sunrise), hike.route_type === 'out-and-back', speedFactorFor(speedKmh))
-    return profile.checkpoints.map((c, i) => {
-      const up = tl.find((e) => e.checkpoint.id === c.id && e.dir === 'up') ?? tl.find((e) => e.checkpoint.id === c.id)
-      return { i, text: `${checkpointLabel(c.id)} ${c.name}${up ? `, ${formatClock(up.time)}` : ''}` }
-    })
+    // every stop of the day in order, the way back included: option i is the i-th timeline event
+    const round = tl.some((e) => e.dir === 'down')
+    return tl.map((e, i) => ({
+      i,
+      cp: profile.checkpoints.findIndex((c) => c.id === e.checkpoint.id),
+      dir: e.dir,
+      text: `${checkpointLabel(e.checkpoint.id)} ${e.checkpoint.name}, ${formatClock(e.time)}${round && e.dir === 'down' ? ', coming back' : round && e.checkpoint.dist_m !== Math.max(...profile.checkpoints.map((c) => c.dist_m)) ? ', going up' : ''}`,
+    }))
   }, [profile, mid, startOverride, speedKmh, hike.route_type])
 
   const onSegKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -69,7 +73,7 @@ export function SelectionBar({ hike, quarterMonths }: Props) {
       {cpOptions.length > 0 && checkpoint != null && (
         <div className="selbar-grp selbar-cp">
           <span className="selbar-lab" id="selbar-cp-l">Checkpoint</span>
-          <CheckpointPicker options={cpOptions} value={checkpoint} onChange={setCheckpoint} labelledBy="selbar-cp-l"
+          <CheckpointPicker options={cpOptions} value={Math.max(0, cpOptions.findIndex((o) => o.cp === checkpoint && o.dir === checkpointDir) === -1 ? cpOptions.findIndex((o) => o.cp === checkpoint) : cpOptions.findIndex((o) => o.cp === checkpoint && o.dir === checkpointDir))} onChange={(ei) => setCheckpoint(cpOptions[ei].cp, cpOptions[ei].dir)} labelledBy="selbar-cp-l"
             title={startOverride == null ? 'Clock time going up, at the default start (1 hour after sunrise)' : 'Clock time going up, at the start time you chose'} />
         </div>
       )}
