@@ -1,7 +1,7 @@
 // Explore: filter rail | map. Starter built to the 29 Oct prototype look so lane 3 can extend it.
-// Lane 3 (docs/work/Old Plans/lane-3-explore.md): hover linking, wheel picker, share link, metric toggle, states. Design wave 1: tokens, phone layout, 3D view.
+// Lane 3 (docs/work/Old Plans/lane-3-explore.md): hover linking, random selector link, share link, metric toggle, states. Design wave 1: tokens, phone layout, 3D view.
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useData } from '../../data/DataContext'
 import { ThemeToggle } from '../../components/ThemeToggle'
 import { quarterMonths, travelFor } from '../../data/loaders'
@@ -15,7 +15,6 @@ import { defaultQuarter, QUARTERS } from '../../lib/quarters'
 import { fmtLength, fmtTempRange, spokenTemp } from '../../lib/units'
 import { fmtNights, usd } from '../../lib/money'
 import { tripTotal } from '../../lib/tripBudget'
-import { wheelRows } from '../../lib/wheel'
 import { computeMatch, quarterValues, travelHours } from '../../models/match'
 import { HikeCard } from '../../components/HikeCard'
 import { MatchNotes } from '../../components/MatchNotes'
@@ -32,7 +31,6 @@ import { MapControls } from '../../components/MapControls'
 import { MapBoundary } from '../../components/MapBoundary'
 
 // MapLibre is ~1 MB: load it as its own chunk so the page shell and filters appear first.
-const Wheel = lazy(() => import('../../components/Wheel').then((m) => ({ default: m.Wheel }))) // only when someone opens it
 const UsMap = lazy(() => import('../../components/UsMap').then((m) => ({ default: m.UsMap })))
 
 // The opt-in 3D view (three.js) and its dashboard are their own chunks, fetched only after the user switches to 3D.
@@ -101,7 +99,6 @@ export default function Explore() {
   const filtersDone = useRef<HTMLButtonElement | null>(null)
   const dragY = useRef<number | null>(null)
   const apiRef = useRef<MapApi | null>(null)
-  const [wheelOpen, setWheelOpen] = useState(false)
   const [initialView] = useState(readView)
   useEffect(() => { sessionStorage.removeItem(VIEW_KEY) }, []) // used once: a later visit starts from the whole US again
   // which guide steps the user has touched (the URL only remembers go=1)
@@ -118,10 +115,6 @@ export default function Explore() {
 
   const units = filters.units
   const rows = useMemo(() => evaluate(data, index, filters), [data, index, filters])
-  const wheelHikes = useMemo(
-    () => wheelRows(rows).map((r) => ({ id: r.hike.id, name: r.hike.name, park: r.hike.park_name, match: r.result.match, difficulty: r.hike.difficulty })),
-    [rows],
-  )
   const shareUrl = `${window.location.origin}${window.location.pathname}#/?${serializeFilters({ ...filters, go: true })}`
   useEffect(() => {
     if (hoverFrom.current !== 'map' || !hoverId) return
@@ -244,7 +237,6 @@ export default function Explore() {
     const go = () => navigate({ pathname: `/hike/${id}`, search: `?${serializeFilters({ ...filters, go: true })}` })
     const view = apiRef.current?.getView()
     if (view) sessionStorage.setItem(VIEW_KEY, JSON.stringify(view)) // remember the view the user is leaving
-    setWheelOpen(false)
     if (hike && apiRef.current) apiRef.current.flyTo(hike.trailhead.lat, hike.trailhead.lon, go) // zoom first so the jump has a direction
     else go()
   }
@@ -283,8 +275,6 @@ export default function Explore() {
           <UnitsToggle units={units} onChange={(u) => update({ units: u })} />
           <ShareButton url={shareUrl} />
         </div>
-        <a className="back flow-link" href={`${import.meta.env.BASE_URL}flow/random/index.html`}><Icon name="shuffle" size={18} /> Random hike selector</a>
-
         <section className="group">
           <h2>Home city</h2>
           {cue(0)}
@@ -304,7 +294,6 @@ export default function Explore() {
               </button>
             ))}
           </div>
-          <p className="hintline">Typical values from past years. 3D walks open in {cap(quarter.season)}.</p>
         </section>
 
         <section className={`group${locked(2) ? ' locked' : ''}`} inert={locked(2)}>
@@ -324,7 +313,7 @@ export default function Explore() {
           </div>
           <RangeSlider
             label={`Trip budget (${filters.people} ${filters.people === 1 ? 'person' : 'people'}, ${fmtNights(filters.nights)})`} unitLabel="dollars" valueText={noCity ? 'Pick a city' : bandText(filters.budget, budgetRange, usd)} anyActive={noCity || filters.budget === null}
-            min={budgetRange[0]} max={budgetRange[1]} step={100} value={budgetValue} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : 'Typical past cost, not a quote'}
+            min={budgetRange[0]} max={budgetRange[1]} step={100} value={budgetValue} histogram={dist.budget} disabled={noCity} note={noCity ? 'Pick a home city to use this' : undefined}
             spoken={(v) => `${v} dollars`}
             onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { budget: bandOrAny(lo, hi, budgetRange) }) }}
           />
@@ -394,8 +383,7 @@ export default function Explore() {
             </div>
           )}
           {fitting === 0 && <h3 className="misses">Nearest misses</h3>}
-          <button type="button" className="fit wide" disabled={wheelHikes.length === 0} onClick={() => setWheelOpen(true)}><Icon name="shuffle" size={18} /> Not sure? Spin the wheel</button>
-          {wheelHikes.length === 0 && <p className="hintline">Nothing fits yet, so there is nothing to spin. Loosen a limit first.</p>}
+          <a className="fit wide" href={`${import.meta.env.BASE_URL}flow/random/index.html`}><Icon name="shuffle" size={18} /> Not sure? Spin the wheel</a>
           <ol className="ranked" ref={listRef}>
             {listed.map(({ hike, result, out }) => (
               <li
@@ -405,7 +393,7 @@ export default function Explore() {
                 onFocus={() => hover(hike.id, 'list')} onBlur={() => hover(null, 'list')}
               >
                 <button type="button" aria-pressed={filters.pick === hike.id} onClick={() => pick(hike.id)}>
-                  <span className="row-top">{hike.park_name}{hike.featured && <em title="Has a 3D walk"><Icon name="walk3d" size={12} />3D walk</em>}</span>
+                  <span className="row-top">{hike.park_name}</span>
                   <span className="row-sub"><i className={`dd d-${hike.difficulty}`} /><span><span className="name">{hike.name}</span> · {DIFFICULTY_LABEL[hike.difficulty]} · {fmtLength(hike.length_mi, units)}</span></span>
                   <span className={`pct${out ? ' out' : ''}`}>{Math.round(result.match)}%{out && <small aria-hidden="true">past a limit</small>}<span className="sr-only"> match{out ? ', past a limit' : ''}</span></span>
                   <MatchNotes dealbreakers={result.dealbreakers} closedMonths={result.closedMonths} />
@@ -419,7 +407,6 @@ export default function Explore() {
             </button>
           )}
           <button type="button" className="linkbtn" onClick={reset}>Reset filters</button>
-          <p className="fine">Match % is how well a hike's typical conditions, from past years, fit your limits. <Link to="/about">About the data</Link></p>
           </div>
         </section>
       </aside>
@@ -458,11 +445,6 @@ export default function Explore() {
         )}
         <MapControls apiRef={apiRef} hidden={!started || is3d} resultPoints={() => rows.filter((r) => !r.out).map((r) => ({ lat: r.hike.trailhead.lat, lon: r.hike.trailhead.lon }))} />
       </main>
-      {wheelOpen && wheelHikes.length > 0 && (
-        <Suspense fallback={null}>
-          <Wheel hikes={wheelHikes} quarterLabel={quarter.label} onOpen={open} onClose={() => setWheelOpen(false)} />
-        </Suspense>
-      )}
     </div>
   )
 }

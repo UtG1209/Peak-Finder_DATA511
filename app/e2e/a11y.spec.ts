@@ -34,15 +34,6 @@ const SCREENS: { name: string; url: string; phoneOnly?: boolean; ready: (p: Page
     ready: async (p) => { await p.getByRole('button', { name: 'Expand the ranked list' }).click(); await expect(p.locator('.ranked li').first()).toBeVisible() },
   },
   {
-    name: 'wheel dialog open', // lane 3's random picker, landed (reduced motion picks at once)
-    url: './#/?from=SEA&q=3&go=1',
-    ready: async (p) => {
-      await p.getByRole('button', { name: /Spin the wheel/ }).first().click()
-      await expect(p.getByRole('dialog', { name: /Spin the wheel/ })).toBeVisible()
-      await expect(p.locator('.wheel-result h3')).toBeVisible()
-    },
-  },
-  {
     // the whole page: fit breakdown, month strip, timed profile with daylight band and checkpoint tables, cost graph (limits set so past-limit cells and the warning styles are scanned too)
     name: 'hike page',
     url: './#/hike/angels-landing?from=SEA&q=3&temp=60-85&smoke=3&go=1',
@@ -91,3 +82,15 @@ for (const size of SIZES) {
     }
   }
 }
+
+test('Explore random selector link is keyboard-operable and opens the selector', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 850 })
+  await page.goto('./#/?from=SEA&q=3&go=1')
+  const link = page.getByRole('link', { name: 'Not sure? Spin the wheel' })
+  await link.focus()
+  await expect(link).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/flow\/random\/index\.html(?:\?|$)/)
+  await expect(page.locator('body')).toHaveAttribute('data-mode', 'pick')
+  await expect(page.locator('#spin')).toBeVisible()
+})

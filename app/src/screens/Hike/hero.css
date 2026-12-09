@@ -40,7 +40,7 @@
 .vf { position: absolute; left: 38%; top: 32%; width: 26%; height: 30%; z-index: 2; }
 .vf > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .vf > svg path { fill: none; stroke: var(--overlay-text); stroke-width: 2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6)); }
-.tag { position: absolute; left: 0; top: calc(100% + 10px); width: max-content; max-width: 240px; padding: var(--space-2) 10px; background: rgba(var(--overlay), 0.78); color: var(--overlay-text); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-2, 6px) var(--radius-2, 6px) 0; font-size: var(--fs-small); line-height: 1.35; }
+.tag { animation: tag-pulse 2.2s ease-in-out infinite; position: absolute; left: 0; top: calc(100% + 10px); width: max-content; max-width: 240px; padding: var(--space-2) 10px; background: rgba(var(--overlay), 0.78); color: var(--overlay-text); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-2, 6px) var(--radius-2, 6px) 0; font-size: var(--fs-small); line-height: 1.35; }
 .tag b { display: block; font-weight: var(--fw-semibold); font-size: var(--fs-body); }
 .tag .go { display: flex; align-items: center; gap: 6px; margin-top: 6px; min-height: 0; background: none; font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--overlay-text); }
 
@@ -119,7 +119,14 @@
   .tag b { font-size: var(--fs-small); }
   .facts-band .facts { gap: var(--space-4) var(--space-6); }
 }
+@keyframes tag-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); background: rgba(var(--overlay), 0.78); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 22px 4px color-mix(in srgb, var(--accent) 45%, transparent); background: rgba(var(--overlay), 0.92); }
+}
+.vf > svg path { animation: vf-blink 2.2s ease-in-out infinite; }
+@keyframes vf-blink { 50% { stroke: var(--accent); } }
 @media (prefers-reduced-motion: reduce) {
+  .tag, .vf > svg path { animation: none; }
   .hero .shot, .hero .copy { transform: none; }
   .hp-head.hero::after { display: none; }
   .hero .stage { position: relative; }

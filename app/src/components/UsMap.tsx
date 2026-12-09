@@ -10,6 +10,8 @@ import type { Topology } from 'topojson-specification'
 import { bubbleRadius, separate } from '../lib/bubbles'
 import type { Difficulty } from '../lib/difficulty'
 import { useMapColors, type MapColors } from '../lib/themeColors'
+import { useTheme } from '../lib/theme'
+import reliefJson from '../../public/map/us-relief.json'
 
 export interface MapPoint {
   id: string
@@ -88,6 +90,21 @@ function peakImages(c: MapColors): Record<string, ImageData> {
   return out
 }
 
+/** Mix two #rrggbb colours (t = share of b); anything else comes back as a. Gives each state a slightly different land tone. */
+function mix(a: string, b: string, t: number): string {
+  const x = /^#([0-9a-f]{6})$/i.exec(a.trim()), y = /^#([0-9a-f]{6})$/i.exec(b.trim())
+  if (!x || !y) return a
+  const ch = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16)
+  return '#' + [0, 2, 4].map((i) => Math.round(ch(x[1], i) * (1 - t) + ch(y[1], i) * t).toString(16).padStart(2, '0')).join('')
+}
+/** Land fill: four tones, picked by state id, so the states read as a patchwork atlas instead of one flat sheet. */
+const landFill = (c: MapColors): maplibregl.ExpressionSpecification =>
+  ['match', ['%', ['to-number', ['id']], 4], 0, c.land, 1, mix(c.land, c.ink, 0.07), 2, mix(c.land, c.ink, 0.13), mix(c.land, c.ink, 0.04)]
+
+const relief = reliefJson as unknown as { corners: [[number, number], [number, number], [number, number], [number, number]] }
+/** How strong the terrain shading is: the dark land needs more to show, the light land less. */
+const reliefOpacity = (theme: string) => (theme === 'dark' ? 0.85 : 0.6)
+
 const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** `placed` holds the nudged position of crowded peaks (id -> [lon, lat]); every other peak sits at its trailhead. */
@@ -118,10 +135,13 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
   const placed = useRef(new Map<string, [number, number]>()) // nudged positions of crowded peaks at the current zoom
   const highlightRef = useRef<string | null>(highlightId ?? null)
   const colors = useMapColors()
+  const [theme] = useTheme()
+  const themeRef = useRef(theme)
   const colorsRef = useRef(colors)
   useEffect(() => {
     latest.current = { points, onSelect, onHover }
     colorsRef.current = colors
+    themeRef.current = theme
     highlightRef.current = highlightId ?? null
   })
 
@@ -134,10 +154,13 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
       ...(startView.current
         ? { center: startView.current.center, zoom: startView.current.zoom }
         : { bounds: WHOLE_US, fitBoundsOptions: { padding: framePad() } }),
-      attributionControl: { compact: true, customAttribution: 'US Census via us-atlas' },
+      attributionControl: { compact: true, customAttribution: 'US Census via us-atlas · Terrain: Mapzen/AWS Terrain Tiles' },
       dragRotate: false,
       pitchWithRotate: false,
       maxZoom: 9,
+      // one map only: no repeated worlds when zooming out or panning sideways, and no zooming out past a view of the whole country
+      renderWorldCopies: false,
+      minZoom: 2,
     })
     map.current = m
     if (startView.current?.padding) m.jumpTo({ center: startView.current.center, zoom: startView.current.zoom, padding: startView.current.padding })
@@ -219,8 +242,13 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
       const lower48 = { ...all, features: all.features.filter((f) => !['02', '15'].includes(String(f.id)) && Number(f.id) <= 56) }
       const c = colorsRef.current
       m.addSource('states', { type: 'geojson', data: lower48 })
-      m.addLayer({ id: 'states-fill', type: 'fill', source: 'states', paint: { 'fill-color': c.land } })
-      m.addLayer({ id: 'states-line', type: 'line', source: 'states', paint: { 'line-color': c.border, 'line-width': 1 } })
+      // a hard offset shadow under the land gives it lift
+      m.addLayer({ id: 'states-shadow', type: 'fill', source: 'states', paint: { 'fill-color': 'black', 'fill-opacity': 0.35, 'fill-translate': [5, 8] } })
+      m.addLayer({ id: 'states-fill', type: 'fill', source: 'states', paint: { 'fill-color': landFill(c) } })
+      // US terrain: one pre-rendered hillshade image (pipeline/map_relief.py), so the map calls no tile service. Shadows are black, highlights white.
+      m.addSource('relief', { type: 'image', url: `${import.meta.env.BASE_URL}map/us-relief.webp`, coordinates: relief.corners })
+      m.addLayer({ id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-opacity': reliefOpacity(themeRef.current), 'raster-fade-duration': 0, 'raster-resampling': 'linear' } })
+      m.addLayer({ id: 'states-line', type: 'line', source: 'states', paint: { 'line-color': mix(c.land, c.ink, 0.32), 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.8, 7, 1.6], 'line-opacity': 0.9 } })
 
       m.addSource('hikes', { type: 'geojson', data: toGeoJson(latest.current.points) })
       for (const [name, data] of Object.entries(peakImages(c))) m.addImage(name, data, { pixelRatio: 2 })
@@ -230,7 +258,7 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
         id: 'hikes', type: 'symbol', source: 'hikes',
         layout: {
           'icon-image': ['case', ['get', 'greyed'], 'peak-grey', ['concat', 'peak-', ['get', 'difficulty'], ['case', ['get', 'featured'], '-3d', '']]],
-          'icon-size': size(0.13),
+          'icon-size': size(0.11),
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
           // greyed peaks underneath, then big ones before small ones so a small peak is never hidden behind a large one
@@ -240,7 +268,7 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
       // hover / selected: a crisp ring one step bigger than the marker, on top of it
       m.addLayer({
         id: 'hikes-hl', type: 'symbol', source: 'hikes', filter: ['==', ['get', 'id'], highlightRef.current ?? ''],
-        layout: { 'icon-image': 'peak-hl', 'icon-size': size(0.13 * 1.4), 'icon-allow-overlap': true, 'icon-ignore-placement': true },
+        layout: { 'icon-image': 'peak-hl', 'icon-size': size(0.11 * 1.4), 'icon-allow-overlap': true, 'icon-ignore-placement': true },
       })
       shownR.current = new Map(latest.current.points.map((p) => [p.id, bubbleRadius(p.match, p.greyed)]))
       nudge()
@@ -315,10 +343,11 @@ export function UsMap({ points, home, initialView, highlightId, onSelect, onHove
   useEffect(() => {
     const m = map.current
     if (!m || !m.getLayer('states-fill')) return // not loaded yet: the load handler reads the current colours
-    m.setPaintProperty('states-fill', 'fill-color', colors.land)
-    m.setPaintProperty('states-line', 'line-color', colors.border)
+    m.setPaintProperty('states-fill', 'fill-color', landFill(colors))
+    m.setPaintProperty('states-line', 'line-color', mix(colors.land, colors.ink, 0.32))
+    m.setPaintProperty('relief', 'raster-opacity', reliefOpacity(theme))
     for (const [name, data] of Object.entries(peakImages(colors))) if (m.hasImage(name)) m.updateImage(name, data)
-  }, [colors])
+  }, [colors, theme])
 
   useEffect(() => {
     const m = map.current

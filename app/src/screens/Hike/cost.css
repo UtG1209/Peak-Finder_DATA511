@@ -150,4 +150,3 @@
 .costsec .r-line { display: flex; justify-content: space-between; gap: var(--space-3); font-variant-numeric: tabular-nums; }
 .costsec .r-total { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
 .costsec .r-each { color: var(--receipt-muted); }
-.costsec .receipt footer { margin-top: auto; text-align: center; color: var(--receipt-muted); }
