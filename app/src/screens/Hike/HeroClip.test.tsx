@@ -30,24 +30,25 @@ describe('HeroClip', () => {
   it('with reduced motion makes no video and keeps the poster', async () => {
     setup({ reduced: true })
     render(<HeroClip {...props} />)
-    await screen.findByText('3D walk ready')
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await act(async () => {})
     expect(video()).toBeNull()
     expect(screen.getByAltText('Angels Landing')).toBeTruthy()
   })
 
-  it('with no clip listed shows the still and no badge', async () => {
+  it('with no clip listed shows the still and no video', async () => {
     setup({ clips: {} })
     render(<HeroClip {...props} />)
     await waitFor(() => expect(fetch).toHaveBeenCalled())
     await act(async () => {})
     expect(video()).toBeNull()
-    expect(screen.queryByText('3D walk ready')).toBeNull()
   })
 
   it('waits for the window load event before making the video', async () => {
     setup({ complete: false })
     render(<HeroClip {...props} />)
-    await screen.findByText('3D walk ready')
+    await waitFor(() => expect(fetch).toHaveBeenCalled())
+    await act(async () => {})
     expect(video()).toBeNull()
     act(() => { window.dispatchEvent(new Event('load')) })
     expect(video()).not.toBeNull()

@@ -10,8 +10,15 @@
 .selbar-ico { width: var(--hit); height: var(--hit); display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-3); background: transparent; color: var(--text); cursor: pointer; }
 .selbar-ico:hover { background: var(--hover); }
 .selbar-month { min-width: var(--space-8); text-align: center; font: var(--fw-semibold) var(--fs-num-s) / var(--lh-tight) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--text); }
-.selbar-select { flex: none; box-sizing: border-box; width: auto; max-width: 100%; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-3); background: var(--surface); color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer; }
-.selbar-select:hover { background: var(--hover); }
+.selbar-cp { flex: none; flex-wrap: nowrap; }
+.cp-pick { position: relative; flex: none; width: 18rem; max-width: 100%; }
+.cp-btn { display: flex; align-items: center; gap: var(--space-2); width: 100%; box-sizing: border-box; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-3); background: var(--surface); color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); text-align: left; cursor: pointer; }
+.cp-btn:hover { background: var(--hover); }
+.cp-val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-list { position: absolute; z-index: 6; top: calc(100% + var(--space-1)); left: 0; width: 100%; min-width: 14rem; max-height: 18rem; overflow-y: auto; margin: 0; padding: var(--space-1); list-style: none; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--radius-3); box-shadow: var(--shadow-overlay); }
+.cp-list li { padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); color: var(--text-body); font: var(--fw-regular) var(--fs-body) / var(--lh-tight) var(--font-body); white-space: normal; overflow-wrap: anywhere; cursor: pointer; }
+.cp-list li.hi { background: var(--hover); color: var(--text); }
+.cp-list li[aria-selected='true'] { color: var(--accent-text); font-weight: var(--fw-semibold); }
 .selbar-unit { margin-left: auto; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-3); background: transparent; color: var(--text); font: var(--fw-medium) var(--fs-small) / 1 var(--font-body); white-space: nowrap; cursor: pointer; }
 .selbar-unit:hover { background: var(--hover); }
 

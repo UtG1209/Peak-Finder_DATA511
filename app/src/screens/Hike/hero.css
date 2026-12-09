@@ -4,7 +4,8 @@
 
 /* ---------- nav ---------- */
 .hp-nav { display: flex; align-items: center; gap: var(--space-4); min-height: 64px; flex-wrap: wrap; }
-.hp-nav .brand { margin-right: auto; font: var(--fw-medium) var(--fs-h3) / 1 var(--font-display); letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+.hp-nav .brand { display: inline-flex; align-items: center; min-height: var(--hit); margin-right: var(--space-5); padding-bottom: 3px; font: var(--fw-medium) var(--fs-h3) / 1 var(--font-display); letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+.hp-nav .back { margin-right: auto; }
 .hp-nav ul { display: flex; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
 .hp-nav ul button { min-height: var(--hit); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-3); background: transparent; color: var(--text-body); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); cursor: pointer; }
 .hp-nav ul button:hover { background: var(--hover); color: var(--text); }
@@ -34,7 +35,6 @@
 .hero .shot:not(a) { cursor: default; }
 .hero .shot:not(.hero-frame) img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
-.hero-badge { position: absolute; right: var(--space-4); top: 26px; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-pill); background: rgba(var(--overlay), 0.78); color: var(--overlay-text); font: var(--fw-semibold) var(--fs-small) / 1 var(--font-body); }
 
 /* the viewfinder: corner brackets and a tag, the one detail only Peak Finder has */
 .vf { position: absolute; left: 38%; top: 32%; width: 26%; height: 30%; z-index: 2; }
@@ -105,8 +105,7 @@
   .hero .shot video { -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 34%); mask-image: linear-gradient(to top, transparent 1%, #000 34%); }
   .hero .shot::after { background: linear-gradient(to top, rgba(var(--veil), 0.35), rgba(var(--veil), 0) 50%); }
   .hero .copy { position: relative; left: auto; top: auto; bottom: auto; max-width: none; margin-top: -36px; padding: 0 var(--space-4); transform: none; }
-  .hero-badge { top: var(--space-4); }
-  .tag { max-width: 200px; }
+    .tag { max-width: 200px; }
   .hero-stats > div { padding: var(--space-2) var(--space-2) var(--space-2) 0; }
   .hero-stats > div + div { padding-left: var(--space-2); }
   .hero .hero-stats .num { font-size: var(--fs-num-m); }
