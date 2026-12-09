@@ -54,7 +54,7 @@ test('budget filter: needs a home city, then hikes over the budget turn grey and
   await expect(slider).toBeEnabled()
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
-  // the default trip is 1 person, 1 night: pick a bigger party and more nights, so $1,500 is a real limit
+  // Pick a bigger party and more nights, so $1,500 is a real limit.
   await expect(page.getByLabel(/Trip budget \(1 person, 1 night\), highest/)).toBeVisible()
   await page.getByLabel('Travellers').selectOption('4')
   await page.getByLabel('Nights').selectOption('5')
@@ -69,12 +69,57 @@ test('budget filter: needs a home city, then hikes over the budget turn grey and
   await expect.poll(fitting).toBe(all)
 })
 
+test('slider domains refit to the selected quarter and trip while preserving active URL limits', async ({ page }) => {
+  await page.goto('./#/?from=SEA&q=1&temp=30-65&budget=1000-2500&go=1')
+
+  const histogram = page.locator('.hist').first()
+  await expect(histogram).toBeVisible()
+  expect(await histogram.evaluate((el) => {
+    const baseline = getComputedStyle(el, '::after')
+    return baseline.content !== 'none' && baseline.height === '1px' && baseline.backgroundColor !== 'rgba(0, 0, 0, 0)'
+  })).toBe(true)
+  expect(await page.locator('.hist i').evaluateAll((bars) => bars.some((bar) => getComputedStyle(bar).height === '0px'))).toBe(true)
+
+  const temperature = page.getByLabel('Typical daytime high, highest')
+  const smoke = page.getByLabel('Smoky days in the quarter, highest')
+  const wet = page.getByLabel('Wet days in the quarter, highest')
+  const readMax = async (slider: typeof temperature) => Number(await slider.getAttribute('max'))
+  const winterDomains = await Promise.all([temperature, smoke, wet].map(readMax))
+
+  await page.getByRole('button', { name: /^Q3/ }).click()
+  await expect(page).toHaveURL(/q=3/)
+  await expect(page).toHaveURL(/temp=30-65/)
+  await expect(page).toHaveURL(/budget=1000-2500/)
+  const summerDomains = await Promise.all([temperature, smoke, wet].map(readMax))
+  expect(summerDomains).not.toEqual(winterDomains)
+  expect(summerDomains[0]).toBeGreaterThan(winterDomains[0]) // typical highs rise in summer
+
+  const travel = page.getByLabel('Travel time, door to trailhead, highest')
+  const seattleTravelMax = await readMax(travel)
+  await page.getByLabel('Home city').selectOption('NYC')
+  await expect(page).toHaveURL(/from=NYC/)
+  expect(await readMax(travel)).not.toBe(seattleTravelMax)
+
+  const budget = page.getByLabel(/^Trip budget \(1 person, 1 night\), highest$/)
+  const onePersonMax = await readMax(budget)
+  await page.getByLabel('Travellers').selectOption('4')
+  await page.getByLabel('Nights').selectOption('7')
+  await expect(page).toHaveURL(/people=4/)
+  await expect(page).toHaveURL(/nights=7/)
+  await expect(page).toHaveURL(/budget=1000-2500/)
+  const biggerTripBudget = page.getByLabel(/^Trip budget \(4 people, 7 nights\), highest$/)
+  await expect(biggerTripBudget).toBeVisible()
+  expect(await readMax(biggerTripBudget)).toBeGreaterThan(onePersonMax)
+})
+
 test('band sliders: the low handle sets a minimum and the URL keeps both ends', async ({ page }) => {
   await page.goto('./#/?q=3&go=1')
   const fitting = async () => Number(await page.locator('#count b').innerText())
   const all = await fitting()
+  const upper = page.getByLabel('Wet days in the quarter, highest')
+  const domainMax = await upper.getAttribute('max')
   await page.getByLabel('Wet days in the quarter, lowest').fill('20')
-  await expect(page).toHaveURL(/rain=20-30/)
+  await expect(page).toHaveURL(new RegExp(`rain=20-${domainMax}`))
   await expect.poll(fitting).toBeLessThan(all)
   await page.getByLabel('Wet days in the quarter, lowest').fill('0')
   await expect(page).not.toHaveURL(/rain=/)

@@ -3,13 +3,18 @@ import { useId } from 'react'
 /** Tiny histogram of how many hikes sit at each value, drawn above a slider so people see what a move will cut. */
 export function Histogram({ values, min, max, lo, hi, bins = 14 }: { values: number[]; min: number; max: number; lo: number; hi: number; bins?: number }) {
   const counts = new Array(bins).fill(0)
-  for (const v of values) counts[Math.min(bins - 1, Math.max(0, Math.floor(((v - min) / (max - min)) * bins)))]++
+  const span = max - min
+  if (span > 0 && bins > 0) {
+    for (const v of values) {
+      if (Number.isFinite(v)) counts[Math.min(bins - 1, Math.max(0, Math.floor(((v - min) / span) * bins)))]++
+    }
+  }
   const peak = Math.max(1, ...counts)
   return (
     <div className="hist" aria-hidden="true">
       {counts.map((c, i) => {
-        const centre = min + ((i + 0.5) / bins) * (max - min)
-        return <i key={i} className={centre >= lo && centre <= hi ? 'in' : ''} style={{ height: `${Math.max(8, (c / peak) * 100)}%` }} />
+        const centre = min + ((i + 0.5) / bins) * span
+        return <i key={i} className={centre >= lo && centre <= hi ? 'in' : ''} style={{ height: c === 0 ? '0%' : `${Math.max(8, (c / peak) * 100)}%` }} />
       })}
     </div>
   )
@@ -40,7 +45,7 @@ export function RangeSlider({ label, valueText, anyActive, min, max, step = 1, v
   const range = Array.isArray(value)
   const lo = range ? value[0] : min
   const hi = range ? value[1] : value
-  const pct = (v: number) => ((v - min) / (max - min)) * 100
+  const pct = (v: number) => max > min ? Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100)) : 0
   const describe = (v: number) => (spoken ? spoken(v) : `${v} ${unitLabel}`)
   return (
     <div className={`ctl${disabled ? ' disabled' : ''}`}>
