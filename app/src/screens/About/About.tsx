@@ -15,7 +15,6 @@ const SECTIONS = [
   ['cost', 'How costs are made'],
   ['times', 'How hike times are made'],
   ['limits', 'Honest limits'],
-  ['advice', 'Advice vs data'],
 ] as const
 
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
@@ -41,7 +40,6 @@ export default function About() {
       <p className="lede">
         Peak Finder answers three questions in order: <b>where</b> to hike, <b>when</b> (which quarter) and <b>how much</b> it will cost.
         Everything comes from free, public, <em>past</em> data (2015 to 2024, without 2020). We show <b>typical</b> values, never forecasts or price quotes.
-        Our pitch: <i>is the travel advice still true?</i> We check common advice against official numbers.
       </p>
       <nav aria-label="On this page" className="about-nav">
         {SECTIONS.map(([id, label]) => <button key={id} type="button" className="fit" onClick={() => go(id)}>{label}</button>)}
@@ -163,23 +161,6 @@ export default function About() {
         </ul>
       </section>
 
-      <section id="advice" aria-labelledby="advice-h">
-        <h2 id="advice-h">Advice vs data</h2>
-        <p>Common travel advice, checked against official numbers.</p>
-        {data.advice.length === 0 && <p className="fine">No advice cards yet.</p>}
-        <ul className="about-advice">
-          {data.advice.map((a) => {
-            const hike = data.hikes.find((h) => h.id === a.hike_id)
-            return (
-              <li key={`${a.hike_id}-${a.claim}`}>
-                <p className="claim">“{a.claim}”{hike && <> <Link to={`/hike/${hike.id}`} className="fine">{hike.name}</Link></>}</p>
-                <p>{a.finding}</p>
-                <p className="fine">Source: <a href={a.url} target="_blank" rel="noreferrer">{a.source}</a></p>
-              </li>
-            )
-          })}
-        </ul>
-      </section>
     </main>
   )
 }

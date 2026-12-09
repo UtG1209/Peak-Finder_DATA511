@@ -1,4 +1,4 @@
-/* about.css: the About page (sources, how match % works with a worked example, costs, times, honest limits, Advice vs data).
+/* about.css: the About page (sources, how match % works with a worked example, costs, times, honest limits).
    Tokens only. The tables reuse the hike page's ruled table styles (.strip-scroll, table.cptable in hike.css). */
 
 .page.about { width: 100%; max-width: 860px; gap: var(--space-5); padding-bottom: 80px; }
@@ -21,6 +21,3 @@
 .formula { padding: var(--space-3) var(--space-4); border-radius: var(--radius-3); border: 1px dashed var(--off-line); font: var(--fw-semibold) var(--fs-body-l) var(--font-body); color: var(--text); background: var(--surface); }
 .worked { padding: var(--space-4) var(--space-5); border-radius: var(--radius-4); border: 1px solid var(--accent); background: var(--surface); }
 .worked ol { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
-.about-advice { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
-.about-advice li { padding-top: var(--space-3); border-top: 1px solid var(--line); }
-.about-advice .claim { font: var(--fw-regular) var(--fs-h3) / var(--lh-snug) var(--font-display); color: var(--text); }

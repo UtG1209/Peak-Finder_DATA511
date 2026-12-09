@@ -22,34 +22,30 @@ export function SimilarHikes({ hike }: { hike: Hike }) {
   const [filters] = useFilters()
   const { search } = useLocation()
   const twins = useMemo(() => findTwins(hike.id, data.hikes, index.months), [hike.id, data.hikes, index.months])
-  const noMonths = !index.months.get(hike.id)?.some((m) => m.tmax_p50 != null)
 
   return (
     <section aria-labelledby="similar-h" className="similarsec">
-      <h2 id="similar-h">Similar hikes</h2>
+      <h2 id="similar-h" className="hp-sec-label"><span>4</span><span aria-hidden="true">|</span><span>SIMILAR HIKES</span></h2>
       {twins.length === 0 ? (
         <p className="fine">No similar hikes to show yet.</p>
       ) : (
-        <>
-          <ul className="twins">
-            {twins.map((t) => {
-              const other = index.hikeById.get(t.id)!
-              return (
-                <li key={t.id}>
-                  <Link to={{ pathname: `/hike/${t.id}`, search }} className="twin" onClick={() => window.scrollTo(0, 0)}>
-                    <img src={`${import.meta.env.BASE_URL}${other.photo.file}`} alt="" loading="lazy" />
-                    <span className="twin-body">
-                      <b className="twin-name">{other.name}</b>
-                      <span className="twin-sub">{other.park_name} · {DIFFICULTY_LABEL[other.difficulty]}{other.park_code !== hike.park_code ? '' : ' · same park'}</span>
-                      <span className="twin-why">{whyLine(hike, other, t, filters.units)}</span>
-                    </span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
-          <p className="fine">Matched mostly on length, climb, difficulty and route shape, then high point, with typical temperature as a small tie-break{noMonths ? '. This hike has no monthly temperatures, so temperature was left out for it' : ''}. Typical, from past years.</p>
-        </>
+        <ul className="twins">
+          {twins.map((t) => {
+            const other = index.hikeById.get(t.id)!
+            return (
+              <li key={t.id}>
+                <Link to={{ pathname: `/hike/${t.id}`, search }} className="twin" onClick={() => window.scrollTo(0, 0)}>
+                  <img src={`${import.meta.env.BASE_URL}${other.photo.file}`} alt="" loading="lazy" />
+                  <span className="twin-body">
+                    <b className="twin-name">{other.name}</b>
+                    <span className="twin-sub">{other.park_name} · {DIFFICULTY_LABEL[other.difficulty]}{other.park_code !== hike.park_code ? '' : ' · same park'}</span>
+                    <span className="twin-why">{whyLine(hike, other, t, filters.units)}</span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
       )}
     </section>
   )

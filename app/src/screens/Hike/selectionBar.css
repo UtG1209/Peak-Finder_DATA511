@@ -12,18 +12,19 @@
 .selbar-month { min-width: var(--space-8); text-align: center; font: var(--fw-semibold) var(--fs-num-s) / var(--lh-tight) var(--font-num); font-stretch: 75%; font-variant-numeric: tabular-nums; color: var(--text); }
 .selbar-pill { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-3); background: var(--surface); color: var(--text); font: var(--fw-medium) var(--fs-body) / 1 var(--font-body); cursor: pointer; }
 .selbar-pill:hover { background: var(--hover); }
-.selbar-note { margin-left: auto; font-size: var(--fs-small); color: var(--text-muted); }
+.selbar-unit { margin-left: auto; min-height: var(--hit); padding: 0 var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-3); background: transparent; color: var(--text); font: var(--fw-medium) var(--fs-small) / 1 var(--font-body); white-space: nowrap; cursor: pointer; }
+.selbar-unit:hover { background: var(--hover); }
 
 /* tablet and phone: the title and the note go; the bar wraps, it never scrolls sideways */
 @media (max-width: 860px) {
   .selbar { gap: var(--space-2) var(--space-3); padding: var(--space-1) var(--space-2); border-radius: var(--radius-3); }
-  .selbar-title, .selbar-note { display: none; }
+  .selbar-title { display: none; }
   .selbar-grp { flex: none; }
   .selbar-pill { white-space: nowrap; }
 }
 /* phone: only the quarter and the month, so everything fits one row of a 390 px screen */
 @media (max-width: 640px) {
   .selbar { flex-wrap: nowrap; justify-content: space-between; }
-  .selbar-lab, .selbar-cp { display: none; }
+  .selbar-lab, .selbar-cp, .selbar-unit { display: none; }
   .selbar-seg button { min-width: 40px; padding: 0 var(--space-2); }
 }

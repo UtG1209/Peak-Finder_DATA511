@@ -11,7 +11,7 @@ Source of truth for how every screen should look and move. The decisions behind 
 6. **3D walk leads.** It is the main selling point: the hero frame plays the loop clip and is the doorway to the walk. A hike without a walk (Anhinga Trail, Zion Narrows) is a still photo, no badge, no button, no promise.
 7. **Keep the app's tokens.** Warm dark and cream canvas, one terracotta accent, Fraunces / Inter / Archivo. The "9 moves" article's palette-from-photo and new typeface are proposals only. No palette or font change without asking.
 8. **No new charts, no invented numbers.** Restyle and re-sequence the charts that exist; every number comes from the data files.
-9. **Scroll is one camera.** The hero holds briefly with a slow zoom (about 7%), then sections follow along one ruled line, numbered 1 to 5, no fade-in slides, and the page ends on a match cut back to the walk doorway. Off with `prefers-reduced-motion` and below 860 px.
+9. **Scroll is one camera.** The hero holds briefly with a slow zoom (about 7%), then sections follow along one ruled line with fixed labels `1 | WHEN TO GO`, `2 | YOUR ROUTE`, `3 | TRIP COST`, `4 | SIMILAR HIKES`, no fade-in slides. The page ends after Similar hikes. Off with `prefers-reduced-motion` and below 860 px.
 10. **Both themes, phone and tablet, keyboard, axe.** Every screen designed and checked in dark and light; contrast at least 4.5:1; tokens only (`npm run design:check`).
 11. **Rules in CLAUDE.md section 3 still hold:** answer first, show the work, typical not exact, never a dead end.
 
@@ -20,7 +20,7 @@ Source of truth for how every screen should look and move. The decisions behind 
 ### Hike page (final design: `canvas-v6/index.html`, built by Plan 1)
 - **Nav:** wordmark, section links, Share, theme toggle, and one primary "Walk it in 3D" button (hidden when no walk).
 - **Hero:** left or full-width large photo frame that is a link to the walk and plays the clip (poster = the still photo; the clip loads only after page load and only shows once playing; reduced motion shows the still). "3D walk ready" badge top right. Viewfinder on the trail with the tag "Walk this trail in 3D". Headline = hike name, two lines. Under it the real answer sentence from `models/headline.ts`. Four real specs (length, climb, summit, typical time). Photo credit and clip credit (USGS The National Map, Mapzen/AWS Terrain Tiles, OpenStreetMap, plus the Commons credit of the photo).
-- **Sections 1 to 5** on one ruled line: When, Advice vs data, On the trail, How much, Similar hikes. Quarter cards over the month chart, profile with scrubber and stop card, daylight band and the quarter table stay; the checkpoint table is gone.
+- **Sections 1 to 4** on one ruled line: `1 | WHEN TO GO`, `2 | YOUR ROUTE`, `3 | TRIP COST`, `4 | SIMILAR HIKES`. Keep dynamic headings below the first three labels; the Similar hikes label is its heading. Quarter cards over the month chart, profile with scrubber and stop card, daylight band and the quarter table stay; the checkpoint table is gone.
 - **How much:** cost bars as built, with the real sources; add the drive facts under the controls: distance, hours and the average speed they imply (see `plan-4` task 1).
 - **End:** match cut: the same clip in the same frame as the final call to walk. Plays only while on screen.
 - **No-walk variant:** still photo, plain credit, no 3D button, no badge, no match cut.

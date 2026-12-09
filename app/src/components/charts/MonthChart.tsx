@@ -13,6 +13,7 @@ const W = 760
 const X0 = 72
 const X1 = 752
 const H = 404
+const QUARTER_FRAME_BOTTOM = 374 // stop below month names but above the quarter labels at y=392
 const T_TOP = 14
 const T_BOT = 170
 const C_BASE = 260
@@ -90,10 +91,8 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
             </pattern>
           </defs>
           <g aria-hidden="true">
-            {hover !== null && <rect x={x(hover)} y={0} width={bw} height={H - 16} className="wc-hover" />}
-            {month !== null && <rect x={x(month)} y={0} width={bw} height={H - 16} className="wc-picked" />}
-            <rect x={x(qm[0])} y={0} width={bw * 3} height={H - 16} rx={8} className="wc-frame" />
-            {hoverQ !== null && hoverQ !== q && <rect x={x(QUARTERS[hoverQ - 1].monthNumbers[0])} y={0} width={bw * 3} height={H - 16} rx={8} className="wc-frame wc-frame-hover" data-hover-q={hoverQ} />}
+            {hover !== null && <rect x={x(hover)} y={0} width={bw} height={QUARTER_FRAME_BOTTOM} className="wc-hover" />}
+            {month !== null && <rect x={x(month)} y={0} width={bw} height={QUARTER_FRAME_BOTTOM} className="wc-picked" />}
 
             {/* typical high */}
             {hasTemp ? (
@@ -158,6 +157,9 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
                 {qq.label} · {qq.season[0].toUpperCase() + qq.season.slice(1)}
               </text>
             ))}
+            {/* Draw outlines last so their borders sit above chart marks; their bottom stays above quarter labels. */}
+            <rect x={x(qm[0])} y={0} width={bw * 3} height={QUARTER_FRAME_BOTTOM} rx={8} className="wc-frame" />
+            {hoverQ !== null && hoverQ !== q && <rect x={x(QUARTERS[hoverQ - 1].monthNumbers[0])} y={0} width={bw * 3} height={QUARTER_FRAME_BOTTOM} rx={8} className="wc-frame wc-frame-hover" data-hover-q={hoverQ} />}
           </g>
         </svg>
 

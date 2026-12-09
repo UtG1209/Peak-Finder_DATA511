@@ -7,7 +7,7 @@ const params = (s: string) => new URLSearchParams(s)
 describe('URL filter state', () => {
   it('parses the CLAUDE.md example URL', () => {
     const f = parseFilters(params('from=SEA&q=3&temp=55-80&crowd=2&smoke=0-3&rain=2-10&travel=1-8&budget=1000-2500&diff=easy,moderate'))
-    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: [0, 3], rain: [2, 10], travel: [1, 8], budget: [1000, 2500], people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', go: false, pick: null, view: '2d' })
+    expect(f).toEqual({ from: 'SEA', q: 3, temp: [55, 80], crowd: 2, smoke: [0, 3], rain: [2, 10], travel: [1, 8], budget: [1000, 2500], people: 1, nights: 1, diff: ['easy', 'moderate'], units: 'us', tempUnits: null, go: false, pick: null, view: '2d' })
   })
 
   it('reads an old single-number link as "up to" that number', () => {
@@ -94,9 +94,22 @@ describe('units and Share links', () => {
     expect(serializeFilters(parseFilters(params('q=2'))).has('units')).toBe(false) // US is the default, so it stays out of the URL
   })
 
+  it('temperature-only units override the shared setting and survive links', () => {
+    const fahrenheit = parseFilters(params('q=2&units=metric&tempunit=f'))
+    expect(fahrenheit).toMatchObject({ units: 'metric', tempUnits: 'us' })
+    expect(serializeFilters(fahrenheit).get('tempunit')).toBe('f')
+    expect(parseFilters(serializeFilters(fahrenheit))).toEqual(fahrenheit)
+
+    const celsius = parseFilters(params('q=2&units=us&tempunit=c'))
+    expect(celsius).toMatchObject({ units: 'us', tempUnits: 'metric' })
+    expect(parseFilters(params('q=2&units=metric')).tempUnits).toBeNull()
+    expect(parseFilters(params('q=2&tempunit=kelvin')).tempUnits).toBeNull()
+    expect(serializeFilters({ ...fahrenheit, tempUnits: null }).has('tempunit')).toBe(false)
+  })
+
   it('a pasted Share link restores every control', () => {
     const f = parseFilters(params('from=ATL&q=4&temp=45-75&crowd=1&smoke=2&rain=8&travel=6&diff=hard&units=metric&go=1'))
-    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: [0, 2], rain: [0, 8], travel: [0, 6], budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', go: true, pick: null, view: '2d' })
+    expect(f).toEqual({ from: 'ATL', q: 4, temp: [45, 75], crowd: 1, smoke: [0, 2], rain: [0, 8], travel: [0, 6], budget: null, people: 1, nights: 1, diff: ['hard'], units: 'metric', tempUnits: null, go: true, pick: null, view: '2d' })
     expect(parseFilters(serializeFilters(f))).toEqual(f)
   })
 })
