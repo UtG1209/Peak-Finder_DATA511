@@ -618,8 +618,6 @@
     $('yName').textContent = h.name
     $('yMeta').innerHTML = '<span class="diff"><i class="tri t-' + h.diff + '" aria-hidden="true"></i>' + DIFF[h.diff] + '</span>' +
       '<span>' + esc(h.park) + ', ' + h.state + '</span><span class="num-s">' + h.len + ' mi ' + h.lt + '</span><span class="num-s">' + h.gain.toLocaleString('en-US') + ' ft gain</span>'
-    $('yCredit').innerHTML = 'Photo: <a href="' + h.page + '">' + esc(h.author) + '</a>, <a href="' + h.licUrl + '">' + esc(h.lic) + '</a>, Wikimedia Commons. ' +
-      'Highs from station ' + esc(h.station || 'n/a') + (h.stationKm != null ? ' (' + h.stationKm + ' km)' : '') + '; smoky days for ' + esc(h.county || 'n/a') + '; crowds are park level. Typical values, past years ' + D.years + '.'
   }
 
   var knobAngle = null, lastVals = {}
@@ -768,13 +766,8 @@
     if (eMax - eMin < 60) { eMax = eMin + 60 }
     var sx = function (d) { return 10 + d / dMax * 980 }, sy = function (e) { return 104 - (e - eMin) / (eMax - eMin) * 88 }
     var d = P.map(function (p, k) { return (k ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1) }).join('')
-    $('profSvg').innerHTML = '<path class="p-area" d="' + d + 'L990 120L10 120Z"/><path class="p-ink" pathLength="1" d="' + d + '"/>' +
+    $('profSvg').innerHTML = '<path class="p-area" d="' + d + 'L990 120L10 120Z"/><path class="p-ink" d="' + d + '"/>' +
       '<circle class="p-dot" cx="' + sx(P[0][0]) + '" cy="' + sy(P[0][1]) + '" r="5"/>'
-    var top = P.reduce(function (a, p) { return p[1] > a[1] ? p : a }, P[0])
-    $('profCap').innerHTML = '<b>Along the trail</b> <span class="num-s">' + P[0][1].toLocaleString('en-US') + ' ft</span> at the start, highest <span class="num-s">' + top[1].toLocaleString('en-US') +
-      ' ft</span> at mile <span class="num-s">' + top[0].toFixed(1) + '</span> of <span class="num-s">' + dMax.toFixed(1) + '</span>. Route from OpenStreetMap, elevation from USGS terrain.'
-    var ink = $('profSvg').querySelector('.p-ink')
-    if (!RM) { ink.classList.remove('draw'); void ink.getBoundingClientRect(); ink.classList.add('draw') }
   }
   function profileMonth(h, m) { $('yProf').style.setProperty('--day', Math.max(0, Math.min(1, (m.day - 8) / 8)).toFixed(3)) }
 

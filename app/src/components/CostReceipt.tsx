@@ -1,6 +1,6 @@
 // The trip cost as a till receipt: every line item with its arithmetic, a subtotal, the 15% buffer and the total, for the chosen quarter,
 // way of getting there, party and nights. It updates live with the "What if" controls. Numbers come from models/cost.ts tripCost (nothing is
-// recomputed here), so the receipt always agrees with the chart. Typical, from past data: the footer says so.
+// recomputed here), so the receipt always agrees with the chart.
 import type { Meta } from '../data/schema'
 import { BUFFER_RATE, type CostLine, type TripCost } from '../models/cost'
 import { fmtNights } from '../lib/money'
@@ -69,10 +69,6 @@ export function CostReceipt({ hikeName, city, mode, quarterLabel, travellers, ni
         <p className="r-line r-total"><span>TOTAL</span><span>{money(cost.total)}</span></p>
         <p className="r-line r-each"><span>Per traveller</span><span>{money(cost.total / travellers)}</span></p>
       </div>
-      <footer>
-        <p className="r-rule" aria-hidden="true" />
-        <p>Typical, from past data. Not a price quote.</p>
-      </footer>
     </section>
   )
 }

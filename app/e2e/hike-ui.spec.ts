@@ -257,7 +257,6 @@ test('cost facts: with Drive chosen the page shows distance, hours, average spee
   await expect(facts).toContainText(/\$\d\.\d\d a gallon, EIA/)
   await expect(facts).toContainText(/\d+ mpg, /)
   await expect(facts.locator('a').first()).toHaveAttribute('href', /eia\.gov/)
-  await expect(page.locator('.costsec')).toContainText('Typical, from past data. Not a price quote.')
   await page.locator('.wi-mode').getByRole('button', { name: /^Fly/ }).click()
   await expect(page.locator('.drive-facts')).toHaveCount(0)
 })
