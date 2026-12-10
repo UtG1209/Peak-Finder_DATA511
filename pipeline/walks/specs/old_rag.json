@@ -4,6 +4,7 @@
   "title": "Old Rag Circuit",
   "map_label": "A 3D loop up the Ridge Trail rock scramble to the summit of Old Rag, then down the Saddle Trail and the Weakley Hollow Fire Road.",
   "end_label": "Old Rag summit",
+  "profile_end_label": "Old Rag Lower Lot",
   "end_at_m": 5710,
   "pad_wide": 0.04,
   "route_via": [
@@ -24,8 +25,8 @@
   "stops": [
     {
       "file": "2017-06-21 13 52 47 The Old Rag Trailhead at the northeast end of the Ridge Trail and the northeast end of the Weakley Hollow Fire Road within Shenandoah National Park in Madison County, Virginia.jpg",
-      "title": "Old Rag trailhead sign",
-      "alt": "The Old Rag trailhead sign at the start of the Ridge Trail and the Weakley Hollow Fire Road.",
+      "title": "Start of the Ridge Trail",
+      "alt": "The Start of the Ridge Trail at the start of the Ridge Trail and the Weakley Hollow Fire Road.",
       "text": "The circuit starts at the lower lot and climbs the Ridge Trail first, as the park advises."
     },
     {
