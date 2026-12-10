@@ -3,8 +3,9 @@
    map.css is only the map pane, canvas and zoom controls; view3d.css only the 3D scene and dashboard. Tokens only, no raw colours. */
 
 .explore { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+/* relative so absolute children (the list's .sr-only labels) are clipped by the rail; otherwise they hang off the body and the page scrolls */
 .rail {
-  flex: 0 0 360px; display: flex; flex-direction: column; overflow-y: auto;
+  position: relative; flex: 0 0 360px; display: flex; flex-direction: column; overflow-y: auto;
   padding: var(--space-5) var(--space-5) var(--space-6); background: var(--surface); border-right: 1px solid var(--line);
 }
 
@@ -198,7 +199,7 @@ a.fit.wide:hover { color: inherit; }
    3D stays desktop-only, so the 2D|3D control is hidden here. */
 @media (max-width: 860px) {
   .explore { position: relative; padding-top: var(--bar-h); --bar-h: 56px; --sheet-bar: 64px; }
-  .rail { flex: none; padding: 0; border: 0; background: none; overflow: visible; }
+  .rail { position: static; flex: none; padding: 0; border: 0; background: none; overflow: visible; }
   .m-only { display: inline-flex; }
 
   .brand { position: absolute; z-index: 5; top: 0; left: 0; right: 0; height: var(--bar-h); padding: 0 var(--space-3) 0 var(--space-4); gap: var(--space-2); background: var(--surface); border-bottom: 1px solid var(--line); }

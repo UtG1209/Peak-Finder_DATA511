@@ -161,15 +161,6 @@ body[data-show='random'] .pv-random, body[data-show='find'] .pv-find { opacity: 
 .mm-count { font-size: var(--fs-small); color: var(--text-body); }
 .mm-count .num-s { color: var(--text); }
 
-/* ---------- credits ---------- */
-.credits { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: var(--space-4) clamp(16px, 4vw, 56px) var(--space-8); border-top: 1px solid var(--line); }
-.credits summary { min-height: var(--hit); display: flex; align-items: center; cursor: pointer; font-size: var(--fs-small); color: var(--text-body); font-weight: var(--fw-medium); }
-.credits .fine { max-width: 80ch; margin-bottom: var(--space-3); }
-.cr-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: var(--space-6); }
-.cr-list li { padding: var(--space-2) 0; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--text-body); }
-.cr-list strong { color: var(--text); font-weight: var(--fw-semibold); }
-.cr-list a { color: var(--text-muted); }
-
 /* ---------- reduced motion: no parallax, draw, spin or rise; fades at most ---------- */
 :root.rm .topo path { animation: none; stroke-dashoffset: 0; }
 :root.rm .intro > * { animation: none; opacity: 1; transform: none; }

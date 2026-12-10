@@ -308,11 +308,6 @@
   mqPhone.addEventListener('change', phoneMode);
   addEventListener('resize', placeBranches);
 
-  /* ---------- credits for the ring photos ---------- */
-  $('crList').innerHTML = RH.map(function (h) {
-    return '<li><strong>' + esc(h.name) + '</strong>, ' + esc(h.park) + '<br>Photo: ' + esc(h.author) + ', <a href="' + h.licUrl + '">' + esc(h.lic) + '</a>, <a href="' + h.page + '">Wikimedia Commons</a></li>';
-  }).join('');
-
   /* ---------- go ---------- */
   phoneMode();
   drawIn();
