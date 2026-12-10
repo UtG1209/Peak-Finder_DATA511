@@ -45,6 +45,12 @@ def test_length_type_follows_the_route(built):
             assert hike["length_type"] == expected[hike["route_type"]], hike["id"]
 
 
+def test_bright_angel_and_highline_are_round_trips(built):
+    got = {hike["id"]: (hike["route_type"], hike["length_type"], hike["length_mi"]) for hike in built}
+    assert got["bright-angel-trail"] == ("out-and-back", "round-trip", 19.8)
+    assert got["glacier-highline"] == ("out-and-back", "round-trip", 15.2)
+
+
 def test_a_one_way_nps_length_is_doubled_for_an_out_and_back_hike():
     facts = {"length_mi": "5.0", "length_type": "one-way"}
     assert hikes.length_fields(facts, "out-and-back") == (10.0, "round-trip")

@@ -24,6 +24,10 @@ describe('findTwins', () => {
     expect(findTwins('a', hikes, months)[0].why).toHaveLength(2)
     expect(findTwins('zzz', hikes, months)).toEqual([])
   })
+  it('ignores the difficulty label (it repeats length and gain)', () => {
+    const relabelled = hikes.map((h) => ({ ...h, difficulty: h.id === 'b' ? 'hard' : 'easy' }) as Hike)
+    expect(findTwins('a', relabelled, months)).toEqual(findTwins('a', hikes, months))
+  })
   it('shape beats temperature: a hike with the same shape in a different climate outranks a different hike with the same climate', () => {
     const hs = [
       { ...hike('a', 'P1', 5, 1000, 5000), difficulty: 'moderate', route_type: 'loop' },

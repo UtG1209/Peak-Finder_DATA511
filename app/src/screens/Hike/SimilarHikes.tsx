@@ -14,7 +14,6 @@ const PHRASE: Record<TwinFactor, (a: Hike, b: Hike, u: 'us' | 'metric') => strin
   length: (a, b, u) => `${word(a.length_mi, b.length_mi)} length (${fmtLength(b.length_mi, u)} and ${fmtLength(a.length_mi, u)})`,
   gain: (a, b, u) => `${word(a.gain_ft, b.gain_ft)} climb (${fmtElev(b.gain_ft, u)} and ${fmtElev(a.gain_ft, u)})`,
   top: (a, b, u) => `${word(a.max_elev_ft, b.max_elev_ft)} high point (${fmtElev(b.max_elev_ft, u)} and ${fmtElev(a.max_elev_ft, u)})`,
-  difficulty: (a, b) => (a.difficulty === b.difficulty ? `the same difficulty (${DIFFICULTY_LABEL[a.difficulty]})` : `a close difficulty (${DIFFICULTY_LABEL[b.difficulty]} and ${DIFFICULTY_LABEL[a.difficulty]})`),
   climate: () => 'a similar pattern of typical temperatures through the year',
 }
 const whyLine = (a: Hike, b: Hike, t: Twin, u: 'us' | 'metric') => `${PHRASE[t.why[0]](a, b, u)} and ${PHRASE[t.why[1]](a, b, u)}.`.replace(/^./, (c) => c.toUpperCase())
