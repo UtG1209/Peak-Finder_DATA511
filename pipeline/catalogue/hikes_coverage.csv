@@ -4,11 +4,11 @@ bright-angel-trail,nps,nps,nps,nps,formula,judgement,judgement,judgement,judgeme
 cascade-pass-sahale,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,walk,pipeline,pipeline,osm,walk
 mount-washburn,nps,nps,usgs,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm
 fairy-falls-grand-prismatic,nps,nps,usgs,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,osm
-grinnell-glacier,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,walk
+grinnell-glacier,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,neighbour county (aqi_county_override.csv),nps,walk
 glacier-highline,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm
 half-dome,nps,nps,nps,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,gnis
 moro-rock,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm
-delicate-arch,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,walk
+delicate-arch,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,neighbour county (aqi_county_override.csv),osm,walk
 mesa-arch,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,osm
 navajo-loop-queens-garden,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,gnis
 skyline-trail,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,gnis
@@ -16,7 +16,7 @@ ryan-mountain,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,j
 emerald-lake,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,walk
 inspiration-point,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps
 cadillac-north-ridge,nps,nps,usgs,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,gnis
-alum-cave-leconte,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps
+alum-cave-leconte,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,neighbour county (aqi_county_override.csv),nps,nps
 clingmans-dome,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps
 anhinga-trail,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,osm
 zion-narrows,nps,nps,nps,usgs,override,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm

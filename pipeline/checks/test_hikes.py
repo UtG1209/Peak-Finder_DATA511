@@ -122,3 +122,28 @@ def test_closed_months_are_real_months_of_known_hikes(built):
     ids = {h["id"] for h in built}
     for hike_id, month in hikes.closed_months():
         assert hike_id in ids and 1 <= month <= 12
+
+
+def test_roster_drops_hikes_not_in_final_hikes_and_appends_new_ones():
+    base = [{"id": "kept", "name": "Kept"}, {"id": "gone", "name": "Gone"}]
+    roster = {
+        "new": {"id": "new", "name": "New", "park_code": "NEWP", "park_name": "New Park", "state": "VA", "status": "new"},
+        "kept": {"id": "kept", "name": "Kept", "park_code": "K", "park_name": "K Park", "state": "UT", "status": "built"},
+    }
+    rows = hikes.roster_hikes(base, roster)
+    assert rows == [base[0], {"id": "new", "name": "New", "park_code": "NEWP", "park_name": "New Park", "state": "VA"}]
+
+
+def test_built_hikes_are_the_roster(built):
+    roster = hikes.read_csv("final_hikes.csv")
+    assert sorted(h["id"] for h in built) == sorted(roster)
+
+
+def test_neighbour_aqi_county_is_used_and_recorded(built):
+    overrides = hikes.read_csv("aqi_county_override.csv")
+    coverage = hikes.read_csv("hikes_coverage.csv")
+    by_id = {h["id"]: h for h in built}
+    for hike_id, row in overrides.items():
+        assert by_id[hike_id]["aqi_county"] == {"fips": row["fips"], "name": row["name"]}, hike_id
+        assert coverage[hike_id]["aqi_county"].startswith("neighbour county"), hike_id
+        assert float(row["coverage"]) >= 0.8 and int(row["pm25_days"]) > 0 and row["reason"], hike_id

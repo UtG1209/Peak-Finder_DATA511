@@ -1,7 +1,10 @@
 """Assemble hikes.json from the lane 1 staging tables (lane 1).
 
-Each field takes the sourced value where one exists and keeps the value already in app/public/data/hikes.json
-otherwise. hikes_coverage.csv says which it was, hike by hike and field by field.
+The roster is pipeline/catalogue/final_hikes.csv: a hike in app/public/data/hikes.json but not in it is dropped,
+a roster hike not yet there is seeded from its row and appended. Each field takes the sourced value where one
+exists and keeps the value already in app/public/data/hikes.json otherwise. hikes_coverage.csv says which it was,
+hike by hike and field by field. A roster hike not yet in weather.json or aqi.json gets a placeholder station and
+county in a stage run (so ghcn.py and epa_aqi.py can read its trailhead); --publish refuses that.
 
 Run from the repo root:  .venv/Scripts/python.exe pipeline/hikes.py [--publish]
 Output: data/processed/hikes.json and pipeline/catalogue/hikes_coverage.csv
@@ -73,7 +76,18 @@ def difficulty_label(score):
     return "easy" if score < 50 else "moderate" if score < 100 else "hard"
 
 
-def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None):
+def roster_hikes(base_hikes, roster):
+    """Base rows for the roster: existing hikes in their order, new roster ids appended in roster order."""
+    keep = [hike for hike in base_hikes if hike["id"] in roster]
+    have = {hike["id"] for hike in keep}
+    seeds = [
+        {key: row[key] for key in ("id", "name", "park_code", "park_name", "state")}
+        for hike_id, row in roster.items() if hike_id not in have
+    ]
+    return keep + seeds
+
+
+def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None, aqi_overrides=()):
     hike = dict(base)
     source = {name: "placeholder" for name in COVERAGE_FIELDS}
 
@@ -129,23 +143,32 @@ def build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo=None)
         hike["end"] = {"name": place["end_name"], "lat": float(place["end_lat"]), "lon": float(place["end_lon"])}
         source["end"] = place["end_source"]
 
-    station = weather["hikes"][base["id"]]["station"]
-    hike["station"], source["station"] = station, "pipeline"
-    hike["aqi_county"], source["aqi_county"] = aqi["hikes"][base["id"]]["county"], "pipeline"
+    if base["id"] in weather["hikes"]:
+        hike["station"], source["station"] = weather["hikes"][base["id"]]["station"], "pipeline"
+    else:
+        hike["station"] = None
+    if base["id"] in aqi["hikes"]:
+        hike["aqi_county"] = aqi["hikes"][base["id"]]["county"]
+        source["aqi_county"] = "neighbour county (aqi_county_override.csv)" if base["id"] in aqi_overrides else "pipeline"
+    else:
+        hike["aqi_county"] = None
     return hike, source
 
 
 def main():
-    base_hikes = read_json(BASE_FILE)
-    pages, facts, fields, photos, ends, geo = (
-        read_csv(name) for name in ("nps_pages.csv", "nps_facts.csv", "hike_fields.csv", "photos.csv", "end_points.csv", "geo_facts.csv")
+    pages, facts, fields, photos, ends, geo, roster, aqi_overrides = (
+        read_csv(name) for name in (
+            "nps_pages.csv", "nps_facts.csv", "hike_fields.csv", "photos.csv", "end_points.csv", "geo_facts.csv",
+            "final_hikes.csv", "aqi_county_override.csv",
+        )
     )
+    base_hikes = roster_hikes(read_json(BASE_FILE), roster)
     weather, aqi = read_json(PROCESSED / "weather.json"), read_json(PROCESSED / "aqi.json")
 
     walks = walk_paths()
     hikes, coverage = [], []
     for base in base_hikes:
-        hike, source = build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo)
+        hike, source = build_hike(base, pages, facts, fields, photos, ends, weather, aqi, geo, aqi_overrides)
         hike["featured"], hike["walk_path"] = base["id"] in walks, walks.get(base["id"])
         hikes.append(hike)
         coverage.append({"id": base["id"], **source})
@@ -163,6 +186,9 @@ def main():
             print(f"  still placeholder: {name} for {placeholders} hikes")
 
     if "--publish" in sys.argv:
+        unfinished = [row["id"] for row in coverage if "placeholder" in (row["station"], row["aqi_county"])]
+        if unfinished:
+            sys.exit(f"Not published: run ghcn.py and epa_aqi.py for {', '.join(unfinished)} first")
         shutil.copyfile(OUT_FILE, BASE_FILE)
         print("Copied to app/public/data/hikes.json")
 

@@ -349,19 +349,19 @@
   },
   "grinnell-glacier": {
    "county": {
-    "fips": "30035",
-    "name": "Glacier County, MT"
+    "fips": "30029",
+    "name": "Flathead County, MT"
    },
    "missing": [],
    "months": [
     {
      "month": 1,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
      "month": 2,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
@@ -376,7 +376,7 @@
     },
     {
      "month": 5,
-     "smoky_days": 0.4,
+     "smoky_days": 0.3,
      "ozone_days": 0.0
     },
     {
@@ -386,27 +386,27 @@
     },
     {
      "month": 7,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
      "month": 8,
-     "smoky_days": 0.0,
+     "smoky_days": 4.2,
      "ozone_days": 0.0
     },
     {
      "month": 9,
-     "smoky_days": 0.2,
+     "smoky_days": 1.6,
      "ozone_days": 0.0
     },
     {
      "month": 10,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
      "month": 11,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
@@ -625,14 +625,14 @@
   },
   "delicate-arch": {
    "county": {
-    "fips": "49019",
-    "name": "Grand County, UT"
+    "fips": "08077",
+    "name": "Mesa County, CO"
    },
    "missing": [],
    "months": [
     {
      "month": 1,
-     "smoky_days": 0.0,
+     "smoky_days": 0.2,
      "ozone_days": 0.0
     },
     {
@@ -653,27 +653,27 @@
     {
      "month": 5,
      "smoky_days": 0.0,
-     "ozone_days": 0.0
+     "ozone_days": 0.3
     },
     {
      "month": 6,
      "smoky_days": 0.0,
-     "ozone_days": 0.0
+     "ozone_days": 0.8
     },
     {
      "month": 7,
      "smoky_days": 0.0,
-     "ozone_days": 0.2
+     "ozone_days": 0.4
     },
     {
      "month": 8,
-     "smoky_days": 0.0,
-     "ozone_days": 0.0
+     "smoky_days": 0.2,
+     "ozone_days": 0.2
     },
     {
      "month": 9,
      "smoky_days": 0.0,
-     "ozone_days": 0.0
+     "ozone_days": 0.1
     },
     {
      "month": 10,
@@ -1177,8 +1177,8 @@
   },
   "alum-cave-leconte": {
    "county": {
-    "fips": "47155",
-    "name": "Sevier County, TN"
+    "fips": "37173",
+    "name": "Swain County, NC"
    },
    "missing": [],
    "months": [
@@ -1189,12 +1189,12 @@
     },
     {
      "month": 2,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
      "month": 3,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
@@ -1205,16 +1205,16 @@
     {
      "month": 5,
      "smoky_days": 0.0,
-     "ozone_days": 0.4
+     "ozone_days": 0.0
     },
     {
      "month": 6,
      "smoky_days": 0.0,
-     "ozone_days": 0.7
+     "ozone_days": 0.0
     },
     {
      "month": 7,
-     "smoky_days": 0.0,
+     "smoky_days": 0.1,
      "ozone_days": 0.0
     },
     {
@@ -1234,7 +1234,7 @@
     },
     {
      "month": 11,
-     "smoky_days": 0.0,
+     "smoky_days": 1.2,
      "ozone_days": 0.0
     },
     {
