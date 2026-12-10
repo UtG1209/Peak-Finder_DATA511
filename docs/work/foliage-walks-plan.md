@@ -50,3 +50,8 @@ Columns: forest = NLCD forest + woody wetland; decid = deciduous + woody wetland
 6. Tick the walk below and note anything odd in its `BUILD_REPORT.md`.
 
 Status: none applied (angels_landing, grand_canyon, north_cascades, mount_washburn, fairy_falls_only, grinnell_glacier_overlook, highline_to_granite_park, half_dome, delicate_arch, navajo_queens_garden, skyline_trail, mesa_arch, cadillac_north_ridge, inspiration_point, alum_cave_leconte, ryan_mountain, general_sherman_tree, clingmans_dome, emerald_lake, moro_rock, longs_peak, anhinga_trail, zion_narrows).
+
+## Applied 2026-12-09
+The 19 walks above (all but the hand-tuned angels_landing and north_cascades, and the removed anhinga_trail and cadillac_north_ridge) are applied.
+Added after the hike swap, same rule: old_rag (summer 0.30, autumn 0.089 orange), santa_elena_canyon (grading only),
+garfield_peak (summer 0.145). Rows above for the two removed walks are historical.

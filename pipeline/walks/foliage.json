@@ -1207,123 +1207,6 @@
     }
    }
   },
-  "cadillac_north_ridge": {
-   "hike_id": "cadillac-north-ridge",
-   "area": "MID box",
-   "box": [
-    -68.26555,
-    44.32227,
-    -68.19049,
-    44.40755
-   ],
-   "lon": -68.2286,
-   "missing": [],
-   "land_cover": {
-    "barren": 0.002,
-    "deciduous": 0.105,
-    "developed": 0.099,
-    "evergreen": 0.208,
-    "grass": 0.016,
-    "herb_wetland": 0.013,
-    "mixed": 0.281,
-    "pasture_crops": 0.003,
-    "shrub": 0.076,
-    "snow_ice": 0.0,
-    "water": 0.151,
-    "woody_wetland": 0.047,
-    "pixels": 40200,
-    "decid_share": 0.293,
-    "evergreen_share": 0.348,
-    "forest_share": 0.641
-   },
-   "band_m": [
-    30,
-    300
-   ],
-   "band_basis": "forest pixels",
-   "source_nlcd": {
-    "name": "USGS NLCD 2021 Land Cover (MRLC WCS), 30 m, public domain",
-    "url": "https://www.mrlc.gov/data-services-page",
-    "as_of": "2026-12-09"
-   },
-   "ndvi": {
-    "monthly": [
-     0.542,
-     0.401,
-     0.528,
-     0.588,
-     0.622,
-     0.787,
-     0.814,
-     0.823,
-     0.81,
-     0.714,
-     0.675,
-     0.668
-    ],
-    "summer": 0.816,
-    "oct": 0.714,
-    "drop": 0.125,
-    "pixels": 841,
-    "composites": 207
-   },
-   "source_modis": {
-    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
-    "url": "https://modis.ornl.gov/data/modis_webservice.html",
-    "as_of": "2026-12-09",
-    "years": "2015-2024, 2020 excluded"
-   },
-   "paint": {
-    "summer": {
-     "alpha": 0.3,
-     "paint": {
-      "saturation": 0.12,
-      "contrast": 0.0,
-      "brightness_min": 0.03,
-      "brightness_max": 1.0,
-      "hue": 8
-     },
-     "band_m": [
-      30,
-      300
-     ],
-     "colour_a": [
-      70,
-      105,
-      45
-     ],
-     "colour_b": [
-      115,
-      140,
-      60
-     ]
-    },
-    "autumn": {
-     "alpha": 0.051,
-     "paint": {
-      "saturation": 0.13,
-      "contrast": 0.0,
-      "brightness_min": 0.03,
-      "brightness_max": 1.0,
-      "hue": 0
-     },
-     "band_m": [
-      30,
-      300
-     ],
-     "colour_a": [
-      205,
-      100,
-      35
-     ],
-     "colour_b": [
-      238,
-      150,
-      55
-     ]
-    }
-   }
-  },
   "inspiration_point": {
    "hike_id": "inspiration-point",
    "area": "MID box",
@@ -2148,109 +2031,6 @@
     }
    }
   },
-  "anhinga_trail": {
-   "hike_id": "anhinga-trail",
-   "area": "MID box",
-   "box": [
-    -80.64535,
-    25.35305,
-    -80.56957,
-    25.41189
-   ],
-   "lon": -80.6071,
-   "missing": [],
-   "land_cover": {
-    "barren": 0.0,
-    "deciduous": 0.001,
-    "developed": 0.017,
-    "evergreen": 0.021,
-    "grass": 0.027,
-    "herb_wetland": 0.622,
-    "mixed": 0.077,
-    "pasture_crops": 0.015,
-    "shrub": 0.034,
-    "snow_ice": 0.0,
-    "water": 0.013,
-    "woody_wetland": 0.171,
-    "pixels": 41724,
-    "decid_share": 0.21,
-    "evergreen_share": 0.06,
-    "forest_share": 0.27
-   },
-   "band_m": [
-    0,
-    0
-   ],
-   "band_basis": "forest pixels",
-   "source_nlcd": {
-    "name": "USGS NLCD 2021 Land Cover (MRLC WCS), 30 m, public domain",
-    "url": "https://www.mrlc.gov/data-services-page",
-    "as_of": "2026-12-09"
-   },
-   "ndvi": {
-    "monthly": [
-     0.557,
-     0.541,
-     0.53,
-     0.512,
-     0.519,
-     0.505,
-     0.502,
-     0.506,
-     0.495,
-     0.52,
-     0.577,
-     0.562
-    ],
-    "summer": 0.501,
-    "oct": 0.52,
-    "drop": 0.0,
-    "pixels": 916,
-    "composites": 207
-   },
-   "source_modis": {
-    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
-    "url": "https://modis.ornl.gov/data/modis_webservice.html",
-    "as_of": "2026-12-09",
-    "years": "2015-2024, 2020 excluded"
-   },
-   "paint": {
-    "summer": {
-     "alpha": 0.176,
-     "paint": {
-      "saturation": 0.08,
-      "contrast": 0.0,
-      "brightness_min": 0.03,
-      "brightness_max": 1.0,
-      "hue": 0
-     },
-     "band_m": [
-      0,
-      0
-     ],
-     "colour_a": [
-      70,
-      105,
-      45
-     ],
-     "colour_b": [
-      115,
-      140,
-      60
-     ]
-    },
-    "autumn": {
-     "alpha": 0,
-     "paint": {
-      "saturation": 0.11,
-      "contrast": 0.0,
-      "brightness_min": 0.03,
-      "brightness_max": 1.0,
-      "hue": 0
-     }
-    }
-   }
-  },
   "zion_narrows": {
    "hike_id": "zion-narrows",
    "area": "MID box",
@@ -2346,6 +2126,315 @@
      "alpha": 0,
      "paint": {
       "saturation": 0.062,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 0
+     }
+    }
+   }
+  },
+  "old_rag": {
+   "hike_id": "old-rag",
+   "area": "MID box",
+   "box": [
+    -78.36582,
+    38.52279,
+    -78.25717,
+    38.60044
+   ],
+   "lon": -78.3103,
+   "missing": [],
+   "land_cover": {
+    "barren": 0.0,
+    "deciduous": 0.787,
+    "developed": 0.02,
+    "evergreen": 0.015,
+    "grass": 0.001,
+    "herb_wetland": 0.0,
+    "mixed": 0.092,
+    "pasture_crops": 0.083,
+    "shrub": 0.001,
+    "snow_ice": 0.0,
+    "water": 0.0,
+    "woody_wetland": 0.0,
+    "pixels": 66420,
+    "decid_share": 0.833,
+    "evergreen_share": 0.062,
+    "forest_share": 0.895
+   },
+   "band_m": [
+    260,
+    940
+   ],
+   "band_basis": "forest pixels",
+   "source_nlcd": {
+    "name": "USGS NLCD 2021 Land Cover (MRLC WCS), 30 m, public domain",
+    "url": "https://www.mrlc.gov/data-services-page",
+    "as_of": "2026-12-09"
+   },
+   "ndvi": {
+    "monthly": [
+     0.46,
+     0.454,
+     0.47,
+     0.545,
+     0.804,
+     0.909,
+     0.91,
+     0.904,
+     0.888,
+     0.832,
+     0.539,
+     0.494
+    ],
+    "summer": 0.901,
+    "oct": 0.832,
+    "drop": 0.076,
+    "pixels": 1349,
+    "composites": 207
+   },
+   "source_modis": {
+    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
+    "url": "https://modis.ornl.gov/data/modis_webservice.html",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
+   "paint": {
+    "summer": {
+     "alpha": 0.3,
+     "paint": {
+      "saturation": 0.12,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 8
+     },
+     "band_m": [
+      260,
+      940
+     ],
+     "colour_a": [
+      70,
+      105,
+      45
+     ],
+     "colour_b": [
+      115,
+      140,
+      60
+     ]
+    },
+    "autumn": {
+     "alpha": 0.089,
+     "paint": {
+      "saturation": 0.18,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 0
+     },
+     "band_m": [
+      260,
+      940
+     ],
+     "colour_a": [
+      205,
+      100,
+      35
+     ],
+     "colour_b": [
+      238,
+      150,
+      55
+     ]
+    }
+   }
+  },
+  "santa_elena_canyon": {
+   "hike_id": "santa-elena-canyon",
+   "area": "MID box",
+   "box": [
+    -103.65612,
+    29.13432,
+    -103.57444,
+    29.19639
+   ],
+   "lon": -103.6144,
+   "missing": [],
+   "land_cover": {
+    "barren": 0.0,
+    "deciduous": 0.012,
+    "developed": 0.0,
+    "evergreen": 0.0,
+    "grass": 0.021,
+    "herb_wetland": 0.0,
+    "mixed": 0.0,
+    "pasture_crops": 0.0,
+    "shrub": 0.96,
+    "snow_ice": 0.0,
+    "water": 0.0,
+    "woody_wetland": 0.006,
+    "pixels": 32186,
+    "decid_share": 0.018,
+    "evergreen_share": 0.0,
+    "forest_share": 0.018
+   },
+   "band_m": [
+    650,
+    660
+   ],
+   "band_basis": "forest pixels",
+   "source_nlcd": {
+    "name": "USGS NLCD 2021 Land Cover (MRLC WCS), 30 m, public domain",
+    "url": "https://www.mrlc.gov/data-services-page",
+    "as_of": "2026-12-09"
+   },
+   "ndvi": {
+    "monthly": [
+     0.195,
+     0.183,
+     0.183,
+     0.174,
+     0.181,
+     0.187,
+     0.194,
+     0.191,
+     0.21,
+     0.242,
+     0.223,
+     0.216
+    ],
+    "summer": 0.198,
+    "oct": 0.242,
+    "drop": 0.0,
+    "pixels": 916,
+    "composites": 207
+   },
+   "source_modis": {
+    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
+    "url": "https://modis.ornl.gov/data/modis_webservice.html",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
+   "paint": {
+    "summer": {
+     "alpha": 0,
+     "paint": {
+      "saturation": 0.04,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 0
+     }
+    },
+    "autumn": {
+     "alpha": 0,
+     "paint": {
+      "saturation": 0.064,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 0
+     }
+    }
+   }
+  },
+  "garfield_peak": {
+   "hike_id": "garfield-peak",
+   "area": "MID box",
+   "box": [
+    -122.17704,
+    42.87518,
+    -122.08697,
+    42.9388
+   ],
+   "lon": -122.1298,
+   "missing": [],
+   "land_cover": {
+    "barren": 0.024,
+    "deciduous": 0.0,
+    "developed": 0.021,
+    "evergreen": 0.48,
+    "grass": 0.004,
+    "herb_wetland": 0.0,
+    "mixed": 0.0,
+    "pasture_crops": 0.0,
+    "shrub": 0.123,
+    "snow_ice": 0.0,
+    "water": 0.345,
+    "woody_wetland": 0.002,
+    "pixels": 38009,
+    "decid_share": 0.002,
+    "evergreen_share": 0.48,
+    "forest_share": 0.482
+   },
+   "band_m": [
+    1880,
+    2220
+   ],
+   "band_basis": "forest pixels",
+   "source_nlcd": {
+    "name": "USGS NLCD 2021 Land Cover (MRLC WCS), 30 m, public domain",
+    "url": "https://www.mrlc.gov/data-services-page",
+    "as_of": "2026-12-09"
+   },
+   "ndvi": {
+    "monthly": [
+     0.106,
+     0.103,
+     0.071,
+     0.049,
+     0.066,
+     0.214,
+     0.433,
+     0.461,
+     0.453,
+     0.449,
+     0.266,
+     0.131
+    ],
+    "summer": 0.449,
+    "oct": 0.449,
+    "drop": 0.0,
+    "pixels": 653,
+    "composites": 207
+   },
+   "source_modis": {
+    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
+    "url": "https://modis.ornl.gov/data/modis_webservice.html",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
+   "paint": {
+    "summer": {
+     "alpha": 0.145,
+     "paint": {
+      "saturation": 0.073,
+      "contrast": 0.0,
+      "brightness_min": 0.03,
+      "brightness_max": 1.0,
+      "hue": 8
+     },
+     "band_m": [
+      1880,
+      2220
+     ],
+     "colour_a": [
+      70,
+      105,
+      45
+     ],
+     "colour_b": [
+      115,
+      140,
+      60
+     ]
+    },
+    "autumn": {
+     "alpha": 0,
+     "paint": {
+      "saturation": 0.06,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,

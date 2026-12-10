@@ -73,5 +73,6 @@
     "name": "Old Rag Lower Lot (Old Rag Access Trail)",
     "lat": 38.57144,
     "lon": -78.29317
-  }
+  },
+  "foliage": true
 }
