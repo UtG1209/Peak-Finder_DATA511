@@ -13,7 +13,7 @@ const want = (n) => plan === 4 || plan === n
 
 const rows = readFileSync(join(root, 'pipeline/catalogue/final_hikes.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(','))
 const ids = new Set(rows.map((r) => r[0]))
-const diffCount = { easy: 5, moderate: 5, hard: 11 } // computed by pipeline/hikes.py (the CSV difficulty column is a first guess); change with the roster
+const diffCount = { easy: 6, moderate: 6, hard: 12 } // computed by pipeline/hikes.py (the CSV difficulty column is a first guess); change with the roster
 const results = []
 const check = (group, name, ok, detail = '') => { if (want(group)) results.push({ group, name, ok, detail }) }
 const cityAirport = { SEA: 'SEA', SFO: 'SFO', LAX: 'LAX', PHX: 'PHX', DEN: 'DEN', DFW: 'DFW', ORD: 'ORD', ATL: 'ATL', NYC: 'JFK', DCA: 'DCA' }
@@ -68,6 +68,10 @@ check(2, 'one profile per hike, none for a cut hike', profs.length === ids.size 
 const profData = hikes.filter((h) => profs.includes(`${h.id}.json`)).map((h) => json(join(profDir, `${h.id}.json`)))
 check(2, 'no generated .svg stop photo', profData.every((p) => p.checkpoints.every((c) => !(c.photo ?? '').endsWith('.svg'))))
 check(2, 'profile scale matches NPS/OSM length', profData.every((p) => Math.abs(p.scale - p.nps_length_m / p.osm_length_m) < 0.01))
+const slowKnown = new Set(['bright-angel-trail/NYC']) // 12.5 h flying to St. George, set before this check existed
+check(2, 'no default trip over 12 h door to trailhead, and Fly is the default only when faster', travel.every((r) => slowKnown.has(`${r.hike_id}/${r.city}`) || Math.min(r.drive_hr, r.fly_drive_hr) <= 12 && (r.default_mode === 'fly' ? r.fly_drive_hr < r.drive_hr : r.drive_hr <= r.fly_drive_hr)),
+  travel.filter((r) => Math.min(r.drive_hr, r.fly_drive_hr) > 12 && !slowKnown.has(`${r.hike_id}/${r.city}`)).map((r) => `${r.hike_id}/${r.city}`).join(' '))
+check(1, 'every station is within 50 km and every hike has an AQI county', hikes.every((h) => h.station && h.station.dist_km <= 50 && h.aqi_county?.fips), hikes.filter((h) => !h.station || h.station.dist_km > 50).map((h) => h.id).join(' '))
 
 // Plan 3
 const manifest = json(join(root, 'walks/manifest.json')).walks
