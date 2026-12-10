@@ -3,7 +3,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import enrich_walk as ew
+try:
+    import enrich_walk as ew  # needs Pillow, numpy and requests; the CI walks job has none of them
+except ImportError as e:
+    raise unittest.SkipTest(str(e))
 
 PAGE = """const WIDE = [-78.37482, 38.51579, -78.24817, 38.60744];
 const CORE = [-78.35582, 38.53179, -78.26717, 38.59144];
