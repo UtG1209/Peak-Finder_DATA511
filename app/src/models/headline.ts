@@ -43,7 +43,7 @@ export function headline(h: HeadlineInput): string {
   }
   const parts = [
     h.high ? `typical high ${h.high}` : null,
-    h.smoky == null ? null : h.smoky === 0 ? 'no smoky days' : `${Math.round(h.smoky)} smoky ${Math.round(h.smoky) === 1 ? 'day' : 'days'}`,
+    h.smoky == null ? null : h.smoky === 0 ? 'no smoky days' : `${Math.ceil(h.smoky - 1e-9)} smoky ${Math.ceil(h.smoky - 1e-9) === 1 ? 'day' : 'days'}`,
     about,
   ].filter(Boolean)
   const fits = score >= 100 ? 'fits your limits' : `fits ${score}%`
