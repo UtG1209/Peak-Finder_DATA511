@@ -185,7 +185,9 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
   const where = finished ? 'Finished' : pos.dir === 'down' ? 'Coming back' : t <= tl[0].time ? 'At the start' : 'Going up'
   const scale = profile.nps_length_m / profile.osm_length_m
   const fromTrailheadM = pos.dist * scale
-  const summitWord = roundTrip ? 'the summit' : 'the end of the route'
+  // "summit" only when the far end really is the top: canyon floors and chalets are turnarounds
+  const farIsTop = profile.points[profile.points.length - 1][1] >= Math.max(...profile.points.map((p) => p[1])) - 15
+  const summitWord = !roundTrip ? 'the end of the route' : farIsTop ? 'the summit' : 'the turnaround'
   const lastCp = profile.checkpoints.length - 1
 
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
