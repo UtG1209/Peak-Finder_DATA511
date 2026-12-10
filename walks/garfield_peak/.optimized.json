@@ -1,0 +1,29 @@
+{
+  "walk": "garfield_peak",
+  "before_bytes": 10771716,
+  "types": {
+    "dem": {
+      "files": 30,
+      "before": 3002455,
+      "after": 2154358,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 18,
+      "before": 4734107,
+      "after": 3668256,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 3,
+      "before": 405984,
+      "after": 405984,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 18
+  },
+  "page_replacements": 9,
+  "after_bytes": 8857837
+}
