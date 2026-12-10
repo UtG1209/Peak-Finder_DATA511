@@ -1554,6 +1554,228 @@
     "sunrise": "07:00",
     "sunset": "16:41"
    }
+  ],
+  "old-rag": [
+   {
+    "month": 1,
+    "daylight_hr": 9.7,
+    "sunrise": "07:29",
+    "sunset": "17:14"
+   },
+   {
+    "month": 2,
+    "daylight_hr": 10.7,
+    "sunrise": "07:05",
+    "sunset": "17:50"
+   },
+   {
+    "month": 3,
+    "daylight_hr": 11.9,
+    "sunrise": "07:26",
+    "sunset": "19:19"
+   },
+   {
+    "month": 4,
+    "daylight_hr": 13.2,
+    "sunrise": "06:38",
+    "sunset": "19:48"
+   },
+   {
+    "month": 5,
+    "daylight_hr": 14.2,
+    "sunrise": "06:02",
+    "sunset": "20:16"
+   },
+   {
+    "month": 6,
+    "daylight_hr": 14.8,
+    "sunrise": "05:48",
+    "sunset": "20:38"
+   },
+   {
+    "month": 7,
+    "daylight_hr": 14.6,
+    "sunrise": "06:00",
+    "sunset": "20:38"
+   },
+   {
+    "month": 8,
+    "daylight_hr": 13.7,
+    "sunrise": "06:27",
+    "sunset": "20:09"
+   },
+   {
+    "month": 9,
+    "daylight_hr": 12.5,
+    "sunrise": "06:54",
+    "sunset": "19:23"
+   },
+   {
+    "month": 10,
+    "daylight_hr": 11.3,
+    "sunrise": "07:21",
+    "sunset": "18:37"
+   },
+   {
+    "month": 11,
+    "daylight_hr": 10.1,
+    "sunrise": "06:55",
+    "sunset": "17:01"
+   },
+   {
+    "month": 12,
+    "daylight_hr": 9.5,
+    "sunrise": "07:23",
+    "sunset": "16:53"
+   }
+  ],
+  "santa-elena-canyon": [
+   {
+    "month": 1,
+    "daylight_hr": 10.5,
+    "sunrise": "07:49",
+    "sunset": "18:17"
+   },
+   {
+    "month": 2,
+    "daylight_hr": 11.1,
+    "sunrise": "07:34",
+    "sunset": "18:43"
+   },
+   {
+    "month": 3,
+    "daylight_hr": 11.9,
+    "sunrise": "08:06",
+    "sunset": "20:02"
+   },
+   {
+    "month": 4,
+    "daylight_hr": 12.8,
+    "sunrise": "07:29",
+    "sunset": "20:20"
+   },
+   {
+    "month": 5,
+    "daylight_hr": 13.6,
+    "sunrise": "07:03",
+    "sunset": "20:38"
+   },
+   {
+    "month": 6,
+    "daylight_hr": 14.0,
+    "sunrise": "06:55",
+    "sunset": "20:54"
+   },
+   {
+    "month": 7,
+    "daylight_hr": 13.8,
+    "sunrise": "07:05",
+    "sunset": "20:56"
+   },
+   {
+    "month": 8,
+    "daylight_hr": 13.2,
+    "sunrise": "07:23",
+    "sunset": "20:36"
+   },
+   {
+    "month": 9,
+    "daylight_hr": 12.4,
+    "sunrise": "07:38",
+    "sunset": "20:01"
+   },
+   {
+    "month": 10,
+    "daylight_hr": 11.5,
+    "sunrise": "07:55",
+    "sunset": "19:25"
+   },
+   {
+    "month": 11,
+    "daylight_hr": 10.7,
+    "sunrise": "07:18",
+    "sunset": "18:01"
+   },
+   {
+    "month": 12,
+    "daylight_hr": 10.3,
+    "sunrise": "07:41",
+    "sunset": "17:58"
+   }
+  ],
+  "garfield-peak": [
+   {
+    "month": 1,
+    "daylight_hr": 9.3,
+    "sunrise": "07:37",
+    "sunset": "16:58"
+   },
+   {
+    "month": 2,
+    "daylight_hr": 10.5,
+    "sunrise": "07:07",
+    "sunset": "17:38"
+   },
+   {
+    "month": 3,
+    "daylight_hr": 11.8,
+    "sunrise": "07:23",
+    "sunset": "19:14"
+   },
+   {
+    "month": 4,
+    "daylight_hr": 13.3,
+    "sunrise": "06:28",
+    "sunset": "19:49"
+   },
+   {
+    "month": 5,
+    "daylight_hr": 14.6,
+    "sunrise": "05:46",
+    "sunset": "20:23"
+   },
+   {
+    "month": 6,
+    "daylight_hr": 15.3,
+    "sunrise": "05:29",
+    "sunset": "20:48"
+   },
+   {
+    "month": 7,
+    "daylight_hr": 15.1,
+    "sunrise": "05:42",
+    "sunset": "20:46"
+   },
+   {
+    "month": 8,
+    "daylight_hr": 14.0,
+    "sunrise": "06:14",
+    "sunset": "20:13"
+   },
+   {
+    "month": 9,
+    "daylight_hr": 12.6,
+    "sunrise": "06:47",
+    "sunset": "19:21"
+   },
+   {
+    "month": 10,
+    "daylight_hr": 11.1,
+    "sunrise": "07:20",
+    "sunset": "18:28"
+   },
+   {
+    "month": 11,
+    "daylight_hr": 9.8,
+    "sunrise": "07:00",
+    "sunset": "16:47"
+   },
+   {
+    "month": 12,
+    "daylight_hr": 9.0,
+    "sunrise": "07:32",
+    "sunset": "16:35"
+   }
   ]
  }
 }

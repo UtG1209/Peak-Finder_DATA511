@@ -2752,6 +2752,399 @@
      "heat_days": 0.0
     }
    ]
+  },
+  "old-rag": {
+   "station": {
+    "id": "USC00447985",
+    "name": "Sperryville",
+    "dist_km": 10.9,
+    "elev_ft": 750
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "tmax_p25": 35.0,
+     "tmax_p50": 44.0,
+     "tmax_p75": 50.0,
+     "tmax_summit_est": 35.2,
+     "wet_days": 7.0,
+     "snow_days": 2.2,
+     "heat_days": 0.0
+    },
+    {
+     "month": 2,
+     "tmax_p25": 40.0,
+     "tmax_p50": 48.5,
+     "tmax_p75": 57.0,
+     "tmax_summit_est": 39.7,
+     "wet_days": 6.9,
+     "snow_days": 3.4,
+     "heat_days": 0.0
+    },
+    {
+     "month": 3,
+     "tmax_p25": 48.0,
+     "tmax_p50": 56.0,
+     "tmax_p75": 65.0,
+     "tmax_summit_est": 47.2,
+     "wet_days": 6.2,
+     "snow_days": 1.5,
+     "heat_days": 0.0
+    },
+    {
+     "month": 4,
+     "tmax_p25": 60.0,
+     "tmax_p50": 67.5,
+     "tmax_p75": 76.0,
+     "tmax_summit_est": 58.7,
+     "wet_days": 5.9,
+     "snow_days": 0.2,
+     "heat_days": 0.0
+    },
+    {
+     "month": 5,
+     "tmax_p25": 68.0,
+     "tmax_p50": 75.0,
+     "tmax_p75": 82.0,
+     "tmax_summit_est": 66.2,
+     "wet_days": 10.6,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 6,
+     "tmax_p25": 77.0,
+     "tmax_p50": 82.0,
+     "tmax_p75": 86.8,
+     "tmax_summit_est": 73.2,
+     "wet_days": 9.5,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 7,
+     "tmax_p25": 84.0,
+     "tmax_p50": 88.0,
+     "tmax_p75": 91.0,
+     "tmax_summit_est": 79.2,
+     "wet_days": 8.8,
+     "snow_days": 0.0,
+     "heat_days": 0.2
+    },
+    {
+     "month": 8,
+     "tmax_p25": 82.0,
+     "tmax_p50": 87.0,
+     "tmax_p75": 91.0,
+     "tmax_summit_est": 78.2,
+     "wet_days": 7.8,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 9,
+     "tmax_p25": 74.0,
+     "tmax_p50": 80.0,
+     "tmax_p75": 85.0,
+     "tmax_summit_est": 71.2,
+     "wet_days": 7.4,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 10,
+     "tmax_p25": 63.2,
+     "tmax_p50": 70.0,
+     "tmax_p75": 76.0,
+     "tmax_summit_est": 61.2,
+     "wet_days": 6.3,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 11,
+     "tmax_p25": 49.0,
+     "tmax_p50": 57.0,
+     "tmax_p75": 65.0,
+     "tmax_summit_est": 48.2,
+     "wet_days": 5.4,
+     "snow_days": 0.3,
+     "heat_days": 0.0
+    },
+    {
+     "month": 12,
+     "tmax_p25": 43.0,
+     "tmax_p50": 48.5,
+     "tmax_p75": 55.8,
+     "tmax_summit_est": 39.7,
+     "wet_days": 5.8,
+     "snow_days": 1.3,
+     "heat_days": 0.0
+    }
+   ]
+  },
+  "santa-elena-canyon": {
+   "station": {
+    "id": "USC00411524",
+    "name": "Castolon",
+    "dist_km": 10.1,
+    "elev_ft": 2169
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "tmax_p25": 63.2,
+     "tmax_p50": 70.0,
+     "tmax_p75": 76.0,
+     "tmax_summit_est": 69.5,
+     "wet_days": 0.1,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 2,
+     "tmax_p25": 67.2,
+     "tmax_p50": 78.0,
+     "tmax_p75": 85.0,
+     "tmax_summit_est": 77.5,
+     "wet_days": 0.6,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 3,
+     "tmax_p25": 78.0,
+     "tmax_p50": 86.0,
+     "tmax_p75": 91.0,
+     "tmax_summit_est": 85.5,
+     "wet_days": 0.6,
+     "snow_days": 0.0,
+     "heat_days": 0.6
+    },
+    {
+     "month": 4,
+     "tmax_p25": 88.0,
+     "tmax_p50": 93.0,
+     "tmax_p75": 97.0,
+     "tmax_summit_est": 92.5,
+     "wet_days": 0.3,
+     "snow_days": 0.0,
+     "heat_days": 5.1
+    },
+    {
+     "month": 5,
+     "tmax_p25": 96.0,
+     "tmax_p50": 100.0,
+     "tmax_p75": 104.0,
+     "tmax_summit_est": 99.5,
+     "wet_days": 2.0,
+     "snow_days": 0.0,
+     "heat_days": 16.6
+    },
+    {
+     "month": 6,
+     "tmax_p25": 101.0,
+     "tmax_p50": 104.0,
+     "tmax_p75": 108.0,
+     "tmax_summit_est": 103.5,
+     "wet_days": 2.2,
+     "snow_days": 0.0,
+     "heat_days": 24.4
+    },
+    {
+     "month": 7,
+     "tmax_p25": 101.0,
+     "tmax_p50": 103.0,
+     "tmax_p75": 106.0,
+     "tmax_summit_est": 102.5,
+     "wet_days": 1.2,
+     "snow_days": 0.0,
+     "heat_days": 24.8
+    },
+    {
+     "month": 8,
+     "tmax_p25": 100.0,
+     "tmax_p50": 103.0,
+     "tmax_p75": 106.0,
+     "tmax_summit_est": 102.5,
+     "wet_days": 2.2,
+     "snow_days": 0.0,
+     "heat_days": 24.2
+    },
+    {
+     "month": 9,
+     "tmax_p25": 93.8,
+     "tmax_p50": 97.0,
+     "tmax_p75": 101.2,
+     "tmax_summit_est": 96.5,
+     "wet_days": 2.3,
+     "snow_days": 0.0,
+     "heat_days": 10.2
+    },
+    {
+     "month": 10,
+     "tmax_p25": 85.0,
+     "tmax_p50": 91.0,
+     "tmax_p75": 96.0,
+     "tmax_summit_est": 90.5,
+     "wet_days": 0.8,
+     "snow_days": 0.0,
+     "heat_days": 1.0
+    },
+    {
+     "month": 11,
+     "tmax_p25": 71.8,
+     "tmax_p50": 79.0,
+     "tmax_p75": 86.0,
+     "tmax_summit_est": 78.5,
+     "wet_days": 0.7,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 12,
+     "tmax_p25": 67.0,
+     "tmax_p50": 73.0,
+     "tmax_p75": 79.0,
+     "tmax_summit_est": 72.5,
+     "wet_days": 0.8,
+     "snow_days": 0.1,
+     "heat_days": 0.0
+    }
+   ]
+  },
+  "garfield-peak": {
+   "station": {
+    "id": "USC00351946",
+    "name": "Crater Lake Nps Hq",
+    "dist_km": 1.5,
+    "elev_ft": 6485
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "tmax_p25": 29.0,
+     "tmax_p50": 32.0,
+     "tmax_p75": 41.0,
+     "tmax_summit_est": 26.5,
+     "wet_days": 14.4,
+     "snow_days": 15.7,
+     "heat_days": 0.0
+    },
+    {
+     "month": 2,
+     "tmax_p25": 26.0,
+     "tmax_p50": 33.0,
+     "tmax_p75": 40.0,
+     "tmax_summit_est": 27.5,
+     "wet_days": 13.8,
+     "snow_days": 14.2,
+     "heat_days": 0.0
+    },
+    {
+     "month": 3,
+     "tmax_p25": 29.0,
+     "tmax_p50": 35.0,
+     "tmax_p75": 42.0,
+     "tmax_summit_est": 29.5,
+     "wet_days": 16.0,
+     "snow_days": 16.3,
+     "heat_days": 0.0
+    },
+    {
+     "month": 4,
+     "tmax_p25": 33.0,
+     "tmax_p50": 41.0,
+     "tmax_p75": 50.0,
+     "tmax_summit_est": 35.5,
+     "wet_days": 12.5,
+     "snow_days": 11.9,
+     "heat_days": 0.0
+    },
+    {
+     "month": 5,
+     "tmax_p25": 44.0,
+     "tmax_p50": 52.0,
+     "tmax_p75": 59.0,
+     "tmax_summit_est": 46.5,
+     "wet_days": 7.8,
+     "snow_days": 4.3,
+     "heat_days": 0.0
+    },
+    {
+     "month": 6,
+     "tmax_p25": 54.0,
+     "tmax_p50": 62.0,
+     "tmax_p75": 68.0,
+     "tmax_summit_est": 56.5,
+     "wet_days": 4.2,
+     "snow_days": 1.3,
+     "heat_days": 0.0
+    },
+    {
+     "month": 7,
+     "tmax_p25": 67.0,
+     "tmax_p50": 72.0,
+     "tmax_p75": 77.0,
+     "tmax_summit_est": 66.5,
+     "wet_days": 0.9,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 8,
+     "tmax_p25": 67.0,
+     "tmax_p50": 72.0,
+     "tmax_p75": 75.0,
+     "tmax_summit_est": 66.5,
+     "wet_days": 1.1,
+     "snow_days": 0.0,
+     "heat_days": 0.0
+    },
+    {
+     "month": 9,
+     "tmax_p25": 53.0,
+     "tmax_p50": 64.0,
+     "tmax_p75": 70.0,
+     "tmax_summit_est": 58.5,
+     "wet_days": 3.9,
+     "snow_days": 0.9,
+     "heat_days": 0.0
+    },
+    {
+     "month": 10,
+     "tmax_p25": 41.0,
+     "tmax_p50": 49.0,
+     "tmax_p75": 61.0,
+     "tmax_summit_est": 43.5,
+     "wet_days": 9.5,
+     "snow_days": 5.5,
+     "heat_days": 0.0
+    },
+    {
+     "month": 11,
+     "tmax_p25": 31.0,
+     "tmax_p50": 38.0,
+     "tmax_p75": 47.0,
+     "tmax_summit_est": 32.5,
+     "wet_days": 13.2,
+     "snow_days": 11.7,
+     "heat_days": 0.0
+    },
+    {
+     "month": 12,
+     "tmax_p25": 27.0,
+     "tmax_p50": 32.0,
+     "tmax_p75": 37.0,
+     "tmax_summit_est": 26.5,
+     "wet_days": 15.6,
+     "snow_days": 16.2,
+     "heat_days": 0.0
+    }
+   ]
   }
  }
 }

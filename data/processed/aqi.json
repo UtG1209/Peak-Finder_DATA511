@@ -1450,6 +1450,213 @@
      "ozone_days": 0.0
     }
    ]
+  },
+  "old-rag": {
+   "county": {
+    "fips": "51113",
+    "name": "Madison County, VA"
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 2,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 3,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 4,
+     "smoky_days": 0.0,
+     "ozone_days": 0.1
+    },
+    {
+     "month": 5,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 6,
+     "smoky_days": 0.3,
+     "ozone_days": 0.2
+    },
+    {
+     "month": 7,
+     "smoky_days": 0.1,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 8,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 9,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 10,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 11,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 12,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    }
+   ]
+  },
+  "santa-elena-canyon": {
+   "county": {
+    "fips": "48043",
+    "name": "Brewster County, TX"
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 2,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 3,
+     "smoky_days": 0.1,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 4,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 5,
+     "smoky_days": 0.0,
+     "ozone_days": 0.3
+    },
+    {
+     "month": 6,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 7,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 8,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 9,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 10,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 11,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 12,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    }
+   ]
+  },
+  "garfield-peak": {
+   "county": {
+    "fips": "41035",
+    "name": "Klamath County, OR"
+   },
+   "missing": [],
+   "months": [
+    {
+     "month": 1,
+     "smoky_days": 0.7,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 2,
+     "smoky_days": 0.4,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 3,
+     "smoky_days": 0.1,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 4,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 5,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 6,
+     "smoky_days": 0.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 7,
+     "smoky_days": 3.0,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 8,
+     "smoky_days": 10.3,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 9,
+     "smoky_days": 2.7,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 10,
+     "smoky_days": 0.1,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 11,
+     "smoky_days": 0.3,
+     "ozone_days": 0.0
+    },
+    {
+     "month": 12,
+     "smoky_days": 0.9,
+     "ozone_days": 0.0
+    }
+   ]
   }
  }
 }
