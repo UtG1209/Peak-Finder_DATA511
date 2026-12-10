@@ -31,6 +31,10 @@
     "webm": 253597,
     "mp4": 427997
   },
+  "garfield-peak": {
+    "webm": 1311623,
+    "mp4": 1069303
+  },
   "general-sherman-tree": {
     "webm": 422741,
     "mp4": 602268
@@ -71,9 +75,17 @@
     "webm": 575005,
     "mp4": 728089
   },
+  "old-rag": {
+    "webm": 1300967,
+    "mp4": 1036291
+  },
   "ryan-mountain": {
     "webm": 398514,
     "mp4": 575182
+  },
+  "santa-elena-canyon": {
+    "webm": 915162,
+    "mp4": 1000272
   },
   "skyline-trail": {
     "webm": 347242,

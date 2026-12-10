@@ -110,6 +110,21 @@
       "hike_id": "zion-narrows",
       "kit_trail": "zion_narrows",
       "built": "2026-12-02"
+    },
+    "old_rag": {
+      "hike_id": "old-rag",
+      "kit_trail": "old_rag",
+      "built": "2026-12-09"
+    },
+    "santa_elena_canyon": {
+      "hike_id": "santa-elena-canyon",
+      "kit_trail": "santa_elena_canyon",
+      "built": "2026-12-09"
+    },
+    "garfield_peak": {
+      "hike_id": "garfield-peak",
+      "kit_trail": "garfield_peak",
+      "built": "2026-12-09"
     }
   }
 }
