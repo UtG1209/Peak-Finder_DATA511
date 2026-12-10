@@ -55,6 +55,23 @@ LANE_2_SOURCES = [
 ]
 
 
+FOLIAGE_FILE = ROOT / "pipeline" / "walks" / "foliage.json"
+
+
+def foliage_sources():
+    """3D walk season colours (pipeline/walks/foliage.py): the newest download date per source, read from the committed
+    foliage.json so no raw cache is needed."""
+    if not FOLIAGE_FILE.exists():
+        return []
+    doc = json.loads(FOLIAGE_FILE.read_text(encoding="utf-8"))
+    out = []
+    for key, source in (("source_nlcd", doc["sources"][0]), ("source_modis", doc["sources"][1])):
+        dates = [w[key]["as_of"] for w in doc["walks"].values() if w.get(key, {}).get("as_of")]
+        if dates:
+            out.append((source["name"] + " (3D walk season colours)", source["url"], max(dates)))
+    return out
+
+
 def as_of(folder, fallback=None):
     path = RAW / folder if folder else None
     files = []
@@ -77,10 +94,11 @@ def cost_sources(previous):
 
 def build(previous, hike_count):
     downloaded = LANE_1_SOURCES + LANE_2_SOURCES
-    own = {name for name, _, _ in downloaded + LOOKUP_SOURCES}
+    lookups = LOOKUP_SOURCES + foliage_sources()
+    own = {name for name, _, _ in downloaded + lookups}
     old_dates = {s["name"]: s["as_of"] for s in previous["sources"]}
     sources = [{"name": name, "url": url, "as_of": as_of(folder, old_dates.get(name))} for name, url, folder in downloaded]
-    sources += [{"name": name, "url": url, "as_of": looked_up} for name, url, looked_up in LOOKUP_SOURCES]
+    sources += [{"name": name, "url": url, "as_of": looked_up} for name, url, looked_up in lookups]
     sources += [source for source in previous["sources"] if source["name"] not in own]
     return {
         "fake": False,

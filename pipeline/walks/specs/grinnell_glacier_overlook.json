@@ -5,14 +5,37 @@
   "map_label": "A 3D walk from the Grinnell Glacier Trailhead past Swiftcurrent Lake and Lake Josephine to the Grinnell Glacier overlook.",
   "end_label": "Grinnell Glacier Overlook",
   "pad_wide": 0.05,
-  "snow": {"winter": 1550, "spring": 1900},
+  "snow": {
+    "winter": 1550,
+    "spring": 1900
+  },
   "checkpoints": [
-    {"name": "Swiftcurrent Lake shore", "at": 0.14},
-    {"name": "Lake Josephine shore", "at": 0.25},
-    {"name": "Upper Grinnell Lake", "at": 0.78}
+    {
+      "name": "Swiftcurrent Lake shore",
+      "at": 0.14
+    },
+    {
+      "name": "Lake Josephine shore",
+      "at": 0.25
+    },
+    {
+      "name": "Upper Grinnell Lake",
+      "at": 0.78
+    }
   ],
   "stops": [
-    {"file": "Grinnell Glacier Trail (85746255).jpeg", "title": "Grinnell Glacier Trailhead", "alt": "The trail climbs above the Many Glacier lakes toward the high basin.", "text": "The route starts at the Grinnell Glacier Trailhead near Swiftcurrent Lake and follows the trail toward the glacier."},
-    {"file": "Grinnell Glacier with Lake and Salamander Glacier.jpg", "title": "Grinnell Glacier Overlook", "alt": "Grinnell Glacier, Grinnell Lake, and Salamander Glacier from the overlook.", "text": "You have reached the Grinnell Glacier overlook, above Upper Grinnell Lake."}
-  ]
+    {
+      "file": "Grinnell Glacier Trail (85746255).jpeg",
+      "title": "Grinnell Glacier Trailhead",
+      "alt": "The trail climbs above the Many Glacier lakes toward the high basin.",
+      "text": "The route starts at the Grinnell Glacier Trailhead near Swiftcurrent Lake and follows the trail toward the glacier."
+    },
+    {
+      "file": "Grinnell Glacier with Lake and Salamander Glacier.jpg",
+      "title": "Grinnell Glacier Overlook",
+      "alt": "Grinnell Glacier, Grinnell Lake, and Salamander Glacier from the overlook.",
+      "text": "You have reached the Grinnell Glacier overlook, above Upper Grinnell Lake."
+    }
+  ],
+  "foliage": true
 }

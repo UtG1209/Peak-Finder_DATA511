@@ -23,5 +23,6 @@
       "alt": "The canyon seen through the opening of Mesa Arch.",
       "text": "You have reached Mesa Arch, which frames the canyon far below. It is a popular spot at sunrise."
     }
-  ]
+  ],
+  "foliage": true
 }

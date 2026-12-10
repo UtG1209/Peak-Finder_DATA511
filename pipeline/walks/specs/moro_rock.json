@@ -27,5 +27,6 @@
     }
   ],
   "osm_steps": true,
-  "end_at_m": 395
+  "end_at_m": 395,
+  "foliage": true
 }

@@ -26,5 +26,6 @@
       "text": "You have reached the observation tower at the highest point in the Great Smoky Mountains."
     }
   ],
-  "end_at_m": 1010
+  "end_at_m": 1010,
+  "foliage": true
 }

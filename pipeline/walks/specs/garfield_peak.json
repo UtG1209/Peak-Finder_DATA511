@@ -37,5 +37,6 @@
       "text": "You have reached Garfield Peak, 8,053 feet up, with the whole lake below."
     }
   ],
-  "end_at_m": 2780
+  "end_at_m": 2780,
+  "foliage": true
 }
