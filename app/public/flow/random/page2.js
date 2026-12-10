@@ -26,7 +26,8 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) }
   var usd = function (n) { return '$' + Math.round(n).toLocaleString('en-US') }
   var r1 = function (n) { return Math.round(n * 10) / 10 }
-  var days = function (n) { var r = r1(n); return r === 0 ? 'None' : String(r) }
+  var up = function (n) { return Math.ceil(n - 1e-9) }   // day counts are averages over years (0.2 = one year in five): show the next whole day up
+  var days = function (n) { var r = up(n); return r === 0 ? 'None' : String(r) }
   var shortPark = function (p) { return p.replace(' National Parks', ' NPs').replace(' National Park', ' NP') }
   var icon = function (id, s) { return '<svg class="icon" width="' + (s || 16) + '" height="' + (s || 16) + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>' }
 
@@ -275,7 +276,7 @@
       var v = x.r.v, bits = []
       if (v.temp != null) bits.push('High ' + Math.round(v.temp) + '°F')
       if (v.crowd != null) bits.push(crowdBand(v.crowd))
-      if (v.smoky != null) bits.push(Math.round(v.smoky) + ' smoky')
+      if (v.smoky != null) bits.push(up(v.smoky) + ' smoky')
       if (x.cost) bits.push(usd(x.cost.total))
       t.querySelector('.tile-more').textContent = 'Q' + S.q + ' typical: ' + bits.join(' · ')
       t.querySelector('button').setAttribute('aria-label', (k + 1) + '. ' + x.h.name + ', ' + x.h.park + '. ' +
@@ -537,7 +538,6 @@
     shown = null
     tweenTo(target(h), true)
     render()
-    drawProfile(h)
     locHighlight(i)
     var u = new URL(location.href); u.searchParams.set('pick', h.id); u.searchParams.delete('path')
     history.pushState({ pick: h.id }, '', u)
@@ -657,8 +657,8 @@
       ['temp', 'Typical high', m.p50 == null ? null : m.p50, function (v) { return Math.round(v) + '°F' }, m.p50 == null ? 'No station within 50 km' : 'middle half ' + Math.round(m.p25) + '–' + Math.round(m.p75) + '°F'],
       ['crowd', 'Crowds', m.crowd * 100, function (v) { return crowdBand(v / 100) }, Math.round(m.crowd * 100) + '% of the park’s busiest month', true],
       ['daylight', 'Daylight', m.day, function (v) { return r1(v).toFixed(1) + ' h' }, 'sunrise ' + m.rise + ', sunset ' + m.set],
-      ['smoke', 'Smoky days', m.smoky, function (v) { return days(v) }, 'AQI over 100 from PM2.5'],
-      ['drop', 'Wet days', m.wet, function (v) { return days(v) }, '0.1 in of rain or more'],
+      ['smoke', 'Smoky days', m.smoky, function (v) { return days(v) }, 'AQI over 100 from PM2.5; average, rounded up'],
+      ['drop', 'Wet days', m.wet, function (v) { return days(v) }, '0.1 in of rain or more; average, rounded up'],
       ['wallet', 'Typical Q' + q + ' trip', c ? c.total : null, function (v) { return usd(v) },
         c ? '1 traveller, 2 nights, ' + (c.mode === 'fly' ? 'flying' : 'driving') + ' from ' + cityName(S.city) + ', 15% buffer. Not a price quote.' :
           !S.city ? 'Pick a home city to see a typical trip cost' : 'Typical cost for this hike is not in yet']
@@ -682,15 +682,15 @@
     // hazards: amber, always an icon and words
     var chips = []
     if (m.closed) chips.push('<span class="chip note">' + icon('lock') + 'Typically closed in ' + MONTH[i] + ' (past years)</span>')
-    if (m.heat >= 0.5) chips.push('<span class="chip hz">' + icon('hazard') + 'Heat: ' + r1(m.heat) + ' typical days at 100°F or more</span>')
-    if (m.snow >= 0.5) chips.push('<span class="chip hz">' + icon('snow') + 'Snow: ' + r1(m.snow) + ' typical snowy days</span>')
-    if (m.smoky >= 0.5) chips.push('<span class="chip hz">' + icon('smoke') + 'Smoke: ' + r1(m.smoky) + ' typical smoky days</span>')
+    if (m.heat >= 0.5) chips.push('<span class="chip hz">' + icon('hazard') + 'Heat: ' + up(m.heat) + ' typical days at 100°F or more</span>')
+    if (m.snow >= 0.5) chips.push('<span class="chip hz">' + icon('snow') + 'Snow: ' + up(m.snow) + ' typical snowy days</span>')
+    if (m.smoky >= 0.5) chips.push('<span class="chip hz">' + icon('smoke') + 'Smoke: ' + up(m.smoky) + ' typical smoky days</span>')
     $('chips').innerHTML = chips.join('')
 
     // the verdict, in the app's headline form (never "100%" as a headline)
     var r = scores[q - 1], pct = Math.round(r.match), bits = []
     if (r.v.temp != null) bits.push('typical high ' + Math.round(r.v.temp) + '°F')
-    if (r.v.smoky != null) bits.push(Math.round(r.v.smoky) === 0 ? 'no smoky days' : Math.round(r.v.smoky) + ' smoky ' + (Math.round(r.v.smoky) === 1 ? 'day' : 'days'))
+    if (r.v.smoky != null) bits.push(up(r.v.smoky) === 0 ? 'no smoky days' : up(r.v.smoky) + ' smoky ' + (up(r.v.smoky) === 1 ? 'day' : 'days'))
     if (c) bits.push('about ' + usd(c.total) + ' from ' + cityName(S.city))
     var head = !anyAct ? 'No limits set for Q' + q : pct >= 100 ? 'Q' + q + ' fits every limit' : 'Q' + q + ' fits ' + pct + '%'
     $('yVerdict').innerHTML = '<strong>' + head + '</strong>: ' + bits.join(', ') + '.'
@@ -712,7 +712,6 @@
 
     ring.setAttribute('aria-valuenow', String(i + 1))
     ring.setAttribute('aria-valuetext', MONTH[i] + ', Q' + q + ' ' + QNAME[q - 1] + '. Typical high ' + (m.p50 == null ? 'unknown' : Math.round(m.p50) + ' degrees') + ', crowds ' + crowdBand(m.crowd).toLowerCase() + ', ' + days(m.smoky).replace('None', 'no') + ' smoky days, ' + days(m.wet).replace('None', 'no') + ' wet days, ' + r1(m.day) + ' hours of daylight' + (m.closed ? ', typically closed' : '') + '. ' + head + '.')
-    profileMonth(h, m)
   }
   // numbers count to their new value (instant with reduced motion)
   var counters = {}
@@ -758,18 +757,6 @@
   ring.addEventListener('pointermove', function (e) { if (dragging) { dragMoved = true; var m = monthFromEvent(e); if (m !== S.month) setMonth(m) } })
   var endDrag = function () { dragging = false; ring.classList.remove('dragging') }
   ring.addEventListener('pointerup', endDrag); ring.addEventListener('pointercancel', endDrag)
-
-  /* ---------- the mini elevation line (page 1's trail motif), the chosen month's daylight under it ---------- */
-  function drawProfile(h) {
-    var P = h.prof, dMax = P[P.length - 1][0], eMin = Infinity, eMax = -Infinity
-    P.forEach(function (p) { eMin = Math.min(eMin, p[1]); eMax = Math.max(eMax, p[1]) })
-    if (eMax - eMin < 60) { eMax = eMin + 60 }
-    var sx = function (d) { return 10 + d / dMax * 980 }, sy = function (e) { return 104 - (e - eMin) / (eMax - eMin) * 88 }
-    var d = P.map(function (p, k) { return (k ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1) }).join('')
-    $('profSvg').innerHTML = '<path class="p-area" d="' + d + 'L990 120L10 120Z"/><path class="p-ink" d="' + d + '"/>' +
-      '<circle class="p-dot" cx="' + sx(P[0][0]) + '" cy="' + sy(P[0][1]) + '" r="5"/>'
-  }
-  function profileMonth(h, m) { $('yProf').style.setProperty('--day', Math.max(0, Math.min(1, (m.day - 8) / 8)).toFixed(3)) }
 
   /* ---------- the locator map ---------- */
   var MP = D.map

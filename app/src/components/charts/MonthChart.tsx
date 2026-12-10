@@ -5,7 +5,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { line, scaleBand, scaleLinear, area, max, min } from 'd3'
 import type { HikeMonth, Quarter } from '../../data/schema'
-import { monthWords } from '../../lib/when'
+import { dayUp, monthWords } from '../../lib/when'
 import { MONTH_NAMES, QUARTERS } from '../../lib/quarters'
 import { fmtTemp, fmtTempRange, fToC, type Units } from '../../lib/units'
 
@@ -19,7 +19,6 @@ const T_BOT = 170
 const C_BASE = 260
 const C_H = 56 // crowd ratio 1.0 = 56 units tall
 const FULL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const n1 = (n: number) => String(Number(n.toFixed(1)))
 
 interface Props {
   /** The 12 typical months of the hike. */
@@ -117,7 +116,6 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
                 ))}
                 {hottest && hottest.month !== focus && <text x={cx(hottest.month)} y={yc(hottest.tmax_p50!) - 10} textAnchor="middle" className="wc-n wc-tx">{fmtTemp(hottest.tmax_p50!, units)}</text>}
                 {tipM?.tmax_p50 != null && <text x={cx(tipM.month)} y={yc(tipM.tmax_p50) - 10} textAnchor="middle" className="wc-n wc-ta">{fmtTemp(tipM.tmax_p50, units)}</text>}
-                <text x={X0} y={T_BOT + 16} className="wc-t wc-tm">Typical high, middle half of past years shaded</text>
               </>
             ) : (
               <>
@@ -145,8 +143,8 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
               const on = m.month === focus ? ' wc-tx' : ''
               return (
                 <g key={m.month} textAnchor="middle" className="wc-n">
-                  <text x={cx(m.month)} y={294} className={m.smoky_days >= 1 ? 'wc-th' : on || 'wc-tm'}>{n1(m.smoky_days)}</text>
-                  <text x={cx(m.month)} y={318} className={m.wet_days === null ? 'wc-off' : on || 'wc-tm'}>{m.wet_days === null ? 'n/a' : n1(m.wet_days)}</text>
+                  <text x={cx(m.month)} y={294} className={m.smoky_days >= 1 ? 'wc-th' : on || 'wc-tm'}>{dayUp(m.smoky_days)}</text>
+                  <text x={cx(m.month)} y={318} className={m.wet_days === null ? 'wc-off' : on || 'wc-tm'}>{m.wet_days === null ? 'n/a' : dayUp(m.wet_days)}</text>
                   <text x={cx(m.month)} y={342} className={on || 'wc-tm'}>{m.daylight_hr.toFixed(1)}</text>
                   <text x={cx(m.month)} y={368} className={`wc-mname ${m.month === focus ? 'wc-ta' : qm.includes(m.month) ? 'wc-tx' : 'wc-tb'}`}>{MONTH_NAMES[m.month - 1]}</text>
                 </g>

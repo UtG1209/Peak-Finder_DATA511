@@ -83,6 +83,7 @@ export function MonthStrip({ columns, chosenLabel }: { columns: Column[]; chosen
       <ul className="strip-notes fine">
         <li>Typical values from past years (2015 to 2024, without 2020), not a forecast. Hover a row name for what it measures.</li>
         <li>A cell says "Past limit" when it is outside what you set. Day limits are for a whole quarter, so a month is marked when it alone is above a third of your limit.</li>
+        <li>Day counts (smoky, wet, heat, snow) are averages over past years, so a month can average 0.2 days; we show the next whole day up (0.2 reads as 1, 0 stays 0).</li>
         <li>Crowds are for the whole park; smoky days are for the county; temperature and rain come from the nearest weather station. Heat means days of 100°F or more.</li>
         {anyMissing && <li><span className="cv-text">—</span> in grey: No station within 50 km. Temperature and rain are left out of the match for this hike.</li>}
       </ul>

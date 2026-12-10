@@ -4,6 +4,7 @@ import { crowdBand } from '../models/match'
 import { quarterValues } from '../models/match'
 import type { HikeMonth } from '../data/schema'
 import { fmtTemp, fmtTempDelta, type Units } from './units'
+import { dayUp } from './when'
 
 export interface ReasonRow {
   key: 'temp' | 'smoky' | 'crowd' | 'wet' | 'travel' | 'budget'
@@ -42,11 +43,11 @@ export function reasonRows(result: MatchResult, months: HikeMonth[], units: Unit
   const t = f('temp')
   rows.push({ key: 'temp', label: 'Typical high', value: t.value === null ? '—' : fmtTemp(t.value, units), ...status('temp', (d) => fmtTempDelta(d, units)) })
   const sm = q.smoky
-  rows.push({ key: 'smoky', label: 'Smoky days', value: sm === null ? '—' : plural(Math.round(sm), 'day'), ...status('smoky', days) })
+  rows.push({ key: 'smoky', label: 'Smoky days', value: sm === null ? '—' : plural(dayUp(sm), 'day'), ...status('smoky', days) })
   const c = q.crowd
   rows.push({ key: 'crowd', label: 'Crowds', value: c === null ? '—' : crowdBand(c)[0].toUpperCase() + crowdBand(c).slice(1), ...status('crowd', (d) => `${d.toFixed(1)} levels`) })
   const w = q.wet
-  rows.push({ key: 'wet', label: 'Wet days', value: w === null ? '—' : plural(Math.round(w), 'day'), ...status('wet', days) })
+  rows.push({ key: 'wet', label: 'Wet days', value: w === null ? '—' : plural(dayUp(w), 'day'), ...status('wet', days) })
   const tr = f('travel')
   if (tr.value !== null) rows.push({ key: 'travel', label: 'Travel time', value: `${tr.value.toFixed(1)} h`, ...status('travel', (d) => `${d.toFixed(1)} h`) })
   const b = result.factors.find((x) => x.key === 'budget')

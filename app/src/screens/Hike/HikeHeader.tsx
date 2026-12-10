@@ -122,6 +122,7 @@ export function HikeFacts({ hike, units }: Pick<Props, 'hike' | 'units'>) {
     const minutes = profile.checkpoints.length >= 2 ? finishTime(timeline(profile, 0, roundTrip)) : null
     return { d, minutes }
   }, [profile, roundTrip])
+  const needsPermit = !!hike.permit_note && !/^no permit/i.test(hike.permit_note) // "No permit needed..." is good news, not a warning
   const lengthWord = hike.length_type === 'one-way' ? 'One way' : hike.length_type === 'loop' ? 'Loop' : 'Round trip'
 
   return (
@@ -150,8 +151,8 @@ export function HikeFacts({ hike, units }: Pick<Props, 'hike' | 'units'>) {
         <GearList gear={hike.gear} />
         {(hike.permit_note || hike.closure_note) && (
           <div className="hero-notes">
-            {hike.permit_note && <p className="hz"><Icon name="alert" size={18} /><span><b>Permit.</b> {hike.permit_note}</span></p>}
-            {hike.closure_note && <p className="hz"><Icon name="alert" size={18} /><span><b>Closure.</b> {hike.closure_note}</span></p>}
+            {hike.permit_note && <p className={needsPermit ? 'hz' : 'hz info'}><Icon name={needsPermit ? 'alert' : 'check'} size={18} /><span><b>Permit.</b> {hike.permit_note}</span></p>}
+            {hike.closure_note && <p className="hz"><Icon name="alert" size={18} /><span><b>{/clos/i.test(hike.closure_note) ? 'Closure.' : 'Conditions.'}</b> {hike.closure_note}</span></p>}
           </div>
         )}
       </div>

@@ -56,7 +56,7 @@ describe('hazardChips', () => {
 describe('monthWords', () => {
   it('spells out one month for the column button and tooltip', () => {
     expect(monthWords(month(10, { tmax_p25: 71, tmax_p50: 79, tmax_p75: 84, crowd_level: 0.76, wet_days: 2.4, daylight_hr: 11.3 }), 'us')).toEqual({
-      high: 'High 79°F (71–84°F)', crowd: 'Crowds busy, 0.76 of the busiest month', days: '0 smoky, 2.4 wet days', light: '11.3 h daylight',
+      high: 'High 79°F (71–84°F)', crowd: 'Crowds busy, 0.76 of the busiest month', days: '0 smoky, 3 wet days', light: '11.3 h daylight',
     })
     expect(monthWords(month(1, { tmax_p50: null, wet_days: null }), 'us')).toMatchObject({ high: 'No station within 50 km', days: '0 smoky days, no rain data' })
   })
