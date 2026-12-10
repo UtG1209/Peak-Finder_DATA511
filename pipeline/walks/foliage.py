@@ -35,6 +35,11 @@ NLCD_COVERAGE = "mrlc_download__NLCD_2021_Land_Cover_L48"
 MODIS_API = "https://modis.ornl.gov/rst/api/v1/MOD13Q1"
 MODIS_BAND = "250m_16_days_NDVI"
 MODIS_FILL = -3000
+PHENO_API = "https://modis.ornl.gov/rst/api/v1/MCD12Q2"
+# First green cycle of each year. MCD12Q2 user guide: Senescence = EVI2 last at 90% of the cycle's amplitude, MidGreendown
+# = 50%, Dormancy = 15% (canopy mostly bare). Leaves are in colour after half the green is gone and before they are down.
+PHENO_BANDS = ("Senescence.Num_Modes_01", "MidGreendown.Num_Modes_01", "Dormancy.Num_Modes_01")
+PHENO_FILL = 32767
 SINU_R = 6371007.181  # MODIS sinusoidal sphere radius (m)
 UA = {"User-Agent": "peak-finder-pipeline/1.0 (course project; cached one-time download)"}
 
@@ -43,6 +48,8 @@ SOURCES = {
              "url": "https://www.mrlc.gov/data-services-page"},
     "modis": {"name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
               "url": "https://modis.ornl.gov/data/modis_webservice.html"},
+    "pheno": {"name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+              "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/"},
 }
 
 # NLCD class codes
@@ -70,13 +77,15 @@ def clamp(x, lo, hi):
 def season_paint(lc, ndvi, band_m, lon):
     """Summer and autumn {alpha, paint[, band_m, colour_a, colour_b]} from one walk's numbers. Pure.
 
-    lc: {"forest_share", "decid_share"}; ndvi: {"summer", "oct", "drop"} or None (missing); band_m: [lo, hi] or None;
+    lc: {"forest_share", "decid_share"}; ndvi: {"summer", "autumn", "drop"} or None (missing); band_m: [lo, hi] or None;
     lon: the route's mean longitude (picks the autumn hue).
     Summer: alpha = 0.35 x (NDVI_summer - 0.2) / 0.6, capped 0.3; hue +8 only with >= 30% forest (never green red rock);
             saturation +0.04 .. +0.12 by the same greenness.
     Autumn: alpha = 0.35 x deciduous share x (drop / 0.25), capped 0.3; orange-red east of 100 W, yellow west;
-            saturation +0.06 .. +0.18 by deciduous share (full at 50%); hue 0.
-    Below alpha 0.05 (or no band or no NDVI) the season gets no tint, only the colour grading.
+            saturation +0.06 .. +0.18 by deciduous share (full at 50%); hue 0. drop is measured at the walk's own
+            peak-colour date (midway MCD12Q2 MidGreendown to Dormancy), October only where MCD12Q2 finds no cycle (ndvi_summary).
+    Below alpha 0.05 (or no band or no NDVI) the season gets no tint, only the colour grading; an untinted autumn is
+    never graded more saturated than summer (it would only make the summer greens look stronger).
     """
     forest, decid = lc["forest_share"], lc["decid_share"]
     if ndvi is None:  # no greenness data: say nothing new, grade like the kit default without tint
@@ -94,6 +103,8 @@ def season_paint(lc, ndvi, band_m, lon):
             season.update(band_m=list(band_m), colour_a=list(colours[0]), colour_b=list(colours[1]))
         else:
             season["alpha"] = 0
+    if not autumn["alpha"]:
+        autumn["paint"]["saturation"] = min(autumn["paint"]["saturation"], summer["paint"]["saturation"])
     return {"summer": summer, "autumn": autumn}
 
 
@@ -133,12 +144,18 @@ def monthly_curve(composites):
     return [round(statistics.median(v), 3) if v else None for m, v in sorted(by_month.items())]
 
 
-def ndvi_summary(curve):
+def ndvi_summary(curve, window=None):
+    """Summer = mean of the Jul-Sep monthly medians. Autumn = NDVI on the walk's own typical peak-colour date
+    (midway MCD12Q2 MidGreendown to Dormancy, `window`), or the October median when MCD12Q2 finds no cycle there (basis says which).
+    drop = (summer - autumn) / summer."""
     summer = [v for v in curve[6:9] if v is not None]
-    if len(summer) < 3 or curve[9] is None:
+    a = ndvi_at(curve, window["peak_doy"]) if window else curve[9]
+    if len(summer) < 3 or a is None:
         return None
-    s, o = sum(summer) / 3, curve[9]
-    return {"monthly": curve, "summer": round(s, 3), "oct": o, "drop": round(max(0.0, (s - o) / s), 3) if s > 0 else 0.0}
+    s = sum(summer) / 3
+    basis = f"peak colour {doy_label(window['peak_doy'])}" if window else "October (no MCD12Q2 cycle)"
+    return {"monthly": curve, "summer": round(s, 3), "autumn": a, "autumn_basis": basis,
+            "drop": round(max(0.0, (s - a) / s), 3) if s > 0 else 0.0}
 
 
 # ---------- route and geometry (stdlib) ----------
@@ -294,6 +311,74 @@ def modis(walk_id, box, offline=False):
     return out, len(keep or []), as_of(folder)
 
 
+def phenology(walk_id, box, offline=False):
+    """Typical colour window from MCD12Q2 over the box: {band: [day-of-year per year]} for PHENO_BANDS (cycle 1),
+    each year = median over the box's pixels that have a cycle, kept when at least half the pixels have one.
+    One call per band (the ten annual layers 2015-2024; 2020 dropped after download)."""
+    w, s, e, n = box
+    lon, lat = (w + e) / 2, (s + n) / 2
+    km_ns = math.ceil((n - s) * 110.54 / 2 + 0.3)
+    km_ew = math.ceil((e - w) * 111.32 * math.cos(math.radians(lat)) / 2 + 0.3)
+    folder = RAW / "mcd12q2" / f"{walk_id}_mid"
+    if offline and not folder.exists():
+        raise RuntimeError("offline and no cached MCD12Q2 files")
+    out, keep = {}, None
+    for band in PHENO_BANDS:
+        body = json.loads(get(f"{PHENO_API}/subset?latitude={lat:.5f}&longitude={lon:.5f}&band={band}"
+                              f"&startDate=A2015001&endDate=A2024001&kmAboveBelow={km_ns}&kmLeftRight={km_ew}",
+                              folder / f"{band}.json"))
+        if keep is None:
+            xll, yll, cs = float(body["xllcorner"]), float(body["yllcorner"]), float(body["cellsize"])
+            nr, nc = int(body["nrows"]), int(body["ncols"])
+            keep = [k for k in range(nr * nc)
+                    if inside(box, *sinu_to_lonlat(xll + (k % nc + 0.5) * cs, yll + (nr - k // nc - 0.5) * cs))]
+        out[band.split(".")[0]] = pheno_years(body["subset"], keep)
+    return out, len(keep or []), as_of(folder)
+
+
+def pheno_years(subsets, keep):
+    """Per year (YEARS only) the box median day of year of one phenology layer, or None (< half the pixels have a cycle).
+    Day of year counts from 1 January of the layer's year, so a date in the next January is > 365."""
+    days = []
+    for sub in subsets:
+        y = int(sub["calendar_date"][:4])
+        if y not in YEARS:
+            continue
+        jan1 = (date(y, 1, 1) - date(1970, 1, 1)).days
+        vals = [sub["data"][k] - jan1 + 1 for k in keep if sub["data"][k] != PHENO_FILL]
+        days.append(round(statistics.median(vals)) if keep and len(vals) * 2 >= len(keep) else None)
+    return days
+
+
+def colour_window(pheno):
+    """The typical peak-colour window: MidGreendown (half the green gone) to Dormancy (mostly leaf-off), medians over
+    the years that have both; peak = the median of each year's midpoint. None when fewer than 5 of the 9 years have
+    both (desert, evergreen or no seasonal cycle)."""
+    pairs = [(a, b) for a, b in zip(pheno.get("MidGreendown", []), pheno.get("Dormancy", [])) if a and b]
+    if len(pairs) < 5:
+        return None
+    return {"start_doy": round(statistics.median(a for a, _ in pairs)), "end_doy": round(statistics.median(b for _, b in pairs)),
+            "peak_doy": round(statistics.median((a + b) / 2 for a, b in pairs)), "years": len(pairs)}
+
+
+def ndvi_at(curve, doy):
+    """NDVI on a day of year, linear between the monthly medians (each at its month's 15th); None if a side is missing."""
+    mids = [(date(2021, m, 15) - date(2021, 1, 1)).days + 1 for m in range(1, 13)]
+    xs = [mids[-1] - 365] + mids + [mids[0] + 365]
+    ys = [curve[-1]] + list(curve) + [curve[0]]
+    d = (doy - 1) % 365 + 1
+    for i in range(len(xs) - 1):
+        if xs[i] <= d <= xs[i + 1]:
+            if ys[i] is None or ys[i + 1] is None:
+                return None
+            return round(ys[i] + (ys[i + 1] - ys[i]) * (d - xs[i]) / (xs[i + 1] - xs[i]), 3)
+    return None
+
+
+def doy_label(doy):
+    return (date(2021, 1, 1) + timedelta(days=doy - 1)).strftime("%b %-d")
+
+
 def percentile(xs, p):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, max(0, round(p / 100 * (len(xs) - 1))))]
@@ -313,14 +398,26 @@ def walk_entry(walk_id, hike_id, offline=False):
                      source_nlcd={**SOURCES["nlcd"], "as_of": nlcd_date})
     except Exception as e:  # noqa: BLE001 - record and carry on, never invent numbers
         entry["missing"].append(f"nlcd: {e}")
+    window = None
+    try:
+        pheno, ppx, pheno_date = phenology(walk_id, box, offline)
+        window = colour_window(pheno)
+        if window:
+            window.update(start=doy_label(window["start_doy"]), peak=doy_label(window["peak_doy"]), end=doy_label(window["end_doy"]))
+        else:
+            entry["missing"].append("mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October")
+        entry.update(colour_window=window, phenology={**pheno, "pixels": ppx},
+                     source_pheno={**SOURCES["pheno"], "as_of": pheno_date, "years": f"{YEARS[0]}-{YEARS[-1]}, 2020 excluded"})
+    except Exception as e:  # noqa: BLE001
+        entry["missing"].append(f"mcd12q2: {e}: autumn = October")
     nd = None
     try:
         comps, npx, modis_date = modis(walk_id, box, offline)
-        nd = ndvi_summary(monthly_curve(comps))
+        nd = ndvi_summary(monthly_curve(comps), window)
         if nd:
             nd.update(pixels=npx, composites=sum(1 for _, v in comps if v is not None))
         else:
-            entry["missing"].append("modis: too few summer or October composites")
+            entry["missing"].append("modis: too few summer or autumn composites")
         entry.update(ndvi=nd, source_modis={**SOURCES["modis"], "as_of": modis_date, "years": f"{YEARS[0]}-{YEARS[-1]}, 2020 excluded"})
     except Exception as e:  # noqa: BLE001
         entry["missing"].append(f"modis: {e}")
@@ -343,7 +440,8 @@ def main(argv):
     doc = {
         "note": "Season colours for the 3D walks, from what grows along each trail (NLCD 2021) and how much it greens "
                 "and browns (MODIS NDVI, typical of the years given). Illustrative, not a forecast. Written by pipeline/walks/foliage.py; "
-                "the paint rule is season_paint() there. Autumn = October (Nov-Dec are leaf-off in most parks).",
+                "the paint rule is season_paint() there. Autumn = each walk's own typical peak-colour date (midway MODIS MCD12Q2 MidGreendown to Dormancy), "
+                "October only where MCD12Q2 finds no seasonal cycle (colour_window null).",
         "years": f"{YEARS[0]}-{YEARS[-1]}, 2020 excluded",
         "area": "each walk's MID box (the scene the page shows around the route)",
         "sources": list(SOURCES.values()),
@@ -354,7 +452,7 @@ def main(argv):
         e = walks[w]
         nd, lc, p = e.get("ndvi"), e.get("land_cover"), e.get("paint")
         print(f"{w:28} forest {lc['forest_share'] if lc else '-':>5} decid {lc['decid_share'] if lc else '-':>5} "
-              f"ndvi S {nd['summer'] if nd else '-'} Oct {nd['oct'] if nd else '-'} drop {nd['drop'] if nd else '-'}  "
+              f"ndvi S {nd['summer'] if nd else '-'} A {nd['autumn'] if nd else '-'} ({nd['autumn_basis'] if nd else '-'}) drop {nd['drop'] if nd else '-'}  "
               f"alpha S {p['summer']['alpha'] if p else '-'} A {p['autumn']['alpha'] if p else '-'}  {'; '.join(e['missing'])}")
     print("wrote", OUT.relative_to(ROOT))
 

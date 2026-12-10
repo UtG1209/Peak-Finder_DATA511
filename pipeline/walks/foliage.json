@@ -1,5 +1,5 @@
 {
- "note": "Season colours for the 3D walks, from what grows along each trail (NLCD 2021) and how much it greens and browns (MODIS NDVI, typical of the years given). Illustrative, not a forecast. Written by pipeline/walks/foliage.py; the paint rule is season_paint() there. Autumn = October (Nov-Dec are leaf-off in most parks).",
+ "note": "Season colours for the 3D walks, from what grows along each trail (NLCD 2021) and how much it greens and browns (MODIS NDVI, typical of the years given). Illustrative, not a forecast. Written by pipeline/walks/foliage.py; the paint rule is season_paint() there. Autumn = each walk's own typical peak-colour date (midway MODIS MCD12Q2 MidGreendown to Dormancy), October only where MCD12Q2 finds no seasonal cycle (colour_window null).",
  "years": "2015-2024, 2020 excluded",
  "area": "each walk's MID box (the scene the page shows around the route)",
  "sources": [
@@ -10,6 +10,10 @@
   {
    "name": "NASA MODIS MOD13Q1 v061 NDVI, 250 m 16-day, via ORNL DAAC TESViS REST API",
    "url": "https://modis.ornl.gov/data/modis_webservice.html"
+  },
+  {
+   "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+   "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/"
   }
  ],
  "walks": {
@@ -23,7 +27,9 @@
     37.33
    ],
    "lon": -112.9507,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.069,
     "deciduous": 0.011,
@@ -52,6 +58,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 698
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.166,
@@ -68,7 +117,8 @@
      0.246
     ],
     "summer": 0.35,
-    "oct": 0.316,
+    "autumn": 0.316,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.096,
     "pixels": 2761,
     "composites": 207
@@ -107,7 +157,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.063,
+      "saturation": 0.06,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -126,7 +176,9 @@
     36.14
    ],
    "lon": -112.1238,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.079,
     "deciduous": 0.0,
@@ -155,6 +207,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 569
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.26,
@@ -171,7 +266,8 @@
      0.284
     ],
     "summer": 0.282,
-    "oct": 0.29,
+    "autumn": 0.29,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 2214,
     "composites": 207
@@ -196,7 +292,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.06,
+      "saturation": 0.051,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -244,6 +340,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 266,
+    "end_doy": 294,
+    "peak_doy": 280,
+    "years": 8,
+    "start": "Sep 23",
+    "peak": "Oct 7",
+    "end": "Oct 21"
+   },
+   "phenology": {
+    "Senescence": [
+     222,
+     237,
+     235,
+     239,
+     232,
+     228,
+     null,
+     228,
+     232
+    ],
+    "MidGreendown": [
+     262,
+     270,
+     269,
+     274,
+     264,
+     262,
+     null,
+     263,
+     270
+    ],
+    "Dormancy": [
+     298,
+     296,
+     293,
+     306,
+     287,
+     293,
+     null,
+     291,
+     300
+    ],
+    "pixels": 295
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.011,
@@ -260,8 +407,9 @@
      0.006
     ],
     "summer": 0.506,
-    "oct": 0.386,
-    "drop": 0.237,
+    "autumn": 0.425,
+    "autumn_basis": "peak colour Oct 7",
+    "drop": 0.16,
     "pixels": 1166,
     "composites": 207
    },
@@ -347,6 +495,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 254,
+    "end_doy": 296,
+    "peak_doy": 276,
+    "years": 9,
+    "start": "Sep 11",
+    "peak": "Oct 3",
+    "end": "Oct 23"
+   },
+   "phenology": {
+    "Senescence": [
+     219,
+     216,
+     226,
+     222,
+     232,
+     221,
+     231,
+     228,
+     223
+    ],
+    "MidGreendown": [
+     250,
+     249,
+     255,
+     250,
+     268,
+     254,
+     264,
+     262,
+     252
+    ],
+    "Dormancy": [
+     289,
+     290,
+     296,
+     288,
+     321,
+     297,
+     302,
+     300,
+     287
+    ],
+    "pixels": 178
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.142,
@@ -363,8 +562,9 @@
      0.139
     ],
     "summer": 0.604,
-    "oct": 0.472,
-    "drop": 0.219,
+    "autumn": 0.509,
+    "autumn_basis": "peak colour Oct 3",
+    "drop": 0.157,
     "pixels": 697,
     "composites": 207
    },
@@ -421,7 +621,9 @@
     44.55424
    ],
    "lon": -110.848,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.007,
     "deciduous": 0.0,
@@ -450,6 +652,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 230
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.244,
@@ -466,7 +711,8 @@
      0.224
     ],
     "summer": 0.586,
-    "oct": 0.582,
+    "autumn": 0.582,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.007,
     "pixels": 904,
     "composites": 207
@@ -553,6 +799,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 255,
+    "end_doy": 286,
+    "peak_doy": 272,
+    "years": 9,
+    "start": "Sep 12",
+    "peak": "Sep 29",
+    "end": "Oct 13"
+   },
+   "phenology": {
+    "Senescence": [
+     214,
+     224,
+     218,
+     222,
+     225,
+     221,
+     231,
+     216,
+     227
+    ],
+    "MidGreendown": [
+     251,
+     257,
+     251,
+     252,
+     255,
+     257,
+     266,
+     254,
+     259
+    ],
+    "Dormancy": [
+     285,
+     286,
+     284,
+     278,
+     285,
+     294,
+     302,
+     298,
+     294
+    ],
+    "pixels": 147
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      -0.009,
@@ -569,8 +866,9 @@
      -0.007
     ],
     "summer": 0.561,
-    "oct": 0.333,
-    "drop": 0.406,
+    "autumn": 0.44,
+    "autumn_basis": "peak colour Sep 29",
+    "drop": 0.216,
     "pixels": 572,
     "composites": 207
    },
@@ -656,6 +954,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 261,
+    "end_doy": 290,
+    "peak_doy": 276,
+    "years": 9,
+    "start": "Sep 18",
+    "peak": "Oct 3",
+    "end": "Oct 17"
+   },
+   "phenology": {
+    "Senescence": [
+     216,
+     226,
+     221,
+     227,
+     225,
+     226,
+     235,
+     218,
+     228
+    ],
+    "MidGreendown": [
+     253,
+     259,
+     256,
+     261,
+     257,
+     264,
+     269,
+     264,
+     264
+    ],
+    "Dormancy": [
+     289,
+     287,
+     289,
+     290,
+     284,
+     299,
+     299,
+     298,
+     295
+    ],
+    "pixels": 281
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.03,
@@ -672,8 +1021,9 @@
      0.012
     ],
     "summer": 0.642,
-    "oct": 0.423,
-    "drop": 0.341,
+    "autumn": 0.498,
+    "autumn_basis": "peak colour Oct 3",
+    "drop": 0.225,
     "pixels": 1105,
     "composites": 207
    },
@@ -730,7 +1080,9 @@
     37.77341
    ],
    "lon": -119.5321,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.033,
     "deciduous": 0.0,
@@ -759,6 +1111,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 320
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.236,
@@ -775,7 +1170,8 @@
      0.346
     ],
     "summer": 0.508,
-    "oct": 0.51,
+    "autumn": 0.51,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 1238,
     "composites": 207
@@ -833,7 +1229,9 @@
     38.77176
    ],
    "lon": -109.5098,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.004,
     "deciduous": 0.0,
@@ -862,6 +1260,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 229
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.172,
@@ -878,7 +1319,8 @@
      0.184
     ],
     "summer": 0.184,
-    "oct": 0.187,
+    "autumn": 0.187,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 914,
     "composites": 207
@@ -903,7 +1345,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.063,
+      "saturation": 0.04,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -922,7 +1364,9 @@
     37.65744
    ],
    "lon": -112.162,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.088,
     "deciduous": 0.001,
@@ -951,6 +1395,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 184
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.156,
@@ -967,7 +1454,8 @@
      0.225
     ],
     "summer": 0.317,
-    "oct": 0.331,
+    "autumn": 0.331,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 715,
     "composites": 207
@@ -1006,7 +1494,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.061,
+      "saturation": 0.056,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -1054,6 +1542,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 271,
+    "end_doy": 297,
+    "peak_doy": 282,
+    "years": 7,
+    "start": "Sep 28",
+    "peak": "Oct 9",
+    "end": "Oct 24"
+   },
+   "phenology": {
+    "Senescence": [
+     212,
+     245,
+     243,
+     null,
+     239,
+     null,
+     251,
+     233,
+     242
+    ],
+    "MidGreendown": [
+     248,
+     275,
+     271,
+     null,
+     267,
+     null,
+     286,
+     267,
+     272
+    ],
+    "Dormancy": [
+     281,
+     304,
+     294,
+     null,
+     295,
+     null,
+     341,
+     297,
+     298
+    ],
+    "pixels": 162
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.045,
@@ -1070,8 +1609,9 @@
      0.042
     ],
     "summer": 0.408,
-    "oct": 0.378,
-    "drop": 0.074,
+    "autumn": 0.393,
+    "autumn_basis": "peak colour Oct 9",
+    "drop": 0.038,
     "pixels": 632,
     "composites": 207
    },
@@ -1128,7 +1668,9 @@
     38.41818
    ],
    "lon": -109.866,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.008,
     "deciduous": 0.0,
@@ -1157,6 +1699,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 161
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.183,
@@ -1173,7 +1758,8 @@
      0.193
     ],
     "summer": 0.186,
-    "oct": 0.193,
+    "autumn": 0.193,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 644,
     "composites": 207
@@ -1198,7 +1784,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.06,
+      "saturation": 0.04,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -1217,7 +1803,9 @@
     43.79615
    ],
    "lon": -110.7408,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.054,
     "deciduous": 0.003,
@@ -1246,6 +1834,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     207,
+     null,
+     205,
+     null,
+     null,
+     null,
+     null,
+     214,
+     null
+    ],
+    "MidGreendown": [
+     249,
+     null,
+     243,
+     null,
+     null,
+     null,
+     null,
+     259,
+     null
+    ],
+    "Dormancy": [
+     305,
+     null,
+     303,
+     null,
+     null,
+     null,
+     null,
+     334,
+     null
+    ],
+    "pixels": 224
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.005,
@@ -1262,7 +1893,8 @@
      0.013
     ],
     "summer": 0.423,
-    "oct": 0.33,
+    "autumn": 0.33,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.22,
     "pixels": 869,
     "composites": 207
@@ -1349,6 +1981,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 271,
+    "end_doy": 305,
+    "peak_doy": 288,
+    "years": 9,
+    "start": "Sep 28",
+    "peak": "Oct 15",
+    "end": "Nov 1"
+   },
+   "phenology": {
+    "Senescence": [
+     221,
+     225,
+     218,
+     221,
+     218,
+     224,
+     219,
+     222,
+     221
+    ],
+    "MidGreendown": [
+     270,
+     274,
+     269,
+     270,
+     272,
+     273,
+     270,
+     273,
+     271
+    ],
+    "Dormancy": [
+     303,
+     307,
+     305,
+     307,
+     305,
+     306,
+     300,
+     304,
+     305
+    ],
+    "pixels": 279
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.652,
@@ -1365,7 +2048,8 @@
      0.669
     ],
     "summer": 0.835,
-    "oct": 0.763,
+    "autumn": 0.763,
+    "autumn_basis": "peak colour Oct 15",
     "drop": 0.086,
     "pixels": 1101,
     "composites": 207
@@ -1404,7 +2088,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.147,
+      "saturation": 0.12,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -1423,7 +2107,9 @@
     34.03153
    ],
    "lon": -116.135,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.001,
     "deciduous": 0.0,
@@ -1452,6 +2138,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 190
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.164,
@@ -1468,7 +2197,8 @@
      0.168
     ],
     "summer": 0.158,
-    "oct": 0.16,
+    "autumn": 0.16,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 748,
     "composites": 207
@@ -1493,7 +2223,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.06,
+      "saturation": 0.04,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -1541,6 +2271,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 255,
+    "end_doy": 302,
+    "peak_doy": 278,
+    "years": 5,
+    "start": "Sep 12",
+    "peak": "Oct 5",
+    "end": "Oct 29"
+   },
+   "phenology": {
+    "Senescence": [
+     null,
+     211,
+     null,
+     null,
+     228,
+     215,
+     null,
+     238,
+     207
+    ],
+    "MidGreendown": [
+     null,
+     255,
+     null,
+     null,
+     269,
+     246,
+     null,
+     284,
+     244
+    ],
+    "Dormancy": [
+     null,
+     302,
+     null,
+     null,
+     309,
+     263,
+     null,
+     340,
+     282
+    ],
+    "pixels": 156
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.432,
@@ -1557,8 +2338,9 @@
      0.554
     ],
     "summer": 0.628,
-    "oct": 0.612,
-    "drop": 0.025,
+    "autumn": 0.616,
+    "autumn_basis": "peak colour Oct 5",
+    "drop": 0.019,
     "pixels": 638,
     "composites": 207
    },
@@ -1644,6 +2426,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 274,
+    "end_doy": 305,
+    "peak_doy": 290,
+    "years": 9,
+    "start": "Oct 1",
+    "peak": "Oct 17",
+    "end": "Nov 1"
+   },
+   "phenology": {
+    "Senescence": [
+     224,
+     226,
+     222,
+     222,
+     220,
+     228,
+     223,
+     224,
+     224
+    ],
+    "MidGreendown": [
+     269,
+     275,
+     272,
+     275,
+     274,
+     275,
+     273,
+     275,
+     271
+    ],
+    "Dormancy": [
+     302,
+     307,
+     305,
+     308,
+     305,
+     306,
+     302,
+     305,
+     307
+    ],
+    "pixels": 185
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.658,
@@ -1660,8 +2493,9 @@
      0.669
     ],
     "summer": 0.851,
-    "oct": 0.74,
-    "drop": 0.13,
+    "autumn": 0.736,
+    "autumn_basis": "peak colour Oct 17",
+    "drop": 0.135,
     "pixels": 752,
     "composites": 207
    },
@@ -1697,7 +2531,7 @@
      ]
     },
     "autumn": {
-     "alpha": 0.076,
+     "alpha": 0.079,
      "paint": {
       "saturation": 0.16,
       "contrast": 0.0,
@@ -1732,7 +2566,9 @@
     40.34096
    ],
    "lon": -105.656,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.056,
     "deciduous": 0.009,
@@ -1761,6 +2597,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     227,
+     223,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     263,
+     256,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     304,
+     315,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 216
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.215,
@@ -1777,7 +2656,8 @@
      0.246
     ],
     "summer": 0.514,
-    "oct": 0.454,
+    "autumn": 0.454,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.117,
     "pixels": 825,
     "composites": 207
@@ -1835,7 +2715,9 @@
     36.57596
    ],
    "lon": -118.7654,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.0,
     "deciduous": 0.002,
@@ -1864,6 +2746,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     204,
+     206,
+     null,
+     220,
+     null,
+     null,
+     null,
+     192
+    ],
+    "MidGreendown": [
+     null,
+     247,
+     259,
+     null,
+     264,
+     null,
+     null,
+     null,
+     239
+    ],
+    "Dormancy": [
+     null,
+     302,
+     301,
+     null,
+     304,
+     null,
+     null,
+     null,
+     290
+    ],
+    "pixels": 154
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.602,
@@ -1880,7 +2805,8 @@
      0.574
     ],
     "summer": 0.647,
-    "oct": 0.629,
+    "autumn": 0.629,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.027,
     "pixels": 618,
     "composites": 207
@@ -1938,7 +2864,9 @@
     40.30099
    ],
    "lon": -105.5929,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.117,
     "deciduous": 0.007,
@@ -1967,6 +2895,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 343
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.246,
@@ -1983,7 +2954,8 @@
      0.288
     ],
     "summer": 0.486,
-    "oct": 0.451,
+    "autumn": 0.451,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.072,
     "pixels": 1357,
     "composites": 207
@@ -2070,6 +3042,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 274,
+    "end_doy": 310,
+    "peak_doy": 292,
+    "years": 8,
+    "start": "Oct 1",
+    "peak": "Oct 19",
+    "end": "Nov 6"
+   },
+   "phenology": {
+    "Senescence": [
+     215,
+     222,
+     224,
+     221,
+     220,
+     null,
+     223,
+     221,
+     218
+    ],
+    "MidGreendown": [
+     274,
+     271,
+     268,
+     274,
+     274,
+     null,
+     284,
+     273,
+     272
+    ],
+    "Dormancy": [
+     316,
+     314,
+     299,
+     310,
+     311,
+     null,
+     315,
+     307,
+     310
+    ],
+    "pixels": 219
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.173,
@@ -2086,8 +3109,9 @@
      0.272
     ],
     "summer": 0.437,
-    "oct": 0.379,
-    "drop": 0.133,
+    "autumn": 0.373,
+    "autumn_basis": "peak colour Oct 19",
+    "drop": 0.147,
     "pixels": 857,
     "composites": 207
    },
@@ -2173,6 +3197,57 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": {
+    "start_doy": 286,
+    "end_doy": 318,
+    "peak_doy": 302,
+    "years": 9,
+    "start": "Oct 13",
+    "peak": "Oct 29",
+    "end": "Nov 14"
+   },
+   "phenology": {
+    "Senescence": [
+     221,
+     228,
+     223,
+     220,
+     223,
+     225,
+     224,
+     219,
+     215
+    ],
+    "MidGreendown": [
+     283,
+     289,
+     286,
+     280,
+     287,
+     294,
+     283,
+     288,
+     282
+    ],
+    "Dormancy": [
+     314,
+     321,
+     320,
+     314,
+     318,
+     324,
+     313,
+     319,
+     315
+    ],
+    "pixels": 349
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.46,
@@ -2189,8 +3264,9 @@
      0.494
     ],
     "summer": 0.901,
-    "oct": 0.832,
-    "drop": 0.076,
+    "autumn": 0.7,
+    "autumn_basis": "peak colour Oct 29",
+    "drop": 0.223,
     "pixels": 1349,
     "composites": 207
    },
@@ -2226,7 +3302,7 @@
      ]
     },
     "autumn": {
-     "alpha": 0.089,
+     "alpha": 0.26,
      "paint": {
       "saturation": 0.18,
       "contrast": 0.0,
@@ -2261,7 +3337,9 @@
     29.19639
    ],
    "lon": -103.6144,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.0,
     "deciduous": 0.012,
@@ -2290,6 +3368,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 231
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.195,
@@ -2306,7 +3427,8 @@
      0.216
     ],
     "summer": 0.198,
-    "oct": 0.242,
+    "autumn": 0.242,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 916,
     "composites": 207
@@ -2331,7 +3453,7 @@
     "autumn": {
      "alpha": 0,
      "paint": {
-      "saturation": 0.064,
+      "saturation": 0.04,
       "contrast": 0.0,
       "brightness_min": 0.03,
       "brightness_max": 1.0,
@@ -2350,7 +3472,9 @@
     42.9388
    ],
    "lon": -122.1298,
-   "missing": [],
+   "missing": [
+    "mcd12q2: no seasonal cycle in at least half the pixels in 5 of 9 years: autumn = October"
+   ],
    "land_cover": {
     "barren": 0.024,
     "deciduous": 0.0,
@@ -2379,6 +3503,49 @@
     "url": "https://www.mrlc.gov/data-services-page",
     "as_of": "2026-12-09"
    },
+   "colour_window": null,
+   "phenology": {
+    "Senescence": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "MidGreendown": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "Dormancy": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "pixels": 165
+   },
+   "source_pheno": {
+    "name": "NASA MODIS MCD12Q2 v061 Land Cover Dynamics (MidGreendown, Dormancy), 500 m yearly, via ORNL DAAC TESViS REST API",
+    "url": "https://lpdaac.usgs.gov/products/mcd12q2v061/",
+    "as_of": "2026-12-09",
+    "years": "2015-2024, 2020 excluded"
+   },
    "ndvi": {
     "monthly": [
      0.106,
@@ -2395,7 +3562,8 @@
      0.131
     ],
     "summer": 0.449,
-    "oct": 0.449,
+    "autumn": 0.449,
+    "autumn_basis": "October (no MCD12Q2 cycle)",
     "drop": 0.0,
     "pixels": 653,
     "composites": 207

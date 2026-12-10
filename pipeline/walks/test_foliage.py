@@ -13,7 +13,7 @@ DESERT = {"forest_share": 0.02, "decid_share": 0.0}
 
 class SeasonPaint(unittest.TestCase):
     def test_eastern_hardwoods_get_a_strong_orange_red_autumn(self):
-        p = fo.season_paint(HARDWOOD, {"summer": 0.85, "oct": 0.68, "drop": 0.2}, [800, 1500], -83.5)
+        p = fo.season_paint(HARDWOOD, {"summer": 0.85, "autumn": 0.68, "drop": 0.2}, [800, 1500], -83.5)
         self.assertAlmostEqual(p["autumn"]["alpha"], 0.224, places=3)  # 0.35 * 0.8 * 0.2 / 0.25
         self.assertEqual(p["autumn"]["colour_a"], list(fo.AUTUMN_EAST[0]))
         self.assertEqual(p["autumn"]["band_m"], [800, 1500])
@@ -23,27 +23,39 @@ class SeasonPaint(unittest.TestCase):
         self.assertEqual(p["summer"]["alpha"], 0.3)  # greenness 0.85 -> 0.38, capped
 
     def test_western_deciduous_turns_yellow(self):
-        p = fo.season_paint(HARDWOOD, {"summer": 0.7, "oct": 0.5, "drop": 0.29}, [2000, 2600], -110.4)
+        p = fo.season_paint(HARDWOOD, {"summer": 0.7, "autumn": 0.5, "drop": 0.29}, [2000, 2600], -110.4)
         self.assertEqual(p["autumn"]["colour_a"], list(fo.AUTUMN_WEST[0]))
         self.assertEqual(p["autumn"]["alpha"], 0.3)  # capped
 
     def test_conifers_keep_summer_green_and_get_no_autumn_tint(self):
-        p = fo.season_paint(CONIFER, {"summer": 0.7, "oct": 0.66, "drop": 0.06}, [1800, 2700], -118.7)
+        p = fo.season_paint(CONIFER, {"summer": 0.7, "autumn": 0.66, "drop": 0.06}, [1800, 2700], -118.7)
         self.assertEqual(p["autumn"]["alpha"], 0)
         self.assertNotIn("band_m", p["autumn"])
         self.assertGreater(p["summer"]["alpha"], 0.05)
         self.assertIn("band_m", p["summer"])
 
     def test_desert_gets_grading_only_and_no_green_hue(self):
-        p = fo.season_paint(DESERT, {"summer": 0.18, "oct": 0.17, "drop": 0.05}, None, -109.5)
+        p = fo.season_paint(DESERT, {"summer": 0.18, "autumn": 0.17, "drop": 0.05}, None, -109.5)
         for s in ("summer", "autumn"):
             self.assertEqual(p[s]["alpha"], 0)
             self.assertFalse(set(fo.TINT_KEYS[:3]) & set(p[s]))
         self.assertEqual(p["summer"]["paint"]["hue"], 0)
         self.assertEqual(p["summer"]["paint"]["saturation"], 0.04)
+        self.assertEqual(p["autumn"]["paint"]["saturation"], 0.04)  # untinted autumn never above summer
+
+    def test_untinted_autumn_is_not_graded_greener_than_summer(self):
+        # Alum Cave as it was with October: deciduous 0.36, drop 0.086 -> alpha 0.044, no tint, autumn sat 0.147 > summer 0.12
+        p = fo.season_paint({"forest_share": 0.976, "decid_share": 0.363}, {"summer": 0.835, "autumn": 0.763, "drop": 0.086},
+                            [960, 1750], -83.44)
+        self.assertEqual(p["autumn"]["alpha"], 0)
+        self.assertLessEqual(p["autumn"]["paint"]["saturation"], p["summer"]["paint"]["saturation"])
+
+    def test_tinted_autumn_keeps_its_own_saturation(self):
+        p = fo.season_paint(HARDWOOD, {"summer": 0.85, "autumn": 0.68, "drop": 0.2}, [800, 1500], -83.5)
+        self.assertGreater(p["autumn"]["paint"]["saturation"], p["summer"]["paint"]["saturation"])
 
     def test_no_band_means_no_tint_even_when_green(self):
-        p = fo.season_paint(HARDWOOD, {"summer": 0.85, "oct": 0.6, "drop": 0.3}, None, -83.5)
+        p = fo.season_paint(HARDWOOD, {"summer": 0.85, "autumn": 0.6, "drop": 0.3}, None, -83.5)
         self.assertEqual((p["summer"]["alpha"], p["autumn"]["alpha"]), (0, 0))
 
     def test_missing_ndvi_gives_no_tint(self):
@@ -52,7 +64,7 @@ class SeasonPaint(unittest.TestCase):
 
     def test_tints_never_pass_the_cap(self):
         for lc in (HARDWOOD, CONIFER, DESERT, {"forest_share": 1, "decid_share": 1}):
-            p = fo.season_paint(lc, {"summer": 1.0, "oct": 0.0, "drop": 1.0}, [0, 100], -80)
+            p = fo.season_paint(lc, {"summer": 1.0, "autumn": 0.0, "drop": 1.0}, [0, 100], -80)
             self.assertLessEqual(max(p["summer"]["alpha"], p["autumn"]["alpha"]), fo.ALPHA_CAP)
 
 
@@ -73,10 +85,37 @@ class Numbers(unittest.TestCase):
         self.assertEqual(c[0], 0.3)   # 27 Dec + 8 days = January
         self.assertIsNone(c[5])
 
-    def test_ndvi_summary(self):
+    def test_ndvi_summary_falls_back_to_october_without_a_window(self):
         curve = [None] * 6 + [0.8, 0.8, 0.8, 0.6, None, None]
-        self.assertEqual(fo.ndvi_summary(curve), {"monthly": curve, "summer": 0.8, "oct": 0.6, "drop": 0.25})
+        self.assertEqual(fo.ndvi_summary(curve), {"monthly": curve, "summer": 0.8, "autumn": 0.6,
+                                                  "autumn_basis": "October (no MCD12Q2 cycle)", "drop": 0.25})
         self.assertIsNone(fo.ndvi_summary([None] * 12))
+
+    def test_ndvi_summary_at_the_peak_colour_date(self):
+        curve = [0.6] * 6 + [0.8, 0.8, 0.8, 0.7, 0.5, 0.5]
+        nd = fo.ndvi_summary(curve, {"peak_doy": 303})  # 30 Oct: halfway from 15 Oct (0.7) to 15 Nov (0.5)
+        self.assertEqual(nd["autumn"], 0.603)
+        self.assertEqual(nd["drop"], 0.246)
+        self.assertEqual(nd["autumn_basis"], "peak colour Oct 30")
+
+    def test_ndvi_at_interpolates_between_mid_months_and_wraps(self):
+        curve = [0.1 * m for m in range(1, 13)]
+        self.assertEqual(fo.ndvi_at(curve, 288), 1.0)        # 15 Oct
+        self.assertEqual(fo.ndvi_at(curve, 365), 0.632)      # 31 Dec: 16 of 31 days from 15 Dec (1.2) to 15 Jan (0.1)
+        self.assertEqual(fo.ndvi_at(curve, 365 + 15), 0.1)   # a date in next January counts as January
+        self.assertIsNone(fo.ndvi_at([None] * 12, 200))
+
+    def test_pheno_years_needs_half_the_pixels_and_drops_2020(self):
+        jan1 = lambda y: (fo.date(y, 1, 1) - fo.date(1970, 1, 1)).days
+        subs = [{"calendar_date": "2019-01-01", "data": [jan1(2019) + 299, jan1(2019) + 301, fo.PHENO_FILL, 7]},
+                {"calendar_date": "2020-01-01", "data": [jan1(2020) + 100] * 4},
+                {"calendar_date": "2021-01-01", "data": [fo.PHENO_FILL, fo.PHENO_FILL, jan1(2021) + 300, 7]}]
+        self.assertEqual(fo.pheno_years(subs, [0, 1, 2]), [301, None])
+
+    def test_colour_window_needs_five_years(self):
+        self.assertIsNone(fo.colour_window({"MidGreendown": [280] * 4 + [None] * 5, "Dormancy": [300] * 9}))
+        w = fo.colour_window({"MidGreendown": [280, 282, 284, 286, 290, None], "Dormancy": [300, 302, 304, 306, 320, 999]})
+        self.assertEqual(w, {"start_doy": 284, "end_doy": 304, "peak_doy": 294, "years": 5})
 
     def test_modis_calls_never_span_2020(self):
         dates = [{"calendar_date": f"{y}-{m:02d}-01"} for y in fo.YEARS for m in range(1, 13)]
