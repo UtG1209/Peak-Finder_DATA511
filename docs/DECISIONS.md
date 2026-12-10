@@ -55,6 +55,10 @@ Each is one small change if the team disagrees. Tick the box when confirmed.
 - [ ] **The honest numbers:** a 15 MB walk is not reachable without lowering quality. New walks get a budget of **30 MB after optimization, aim for 25** (manifest `size_budget_mb`).
       40 walks at about 27 MB is about **1.1 GB: it does not fit on one Pages site.** Options: (a) a separate walks repo (its own Pages site, `VITE_WALKS_BASE` already supported), split in two if needed;
       (b) fewer walks (about 25 fit on one site with the app); (c) object storage/CDN (R2, S3) for walks. Recommendation: (a), starting with the optimized copies of the three walks.
+- [x] **2026-12-09: the per-walk budget is raised from 30 MB to 45 MB** (user decision, manifest `size_budget_mb`; aim for 35) so walks can carry sharper tiles. Extra tiles are added
+      to a finished walk only by `pipeline/walks/enrich_walk.py` (additive, same sources as s2, no route change). Pilot on Old Rag: +2.9 MB z14 elevation over the wide box, +5.5 MB imagery
+      (z13-z14 over the wide box, z15-z16 over the whole core box; removes about 135 tile 404s per visit), 9.6 to 18.1 MB. z17 imagery does not exist (USGS stops at z16).
+      Because 24 walks at 45 MB would be about 1.08 GB, over the 1 GB Pages limit, `build_walk.py --verify-all` also fails when all of `walks/` passes `total_budget_mb` (800 MB).
 - [ ] **Do not commit optimized copies of the 3 existing walks to this repo**: they are already in history, so it would add about 85 MB to every clone to save about 22 MB per deploy.
       The optimized copies are in `Peak-Finder-walks-optimized/` next to the repo, ready to be the first commit of the walks repo.
 - [ ] Everyone clones the walks with the repo. If clone size becomes a problem: `git clone --filter=blob:none` and sparse-checkout.

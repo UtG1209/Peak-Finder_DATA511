@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "size_budget_mb": 30,
-  "note": "Single source of truth for the 3D walks. A walk is listed here once it is built and verified. app data (featured, walk_path) is derived from this file. Set legacy=true only for walks built before the size budget existed. size_budget_mb is the hard limit AFTER lossless optimization (pipeline/walks/optimize_walk.py); aim for 25 or less.",
+  "size_budget_mb": 45,
+  "total_budget_mb": 800,
+  "note": "Single source of truth for the 3D walks. A walk is listed here once it is built and verified. app data (featured, walk_path) is derived from this file. Set legacy=true only for walks built before the size budget existed. size_budget_mb is the hard limit AFTER lossless optimization (pipeline/walks/optimize_walk.py); aim for 35 or less. total_budget_mb caps all of walks/ together (GitHub Pages publishes at most 1 GB for the whole site).",
   "walks": {
     "angels_landing": {
       "hike_id": "angels-landing",
