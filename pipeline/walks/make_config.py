@@ -3,11 +3,15 @@
 Usage: python3 pipeline/walks/make_config.py pipeline/walks/specs/<id>.json
 The spec holds only what a person decides (start, end, extra points the route passes, stops with Commons files,
 snow lines); boxes, camera length and the season block are derived here so every walk is configured the same way.
+A spec with "foliage": true takes its summer and autumn tint and grading from pipeline/walks/foliage.json (see foliage.py);
+a spec's own "season_patch" is applied after it and wins.
 Start and end default to the hike's trailhead and end in app/public/data/hikes.json.
 """
 import json
 import sys
 from pathlib import Path
+
+import foliage
 
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "pipeline" / "trail_kit" / "trails"
@@ -29,6 +33,10 @@ def season_block(spec):
     else:
         s["map"]["spring"] = {k: v for k, v in s["map"]["spring"].items() if k not in ("snowline_m", "soft_m", "noise_m", "north_m", "steep_from", "steep_to", "patchy")}
         s["map"]["spring"]["alpha"] = 0
+    if spec.get("foliage"):  # data-driven summer/autumn (foliage.json); a walk with no paint there keeps the default look
+        paint = json.loads(foliage.OUT.read_text())["walks"].get(spec["id"], {}).get("paint")
+        for name, new in (paint or {}).items():
+            s["map"][name] = foliage.apply_season(s["map"][name], new)
     for name, patch in (spec.get("season_patch") or {}).items():
         s["map"][name].update(patch)
     return s

@@ -29,8 +29,9 @@ def smooth(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def load_dem(cdir, tiles):
-    """Elevation (m) for the whole z12 block at (WORK*256) px per tile, z13 tiles where cached, z12 elsewhere."""
+def load_dem(cdir, tiles, ext="png"):
+    """Elevation (m) for the whole z12 block at (WORK*256) px per tile, z13 tiles where cached, z12 elsewhere.
+    ext="webp" reads a finished walk's shipped (lossless) tiles, as pipeline/walks/apply_foliage.py does."""
     xs = sorted({t[1] for t in tiles}); ys = sorted({t[2] for t in tiles})
     x0, y0, nx, ny = xs[0], ys[0], len(xs), len(ys)
 
@@ -41,11 +42,11 @@ def load_dem(cdir, tiles):
     e12 = np.zeros((ny * 256, nx * 256))
     for x in xs:
         for y in ys:
-            e12[(y - y0) * 256:(y - y0 + 1) * 256, (x - x0) * 256:(x - x0 + 1) * 256] = decode(cdir / "dem" / "12" / str(x) / f"{y}.png")
+            e12[(y - y0) * 256:(y - y0 + 1) * 256, (x - x0) * 256:(x - x0 + 1) * 256] = decode(cdir / "dem" / "12" / str(x) / f"{y}.{ext}")
     e13 = ndimage.zoom(e12, 2, order=1)  # filler where there is no z13 tile
     for X in range(2 * x0, 2 * (x0 + nx)):
         for Y in range(2 * y0, 2 * (y0 + ny)):
-            p = cdir / "dem" / "13" / str(X) / f"{Y}.png"
+            p = cdir / "dem" / "13" / str(X) / f"{Y}.{ext}"
             if p.exists():
                 e13[(Y - 2 * y0) * 256:(Y - 2 * y0 + 1) * 256, (X - 2 * x0) * 256:(X - 2 * x0 + 1) * 256] = decode(p)
     big = ndimage.zoom(e13, WORK / 2, order=3)
