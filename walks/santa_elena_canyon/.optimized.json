@@ -1,0 +1,29 @@
+{
+  "walk": "santa_elena_canyon",
+  "before_bytes": 4200378,
+  "types": {
+    "dem": {
+      "files": 15,
+      "before": 1642404,
+      "after": 1209442,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 4,
+      "before": 4384,
+      "after": 208,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 4,
+      "before": 493309,
+      "after": 493309,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 4
+  },
+  "page_replacements": 9,
+  "after_bytes": 3763309
+}
