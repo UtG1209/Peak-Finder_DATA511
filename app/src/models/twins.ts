@@ -8,6 +8,9 @@ export interface Twin { id: string; distance: number; /** the two factors where 
 
 type Vec = { length: number; gain: number; top: number; climate: number[] }
 
+/** Round-trip miles, so a stored one-way length counts twice (same rule as the difficulty formula in pipeline/hikes.py). */
+export const roundTripMi = (h: Hike) => (h.length_type === 'one-way' ? h.length_mi * 2 : h.length_mi)
+
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
 const sd = (xs: number[]) => { const m = mean(xs); return Math.sqrt(mean(xs.map((x) => (x - m) ** 2))) || 1 }
 
@@ -27,7 +30,7 @@ export function findTwins(hikeId: string, hikes: Hike[], months: Map<string, Hik
   if (!self) return []
   const raw = hikes.map((h) => ({ h, t: highs(months.get(h.id)) }))
   const scalar = (get: (h: Hike) => number) => { const v = hikes.map(get); const m = mean(v), s = sd(v); return (h: Hike) => (get(h) - m) / s }
-  const zs = { length: scalar((h) => h.length_mi), gain: scalar((h) => h.gain_ft), top: scalar((h) => h.max_elev_ft) }
+  const zs = { length: scalar(roundTripMi), gain: scalar((h) => h.gain_ft), top: scalar((h) => h.max_elev_ft) }
   const zm = Array.from({ length: 12 }, (_, i) => {
     const v = raw.map((r) => r.t[i]).filter((x): x is number => x != null)
     return { m: v.length ? mean(v) : 0, s: v.length ? sd(v) : 1 }

@@ -120,7 +120,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - A **receipt** (`components/CostReceipt.tsx`) sits under the What if panel: a short till slip with one row per line item (its arithmetic and source on hover or focus), subtotal, 15% buffer, total and per traveller, as tall as the card beside it, for the chosen quarter, mode, party and nights; it uses the same `tripCost` lines as the chart. **Nights are whole numbers, 1 to 14**; the rental car is charged by the started day.
   - Rows are plain text (the "Pick a row" detail panel was removed); sources are in the receipt, the drive facts and "Show as table".
   - Label: "Typical, from past data. Not a price quote."
-- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why (the word is "similar" only when the two values are within 1.5x, otherwise "closest on"; always three cards; z-scores of length and gain, route type and high point lead; the difficulty label is not a factor because it is computed from length and gain; the 12 monthly highs are one light feature, so temperature cannot decide it; at least one from another park).
+- **Similar hikes** (`models/twins.ts`, `SimilarHikes.tsx`): three photo-first twin cards, each linking to that hike's page, with one line on why (the word is "similar" only when the two values are within 1.5x, otherwise "closest on"; always three cards; z-scores of round-trip length and gain, route type and high point lead; the difficulty label is not a factor because it is computed from length and gain; the 12 monthly highs are one light feature, so temperature cannot decide it; at least one from another park).
 
 ### 3D trail walk (featured hikes only)
 
@@ -244,7 +244,7 @@ and note it on the About page.
 - Activity: entry fee per vehicle (cap at the $80 annual pass) + permits.
 - Buffer: 15% of the sum.
 
-**Hike twins** (`models/twins.ts`): weighted distance on z-scored length (1) and gain (1), route type (0.5), high point (0.5) and ONE temperature-pattern distance (0.5); 3 nearest, ≥1 from another park. No difficulty factor: difficulty is computed from length and gain, so it would count them twice (it stays everywhere else).
+**Hike twins** (`models/twins.ts`): weighted distance on z-scored round-trip length (1; a `one-way` length is doubled, as in the difficulty formula) and gain (1), route type (0.5), high point (0.5) and ONE temperature-pattern distance (0.5); 3 nearest, ≥1 from another park. No difficulty factor: difficulty is computed from length and gain, so it would count them twice (it stays everywhere else).
 
 ## 6. Data sources and known traps
 

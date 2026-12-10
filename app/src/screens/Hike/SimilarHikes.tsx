@@ -6,12 +6,16 @@ import type { Hike } from '../../data/schema'
 import { DIFFICULTY_LABEL } from '../../lib/difficulty'
 import { fmtElev, fmtLength } from '../../lib/units'
 import { useFilters } from '../../lib/useFilters'
-import { findTwins, type Twin, type TwinFactor } from '../../models/twins'
+import { findTwins, roundTripMi, type Twin, type TwinFactor } from '../../models/twins'
 
 // "Similar" only when the two values are within 1.5x of each other; otherwise it is honestly "closest on" (the twins are the nearest hikes, not always close).
 const word = (x: number, y: number) => (Math.max(x, y) / Math.max(Math.min(x, y), 1e-9) <= 1.5 ? 'similar' : 'closest on')
 const PHRASE: Record<TwinFactor, (a: Hike, b: Hike, u: 'us' | 'metric') => string> = {
-  length: (a, b, u) => `${word(a.length_mi, b.length_mi)} length (${fmtLength(b.length_mi, u)} and ${fmtLength(a.length_mi, u)})`,
+  length: (a, b, u) => {
+    const x = roundTripMi(a), y = roundTripMi(b)
+    const note = a.length_type === 'one-way' || b.length_type === 'one-way' ? ' round trip' : '' // the page shows the one-way figure, so say which this is
+    return `${word(x, y)} length (${fmtLength(y, u)} and ${fmtLength(x, u)}${note})`
+  },
   gain: (a, b, u) => `${word(a.gain_ft, b.gain_ft)} climb (${fmtElev(b.gain_ft, u)} and ${fmtElev(a.gain_ft, u)})`,
   top: (a, b, u) => `${word(a.max_elev_ft, b.max_elev_ft)} high point (${fmtElev(b.max_elev_ft, u)} and ${fmtElev(a.max_elev_ft, u)})`,
   climate: () => 'a similar pattern of typical temperatures through the year',

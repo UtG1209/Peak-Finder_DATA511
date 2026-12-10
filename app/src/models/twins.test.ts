@@ -28,6 +28,11 @@ describe('findTwins', () => {
     const relabelled = hikes.map((h) => ({ ...h, difficulty: h.id === 'b' ? 'hard' : 'easy' }) as Hike)
     expect(findTwins('a', relabelled, months)).toEqual(findTwins('a', hikes, months))
   })
+  it('counts a one-way length twice', () => {
+    const hs = [hike('a', 'P1', 10, 1000, 5000), hike('b', 'P2', 5, 1000, 5000), hike('c', 'P2', 9, 1000, 5000)]
+    hs[1].length_type = 'one-way'
+    expect(findTwins('a', hs, months, 1)[0].id).toBe('b')
+  })
   it('shape beats temperature: a hike with the same shape in a different climate outranks a different hike with the same climate', () => {
     const hs = [
       { ...hike('a', 'P1', 5, 1000, 5000), difficulty: 'moderate', route_type: 'loop' },
