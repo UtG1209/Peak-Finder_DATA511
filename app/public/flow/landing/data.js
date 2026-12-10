@@ -562,6 +562,42 @@ window.PF_DATA = {
    "license": "CC BY-SA",
    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:The_General_Sherman_tree_-_Sequoia_National_Park_(33241877800).jpg"
+  },
+  {
+   "id": "old-rag",
+   "name": "Old Rag Circuit",
+   "park": "Shenandoah National Park",
+   "state": "VA",
+   "diff": "hard",
+   "photo": "../../photos/old-rag.jpg",
+   "author": "Acroterion",
+   "license": "CC BY-SA",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_Rag_summit_from_Skyline_Drive_VA1.jpg"
+  },
+  {
+   "id": "santa-elena-canyon",
+   "name": "Santa Elena Canyon",
+   "park": "Big Bend National Park",
+   "state": "TX",
+   "diff": "easy",
+   "photo": "../../photos/santa-elena-canyon.jpg",
+   "author": "Daniel Schwen",
+   "license": "CC BY-SA",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+   "page": "https://commons.wikimedia.org/wiki/File:USA_Santa_Elena_Canyon_TX.jpg"
+  },
+  {
+   "id": "garfield-peak",
+   "name": "Garfield Peak",
+   "park": "Crater Lake National Park",
+   "state": "OR",
+   "diff": "moderate",
+   "photo": "../../photos/garfield-peak.jpg",
+   "author": "Markgorzynski",
+   "license": "CC BY-SA",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Crater_Lake_Hikers_on_the_Garfield_Peak_Trail.jpg"
   }
  ],
  "hist_q1": {
@@ -586,7 +622,10 @@ window.PF_DATA = {
    46,
    58.7,
    38.3,
-   66
+   66,
+   49.5,
+   78,
+   33.3
   ],
   "smoky": [
    0,
@@ -609,7 +648,10 @@ window.PF_DATA = {
    0.2,
    0,
    0.3,
-   7.4
+   7.4,
+   0,
+   0.1,
+   1.2
   ],
   "wet": [
    16.7,
@@ -632,11 +674,14 @@ window.PF_DATA = {
    29,
    16.7,
    33.5,
-   18.6
+   18.6,
+   20.1,
+   1.3,
+   44.2
   ]
  },
- "count": 21,
- "parks": 15,
+ "count": 24,
+ "parks": 18,
  "profile": {
   "name": "Half Dome",
   "points": [
