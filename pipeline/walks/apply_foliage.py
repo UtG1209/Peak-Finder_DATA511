@@ -130,7 +130,7 @@ def apply(walk_id, dry=False, force=False):
         print(f"  {n}: alpha {paint[n]['alpha']}, " + (f"band {paint[n]['band_m']} m, colours {paint[n]['colour_a']}..{paint[n]['colour_b']}"
                                                        if "band_m" in paint[n] else "no tint (grading only)") + f", paint {paint[n]['paint']}")
     m = json.loads((WALKS / "manifest.json").read_text())
-    budget, legacy = m.get("size_budget_mb", 30), m["walks"][walk_id].get("legacy")
+    budget, legacy = m.get("size_budget_mb", 45), m["walks"][walk_id].get("legacy")
     after = dir_bytes(wdir) - removed + sum(map(len, new_tiles.values()))
     msg = f"  size {dir_bytes(wdir) / 1048576:.1f} MB -> {after / 1048576:.1f} MB (budget {budget} MB{', legacy: exempt' if legacy else ''})"
     print(msg)

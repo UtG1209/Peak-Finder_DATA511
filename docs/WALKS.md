@@ -35,7 +35,7 @@ Read `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md` and `LESSONS_LEARNED.md` 
 | C1 | Structure | Every file the page names exists, the route parses | no missing files |
 | C2 | Credits, seasons and navigation | USGS, Terrain Tiles, OpenStreetMap, Commons credited; "illustrative"; four seasons; `?season=`; Back button, the **layout fix block** (`walkTextFix`) the **clouds-off block** (`walkNoClouds`) the **credits-hidden block** (`walkNoCredits`; the credit text stays in the HTML) and the **end block** (`walkEndCentred`), see Rules | all present |
 | C3 | Route vs the hike | Start near the trailhead, end near the end point, length vs NPS (0.6 to 1.15), highest point vs NPS (10%) | strict when data is real, loose while fake |
-| C4 | Size budget | **30 MB or less after optimization** per walk (aim for 25; since 2026-12-02 the original three are inside it too), no file over 5 MB | within budget |
+| C4 | Size budget | **45 MB or less after optimization** per walk (aim for 35; raised from 30 on 2026-12-09), all of `walks/` at most 800 MB (`total_budget_mb`), no file over 5 MB | within budget |
 | C5 | Season photos | Real photos per season (others borrow one, and the page says so) | counts reported |
 | D1 | Copy | `output/<trail>/` to `walks/<walk>/` | files copied |
 | D1b | Optimize | `optimize_walk.py`: elevation tiles and season overlays to **lossless** WebP, one shared copy of the clouds; every tile checked against the original | pixel-exact; page references re-checked |
@@ -65,7 +65,7 @@ python3 -m unittest discover -s pipeline/walks -v                 # unit tests o
 - **CI** (`walks` job): the unit tests and `--verify-all`; plus the performance budget that fails if the first screen ever references `walks/`.
 
 ## Rules
-1. Walks are **30 MB or less after optimization, aim for 25** (GitHub Pages stops at 1 GB for the whole site; see `docs/DECISIONS.md`, "Walks: size and hosting"). Elevation tiles, imagery and photos are never lowered in quality. Season overlays are lossless first; `--season-lossy` (q95, only where PSNR >= 45 dB and SSIM >= 0.985) is allowed only when lossless cannot fit the budget, and the walk's `BUILD_REPORT.md` says so (North Cascades is the one case, decided 2026-12-02).
+1. Walks are **45 MB or less after optimization, aim for 35** (raised from 30 on 2026-12-09; `--verify-all` also caps all of `walks/` at 800 MB) (GitHub Pages stops at 1 GB for the whole site; see `docs/DECISIONS.md`, "Walks: size and hosting"). Elevation tiles, imagery and photos are never lowered in quality. Season overlays are lossless first; `--season-lossy` (q95, only where PSNR >= 45 dB and SSIM >= 0.985) is allowed only when lossless cannot fit the budget, and the walk's `BUILD_REPORT.md` says so (North Cascades is the one case, decided 2026-12-02).
 2. A walk exists only if it is in `walks/manifest.json` and its report checklist is ticked. Commit `BUILD_REPORT.md` with the walk.
 3. Never hand-edit `featured` or `walk_path` in app data: they come from the manifest.
 4. Photos: Public domain, CC0, CC BY, CC BY-SA from Wikimedia Commons only, always credited.

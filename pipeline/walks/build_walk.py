@@ -53,7 +53,7 @@ PLAN = [
     ("C1", "Structure", "Every file the page names exists (photos, clouds); tile folders are not empty; the route profile parses.", "no missing files", False),
     ("C2", "Credits, seasons and navigation", "The page credits USGS, Terrain Tiles, OpenStreetMap and Wikimedia Commons, reads ?season= and optional ?back=/?times=, and has a keyboard-visible return link.", "all strings, query handlers and controls present", False),
     ("C3", "Route vs the hike", "Compares the walk's own route with the hike in app data: start near the trailhead, end near the end point, length vs the NPS length, highest point vs the NPS elevation.", "within 300 m, or within an accepted offset recorded in walks/manifest.json", False),
-    ("C4", "Size budget", "Total size must be within the manifest budget (30 MB after lossless optimization) for new walks; the 3 original walks are exempt; no single file over 5 MB. Pages publishes at most 1 GB for the whole site.", "size within budget", False),
+    ("C4", "Size budget", "Total size must be within the manifest budget (45 MB after lossless optimization) for new walks; the 3 original walks are exempt; no single file over 5 MB. Pages publishes at most 1 GB for the whole site, so --verify-all also caps all of walks/ at the manifest total_budget_mb.", "size within budget", False),
     ("C5", "Season photos", "Counts real photos per season; seasons without one borrow another season (the page says so). Reported, never hidden.", "counts reported", False),
     ("D1", "Copy into walks/", "Copies output/<trail>/ to walks/<walk>/ (without screenshots).", "files copied", False),
     ("D1b", "Optimize (lossless)", "Runs optimize_walk.py on the copy: elevation tiles to lossless WebP (pixel-exact, verified per file), season overlays to lossless WebP, one shared copy of the cloud images in walks/_shared/. Never lowers quality; never prunes tiles.",
@@ -505,7 +505,7 @@ def cmd_build(a) -> int:
     phase_integrate(run, trail, walk_id, hike, cfg, a.force, copy=True)
     if run.failed:
         return 1
-    phase_verify(run, WALKS / walk_id, hike, legacy=False, budget_mb=load_manifest().get("size_budget_mb", 30))
+    phase_verify(run, WALKS / walk_id, hike, legacy=False, budget_mb=load_manifest().get("size_budget_mb", 45))
     if run.failed:
         print("\nVerification failed: the walk was copied to walks/%s/ but is NOT added to the manifest. Fix it and re-run with --force." % walk_id)
         write_report(run, trail, walk_id, hike, "build (failed verification)")
@@ -541,6 +541,13 @@ def write_failure_note(run: Run, trail: str, walk_id: str) -> None:
     print(f"\nStopped. Everything the kit downloaded is cached in pipeline/trail_kit/cache/{trail}/; re-running continues where it stopped.")
 
 
+def total_walks_check(budget_mb: float) -> tuple[bool, str]:
+    """All of walks/ together (GitHub Pages publishes at most 1 GB for the whole site, app included)."""
+    st = dir_stats(WALKS)
+    ok = st["bytes"] <= budget_mb * 1024 * 1024
+    return ok, f"{'PASS' if ok else 'FAIL'} walks/ total {mb(st['bytes'])} (cap {budget_mb:g} MB, manifest total_budget_mb)"
+
+
 def cmd_verify(walk_id: str, write_files: bool, run_tests: bool) -> Run | None:
     m = load_manifest()
     entry = m["walks"].get(walk_id)
@@ -550,7 +557,7 @@ def cmd_verify(walk_id: str, write_files: bool, run_tests: bool) -> Run | None:
     run = Run(walk_id, entry["hike_id"])
     print(f"\nVerifying walk '{walk_id}' (hike '{entry['hike_id']}')")
     hike = load_hike(entry["hike_id"])
-    phase_verify(run, WALKS / walk_id, hike, bool(entry.get("legacy")), m.get("size_budget_mb", 30))
+    phase_verify(run, WALKS / walk_id, hike, bool(entry.get("legacy")), m.get("size_budget_mb", 45))
     if write_files and hike and not run.failed:
         cfg = load_json(KIT / "trails" / f"{entry['kit_trail']}.json")
         write_profile(run, walk_id, cfg, hike)
@@ -592,6 +599,9 @@ def main(argv=None) -> int:
         for wid in load_manifest()["walks"]:
             r = cmd_verify(wid, write_files=False, run_tests=False)
             bad += 1 if (r is None or r.failed) else 0
+        ok, msg = total_walks_check(load_manifest().get("total_budget_mb", 800))
+        print("\n" + msg)
+        bad += 0 if ok else 1
         print("\nAll walks verified." if not bad else f"\n{bad} walk(s) failed verification.")
         return 1 if bad else 0
     if a.verify:
