@@ -294,7 +294,7 @@
       })
     }
     var fit = ranked.filter(function (x) { return x.fits }).length
-    $('fitCount').innerHTML = '<b class="num-s">' + fit + '</b> of 23 hikes fit Q' + S.q + ' <span>typical, past years</span>'
+    $('fitCount').innerHTML = '<b class="num-s">' + fit + '</b> of ' + HIKES.length + ' hikes fit Q' + S.q + ' <span>typical, past years</span>'
   }
 
   /* ---------- the ring: SVG built once, the picker group rebuilt when the matches change ---------- */

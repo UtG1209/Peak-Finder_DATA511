@@ -2,7 +2,7 @@
 //   node scripts/make-flow-data.mjs          write the three files (npm run flow:data)
 //   node scripts/make-flow-data.mjs --check  fail when their hike ids differ from hikes.json (part of npm run check)
 // The lower-48 outline (us, map) is static geometry: it is carried over from the current random/data.js.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import vm from 'node:vm'
@@ -47,6 +47,26 @@ export function checkIds(hikeIds = read('hikes.json').map((h) => h.id)) {
   const stray = ids.landingPicks.filter((id) => !hikeIds.includes(id))
   if (stray.length) problems.push(`landing hikes not in hikes.json: ${stray.join(', ')}`)
   return problems
+}
+
+/** Literal "NN hikes" / "NN parks" counts in flow source files that differ from hikes.json (data.js files are generated, skipped). */
+export function checkCounts(hikeCount, parkCount, files = flowTextFiles()) {
+  const problems = []
+  for (const [name, text] of files) {
+    for (const m of text.matchAll(/\b(\d+)\s+(?:national\s+|nat\.\s+)?(hikes|parks)\b/gi)) {
+      const want = m[2].toLowerCase() === 'hikes' ? hikeCount : parkCount
+      if (Number(m[1]) !== want) problems.push(`${name} says "${m[0]}", hikes.json has ${want}`)
+    }
+  }
+  return problems
+}
+
+function flowTextFiles(dir = FLOW) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name)
+    if (e.isDirectory()) return flowTextFiles(p)
+    return /\.(js|html)$/.test(e.name) && e.name !== 'data.js' ? [[p.slice(FLOW.length + 1), readFileSync(p, 'utf8')]] : []
+  })
 }
 
 const r1 = (n) => Math.round(n * 10) / 10
@@ -145,7 +165,8 @@ export async function build() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--check')) {
-    const problems = checkIds()
+    const hk = read('hikes.json')
+    const problems = [...checkIds(), ...checkCounts(hk.length, new Set(hk.map((h) => h.park_code)).size)]
     if (problems.length) {
       console.error(`Flow data is out of step with hikes.json (run npm run flow:data):\n  ${problems.join('\n  ')}`)
       process.exit(1)
