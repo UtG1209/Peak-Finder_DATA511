@@ -15,10 +15,8 @@ skyline-trail,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,j
 ryan-mountain,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,osm
 emerald-lake,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,walk
 inspiration-point,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps
-cadillac-north-ridge,nps,nps,usgs,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,gnis
 alum-cave-leconte,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,neighbour county (aqi_county_override.csv),nps,nps
 clingmans-dome,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps
-anhinga-trail,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,osm
 zion-narrows,nps,nps,nps,usgs,override,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm
 longs-peak,nps,nps,usgs,nps,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,osm,osm
 general-sherman-tree,nps,nps,nps,usgs,formula,judgement,judgement,judgement,judgement,judgement,commons,pipeline,pipeline,nps,nps

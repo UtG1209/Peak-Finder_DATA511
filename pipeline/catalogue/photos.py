@@ -45,7 +45,6 @@ SKIP = {"angels-landing", "bright-angel-trail", "cascade-pass-sahale"}  # alread
 QUERY_OVERRIDES = {
     "navajo-loop-queens-garden": "Navajo Loop Bryce Canyon",
     "lady-bird-johnson-grove": "Lady Bird Johnson Grove",
-    "cadillac-north-ridge": "Cadillac Mountain Acadia",
     "old-rag": "Old Rag Mountain",
     "zion-narrows": "Zion Narrows",
     "longs-peak": "Longs Peak",
