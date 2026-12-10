@@ -65,7 +65,7 @@ def foliage_sources():
         return []
     doc = json.loads(FOLIAGE_FILE.read_text(encoding="utf-8"))
     out = []
-    for key, source in (("source_nlcd", doc["sources"][0]), ("source_modis", doc["sources"][1])):
+    for key, source in zip(("source_nlcd", "source_modis", "source_pheno"), doc["sources"]):
         dates = [w[key]["as_of"] for w in doc["walks"].values() if w.get(key, {}).get("as_of")]
         if dates:
             out.append((source["name"] + " (3D walk season colours)", source["url"], max(dates)))
