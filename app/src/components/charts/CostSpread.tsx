@@ -18,7 +18,8 @@ interface Props {
   /** The mode the "What if" panel has chosen: its bar is the one the hero figure describes. */
   mode: string
   selectedQuarter: Quarter
-  selectedCosts: Record<TravelMode, TripCost> | null
+  /** The selected quarter's cost per offered mode (fly is left out when it is not offered). */
+  selectedCosts: Partial<Record<TravelMode, TripCost>> | null
 }
 
 const pct = (n: number) => `${(n * 100).toFixed(1)}%`
@@ -85,7 +86,7 @@ export function CostSpread({ rows, modes, mode, selectedQuarter, selectedCosts }
 
   const mine = modes.find((m) => m.mode === mode) ?? modes[0]
   const other = modes.find((m) => m !== mine)
-  const max = Math.max(1, ...(selectedCosts ? [selectedCosts.fly.total, selectedCosts.drive.total] : [0]))
+  const max = Math.max(1, ...Object.values(selectedCosts ?? {}).map((c) => c.total))
   const axis = scaleLinear().domain([0, max]).nice(4)
   const axisTicks = ticks(0, axis.domain()[1], plotW < 420 ? 2 : 4)
   const top = axis.domain()[1]
@@ -120,9 +121,10 @@ export function CostSpread({ rows, modes, mode, selectedQuarter, selectedCosts }
         <div className="sp-grid" aria-hidden="true" ref={plotRef}>
           {axisTicks.map((t) => <span key={t} style={{ left: `${(t / top) * 100}%` }}><em>{usd(t)}</em></span>)}
         </div>
-        {selectedCosts ? <ul className="sp-stacks" aria-label={`Q${selectedQuarter} trip cost, stacked by part, for flying and for driving`}>
+        {selectedCosts ? <ul className="sp-stacks" aria-label={`Q${selectedQuarter} trip cost, stacked by part, for ${modes.map((m) => (m.mode === 'fly' ? 'flying' : 'driving')).join(' and for ')}`}>
           {modes.map((m) => {
             const cost = selectedCosts[m.mode]
+            if (!cost) return null
             const values: Record<SpreadPart, number> = { transport: cost.transport, lodging: cost.lodging, food: cost.food, activity: cost.activity, buffer: cost.buffer }
             const segs = SPREAD_ORDER.map((k) => {
               const v = values[k]

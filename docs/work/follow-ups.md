@@ -12,11 +12,11 @@ Items marked **Decision** need the team's answer.
 
 ## Accepted limits (data)
 
-- **No fare: Cadillac North Ridge from Seattle, Q1.** DOT Table 6 has no Seattle to Bangor market, so the trip is drive-only (fare $0, the fare source says so). Team answer 2026-12-02.
+- **Old Rag and Garfield Peak weather** come from stations below the summit: Sperryville (10.9 km, about 2,500 ft lower than the 3,258 ft high point) and Crater Lake NPS headquarters (1.5 km, about 1,570 ft lower). Kept with a caveat on About, like Sequoia.
 - **Moro Rock and General Sherman weather** comes from the Lemon Cove station, about 30 km away and about 6,000 ft lower, so the typical high (102°F in July) is a foothills value. Team answer 2026-12-02: keep it with a caveat.
 - **Closed months:** NPS gives no dates for Glacier (Highline, Grinnell: "closed for the season"), and the Narrows closes when the river runs over 150 CFS, so no closed months are recorded for these.
 - **Weak figures:** net gains (summit minus trailhead) for Fairy Falls (54 ft), Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak; the Highline top (7,273 ft) comes from the route; Moro Rock's summit is USGS (6,711 ft), because the NPS page's "6,275 ft" is a digit swap.
-- **Profiles:** Cadillac North Ridge (scale 1.30) and Glacier Highline (1.21) use a documented scale because the OSM route is far from the NPS length. All 23 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
+- **Profiles:** Glacier Highline (scale 1.21) uses a documented scale because the OSM route is far from the NPS length. All 24 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
 - **Rental car** is one national figure per quarter (mean of Avis and Hertz Americas revenue per day); the releases do not break out taxes and airport fees.
 - **Not modelled:** optional boats (Many Glacier, Jenny Lake) and permit fees charged only when a permit is awarded (Angels Landing $3 a person, Half Dome $10 a person). The Smokies' $5 daily parking tag is the entry fee for the hike day; a longer stay may need the $15 weekly tag.
 
@@ -28,9 +28,12 @@ Items marked **Decision** need the team's answer.
 
 ## Other open items
 
+- Trail times are walking pace from slope only (Tobler). For Old Rag NPS gives 7 h 30 min because of the rock scramble, far above the app's time, so the app time is a lower bound (said on About; no correction factor).
+- Old Rag from Washington DC (DCA) shows airport JFK with a "Flying via JFK takes longer" line (older behaviour, not fixed).
+- `TrailSection.tsx` calls the far end of every out-and-back hike "the summit", wrong for Santa Elena Canyon (older behaviour, not fixed).
 - Stop photos on the trail chart: 66 stops of the priority hikes have none (overflow O1); the page says so in words.
 - Labels "Start" and "Back" overlap under the daylight bar of the trail chart on short hikes (cosmetic).
-- Walk photos: only summer photos are real for the newer walks; other seasons borrow one and the page says so. Cadillac and Alum Cave start photos are near the trailhead, not at it (the captions say so).
+- Walk photos: only summer photos are real for the newer walks; other seasons borrow one and the page says so. Alum Cave start photos are near the trailhead, not at it (the captions say so).
 - Walk routes: Clingmans Dome 1.02 km against NPS 0.8 km one way (the OSM path starts at the south end of the lot); Longs Peak 10.4 km against NPS 12.1 km (OSM does not map the Homestretch); the Emerald Lake walk ends at the lakeshore, 125 m from the lake-centre end point.
 - CI `pipeline` job: EPA and NPS tests download their raw files on a cold cache; weather tests use committed fixtures.
 

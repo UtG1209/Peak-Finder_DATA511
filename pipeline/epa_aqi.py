@@ -8,6 +8,7 @@ Run from the repo root:  .venv/Scripts/python.exe pipeline/epa_aqi.py
 Output: data/processed/aqi.json
 """
 
+import csv
 import json
 import sys
 import zipfile
@@ -16,11 +17,15 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+import stage_io
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw" / "epa"
 COUNTY_CACHE = ROOT / "data" / "raw" / "fcc" / "counties.json"
 OUT_FILE = ROOT / "data" / "processed" / "aqi.json"
 HIKES_FILE = ROOT / "app" / "public" / "data" / "hikes.json"
+# Hand-kept: hikes whose trailhead county has no usable PM2.5 record use a neighbouring county's (reason per row).
+OVERRIDE_FILE = ROOT / "pipeline" / "catalogue" / "aqi_county_override.csv"
 
 AIRDATA_URL = "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_{year}.zip"
 FCC_URL = "https://geo.fcc.gov/api/census/area"
@@ -106,6 +111,19 @@ def month_summary(table, fips, month):
     }
 
 
+def county_overrides():
+    """hike id -> {fips, name} of the county used instead of the trailhead's, from aqi_county_override.csv."""
+    with OVERRIDE_FILE.open(encoding="utf-8", newline="") as handle:
+        return {row["id"]: {"fips": row["fips"], "name": row["name"]} for row in csv.DictReader(handle)}
+
+
+def coverage(table, fips):
+    """(days reported, PM2.5-defined days, share of all days) over the typical years."""
+    typical = table[(table["fips"] == fips) & table["date"].dt.year.isin(TYPICAL_YEARS)]
+    total = sum(366 if year % 4 == 0 else 365 for year in TYPICAL_YEARS)
+    return len(typical), int((typical["parameter"] == SMOKE_POLLUTANT).sum()), len(typical) / total
+
+
 def has_data(table, fips):
     typical = table[(table["fips"] == fips) & table["date"].dt.year.isin(TYPICAL_YEARS)]
     return len(typical) > 0
@@ -113,11 +131,17 @@ def has_data(table, fips):
 
 def build(hikes):
     counties = {}
+    overrides = county_overrides()
     for hike in hikes:
         trailhead = hike["trailhead"]
-        counties[hike["id"]] = county_for(trailhead["lat"], trailhead["lon"])
+        counties[hike["id"]] = overrides.get(hike["id"]) or county_for(trailhead["lat"], trailhead["lon"])
 
     table = load_counties({county["fips"] for county in counties.values()})
+    for county in {c["fips"]: c for c in counties.values()}.values():
+        days, pm_days, share = coverage(table, county["fips"])
+        flag = "  UNDER 80%" if share < 0.8 else ""
+        flag += "  NO PM2.5 DAYS" if pm_days == 0 else ""
+        print(f"{county['name']}: {days} days reported ({share:.0%}), {pm_days} PM2.5-defined{flag}")
 
     result = {}
     for hike in hikes:
@@ -133,8 +157,8 @@ def build(hikes):
 
 
 def main():
-    hikes = json.loads(HIKES_FILE.read_text(encoding="utf-8"))
-    wanted = sys.argv[1:]
+    hikes_file, wanted = stage_io.parse(sys.argv[1:], HIKES_FILE)
+    hikes = json.loads(hikes_file.read_text(encoding="utf-8"))
     if wanted:
         hikes = [hike for hike in hikes if hike["id"] in wanted]
 
@@ -143,8 +167,7 @@ def main():
         "typical_years": "2015-2024, excluding 2020",
         "hikes": build(hikes),
     }
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FILE.write_text(json.dumps(output, indent=1), encoding="utf-8")
+    stage_io.write_merged(OUT_FILE, output, "hikes", wanted)
     print(f"Wrote {OUT_FILE.relative_to(ROOT)}")
 
 

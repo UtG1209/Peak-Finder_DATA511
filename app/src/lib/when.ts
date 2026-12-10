@@ -11,7 +11,9 @@ type WhenFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'unit
 const CROWD_LIMIT = ['quiet', 'moderate', 'busy']
 const LEFT_OUT: Record<string, string> = { temp: 'temperature', wet: 'wet days', smoky: 'smoky days', crowd: 'crowds' }
 const n1 = (n: number) => String(Number(n.toFixed(1)))
-const days = (n: number) => `${n1(n)} ${Number(n1(n)) === 1 ? 'day' : 'days'}`
+/** Day counts (smoky, wet, heat, snow) are averages over past years, so they come as decimals (0.2 = about one year in five). We show the next whole day up: 0 stays 0, anything above 0 is at least 1. */
+export const dayUp = (n: number) => Math.ceil(n - 1e-9)
+const days = (n: number) => `${dayUp(n)} ${dayUp(n) === 1 ? 'day' : 'days'}`
 
 export interface QuarterWhy {
   /** Short line on the card: the limiting factor with its typical value, or the quarter in two words when everything fits. */
@@ -56,14 +58,14 @@ export function quarterWhy(result: MatchResult, months: HikeMonth[], f: WhenFilt
       const limit = (worst.key === 'smoky' ? f.smoke : f.rain) ?? [v, v]
       if (worst.below) {
         return {
-          why: `Few ${word} days: ${days(v)}, ${n1(d)} under your minimum`,
-          clause: `has ${days(v)} ${word}, ${n1(d)} under your minimum of ${limit[0]}`,
+          why: `Few ${word} days: ${days(v)}, ${dayUp(d)} under your minimum`,
+          clause: `has ${days(v)} ${word}, ${dayUp(d)} under your minimum of ${limit[0]}`,
           leftOut,
         }
       }
       return {
-        why: `${worst.key === 'smoky' ? 'Smoky' : 'Wet'}: ${days(v)}, ${n1(d)} past your limit`,
-        clause: `has ${days(v)} ${word}, ${n1(d)} past your limit of ${limit[1]}`,
+        why: `${worst.key === 'smoky' ? 'Smoky' : 'Wet'}: ${days(v)}, ${dayUp(d)} past your limit`,
+        clause: `has ${days(v)} ${word}, ${dayUp(d)} past your limit of ${limit[1]}`,
         leftOut,
       }
     }
@@ -107,7 +109,7 @@ export interface HazardChip {
 
 const span = (ms: number[]) =>
   ms.length > 1 && ms[ms.length - 1] - ms[0] === ms.length - 1 ? `${MONTH_NAMES[ms[0] - 1]} to ${MONTH_NAMES[ms[ms.length - 1] - 1]}` : list(ms.map((m) => MONTH_NAMES[m - 1]))
-const counts = (xs: number[]) => list(xs.map(n1))
+const counts = (xs: number[]) => list(xs.map((x) => String(dayUp(x))))
 
 /** One amber chip per hazard over the year: "Heat: 13, 20 and 11 days at or above 100°F, Jun to Aug". */
 export function hazardChips(year: HikeMonth[], units: Units): HazardChip[] {
@@ -131,7 +133,7 @@ export function monthWords(m: HikeMonth, u: Units) {
   return {
     high: m.tmax_p50 === null ? 'No station within 50 km' : `High ${fmtTemp(m.tmax_p50, u)}${m.tmax_p25 !== null && m.tmax_p75 !== null ? ` (${fmtTempRange(Math.round(m.tmax_p25), Math.round(m.tmax_p75), u)})` : ''}`,
     crowd: `Crowds ${band}, ${m.crowd_level.toFixed(2)} of the busiest month`,
-    days: m.wet_days === null ? `${n1(m.smoky_days)} smoky days, no rain data` : `${n1(m.smoky_days)} smoky, ${n1(m.wet_days)} wet days`,
+    days: m.wet_days === null ? `${dayUp(m.smoky_days)} smoky days, no rain data` : `${dayUp(m.smoky_days)} smoky, ${dayUp(m.wet_days)} wet days`,
     light: `${m.daylight_hr.toFixed(1)} h daylight`,
   }
 }

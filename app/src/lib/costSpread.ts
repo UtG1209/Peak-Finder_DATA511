@@ -51,10 +51,10 @@ export function partSpreads(costs: (TripCost | null)[]): SpreadRow[] | null {
 /** Fly and Drive, each over the four quarters: the transport part and the whole trip. */
 export interface ModeSpread { mode: TravelMode; label: string; transport: Spread; total: Spread; parts: Record<SpreadPart, Spread> }
 
-export function modeSpreads(rows: (CostRow | null)[], p: Omit<TripParams, 'mode'>): ModeSpread[] {
+export function modeSpreads(rows: (CostRow | null)[], p: Omit<TripParams, 'mode'>, modes: readonly TravelMode[] = ['fly', 'drive']): ModeSpread[] {
   const have = rows.flatMap((r, i) => r ? [{ row: r, quarter: (i + 1) as Quarter }] : [])
   if (!have.length) return []
-  return (['fly', 'drive'] as const).map((mode) => {
+  return modes.map((mode) => {
     const costs = have.map(({ row }) => tripCost(row, { ...p, mode }))
     const quarters = have.map(({ quarter }) => quarter)
     const parts = Object.fromEntries(SPREAD_ORDER.map((k) => [k, spreadOf(costs.map((c) => c[k]), quarters)!])) as Record<SpreadPart, Spread>

@@ -15,7 +15,7 @@ import { bestQuarter, computeMatch, quarterValues } from '../../models/match'
 import { headline } from '../../models/headline'
 import { CITIES } from '../../lib/cities'
 import { fmtTemp } from '../../lib/units'
-import { tripCost, type TravelMode } from '../../models/cost'
+import { flyOffered, tripCost, type TravelMode } from '../../models/cost'
 import { SelectionProvider } from './selection'
 import { FitSection } from './FitSection'
 import { HikeFacts, HikeHeader } from './HikeHeader'
@@ -60,7 +60,9 @@ function HikePage() {
   const backTo = { pathname: '/', search: `?${new URLSearchParams(window.location.hash.split('?')[1] ?? '').toString()}` }
   const limits = toLimits(filters)
   const travel = hike ? travelFor(index, hike.id, filters.from) : null
-  const mode: TravelMode = modePick ?? travel?.default_mode ?? 'fly'
+  const selectedRow = hike && filters.from ? costFor(index, hike.id, filters.from, filters.q) : null
+  // a picked Fly falls back to the default when fly is not offered for this hike, city and quarter
+  const mode: TravelMode = (modePick === 'drive' || (modePick === 'fly' && flyOffered(travel, selectedRow)) ? modePick : null) ?? travel?.default_mode ?? 'fly'
 
   const matches = useMemo(
     () => (hike ? QUARTERS.map(({ q }) => computeMatch(quarterMonths(index, hike.id, q), travel, limits, limits.budget === null ? null : tripTotal(index, hike.id, filters.from, q, tripOf(filters)))) : []),

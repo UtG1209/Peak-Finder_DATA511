@@ -10,14 +10,15 @@
     "YELL": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/yell/planyourvisit/fees.htm"},
     "BRCA": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/brca/planyourvisit/fees.htm"},
     "MORA": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/mora/planyourvisit/fees.htm"},
-    "ACAD": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/acad/planyourvisit/fees.htm"},
     "SEKI": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/seki/planyourvisit/fees.htm", "note": "Private-vehicle pass is $35 and valid for 1–7 days; covers Sequoia and Kings Canyon."},
     "GRSM": {"entry_fee_vehicle": 5, "url": "https://www.nps.gov/grsm/planyourvisit/fees.htm", "note": "No entrance fee. \"Parking tags are required for all vehicles parking for longer than 15 minutes\": Daily $5, Weekly $15, Annual $40 (page updated 2026-11-19). entry_fee_vehicle is the daily tag for the hike day."},
-    "EVER": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/ever/planyourvisit/basicinfo.htm", "note": "Private-vehicle standard entrance pass is $35 for 7 days."},
     "ROMO": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/romo/planyourvisit/fees.htm", "note": "Private-vehicle 7-day entrance pass is $35; one-day pass is $30."},
     "GRTE": {"entry_fee_vehicle": 35, "url": "https://www.nps.gov/grte/planyourvisit/fees.htm", "note": "NPS API /parks entranceFees: Entrance - Private Vehicle 35.00."},
     "JOTR": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm", "note": "NPS API /parks entranceFees: Entrance - Private Vehicle 30.00."},
-    "CANY": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/cany/planyourvisit/fees.htm", "note": "NPS API /parks entranceFees: Entrance - Private Vehicle 30.00."}
+    "CANY": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/cany/planyourvisit/fees.htm", "note": "NPS API /parks entranceFees: Entrance - Private Vehicle 30.00."},
+    "SHEN": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/shen/planyourvisit/fees.htm", "note": "Private-vehicle 7-day pass is $30 (page updated 2026-09-17, checked 2026-12-09)."},
+    "BIBE": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/bibe/planyourvisit/fees.htm", "note": "Private-vehicle 7-day pass is $30 (page updated 2024-09-23, checked 2026-12-09)."},
+    "CRLA": {"entry_fee_vehicle": 30, "url": "https://www.nps.gov/crla/planyourvisit/fees.htm", "note": "Private-vehicle 7-day pass is $30 in summer (May 22 to Oct 31) and $20 in winter (Nov 1 to May 21); the summer rate is used, the season this trail is walked (page updated 2024-04-22, checked 2026-12-09)."}
   },
   "permits": {
     "angels-landing": {"permit_fee": 6, "url": "https://www.nps.gov/zion/planyourvisit/angels-landing-hiking-permits.htm", "note": "$6 lottery application fee per application; a further $3 per person only if awarded (not modelled)."},
@@ -25,7 +26,6 @@
     "general-sherman-tree": {"permit_fee": 0, "url": "https://www.nps.gov/seki/planyourvisit/fees.htm", "note": "No separate hike permit fee listed for the General Sherman Tree visit."},
     "moro-rock": {"permit_fee": 0, "url": "https://www.nps.gov/seki/planyourvisit/fees.htm", "note": "No separate hike permit fee listed for Moro Rock."},
     "clingmans-dome": {"permit_fee": 0, "url": "https://www.nps.gov/grsm/planyourvisit/fees.htm", "note": "No hike permit fee listed. The $5 daily parking tag is the GRSM entry_fee_vehicle."},
-    "anhinga-trail": {"permit_fee": 0, "url": "https://www.nps.gov/ever/planyourvisit/permits-and-reservations.htm", "note": "No separate permit fee listed for the Anhinga Trail."},
     "emerald-lake": {"permit_fee": 0, "quarterly_permit_fee": {"2": 2, "3": 2}, "url": "https://www.nps.gov/romo/planyourvisit/timed-entry-permit-system.htm", "note": "$2 Recreation.gov processing fee for timed-entry reservations when required during the seasonal program (late May to mid-October); modeled in Q2 and Q3. The reservation is not required for every arrival time."},
     "zion-narrows": {"permit_fee": 0, "url": "https://www.nps.gov/zion/planyourvisit/narrowsbottomup.htm", "note": "This hike is the bottom-up day hike, which does not require a permit. Top-down through-hikes do require a wilderness permit and are not this route."},
     "longs-peak": {"permit_fee": 0, "quarterly_permit_fee": {"2": 2, "3": 2}, "url": "https://www.nps.gov/romo/planyourvisit/timed-entry-permit-system.htm", "note": "$2 Recreation.gov processing fee for timed-entry reservations when required during the seasonal program (late May to mid-October); modeled in Q2 and Q3. The reservation is not required for every arrival time."},
@@ -35,13 +35,15 @@
     "fairy-falls-grand-prismatic": {"permit_fee": 0, "url": "https://www.nps.gov/yell/planyourvisit/fees.htm"},
     "navajo-loop-queens-garden": {"permit_fee": 0, "url": "https://www.nps.gov/brca/planyourvisit/fees.htm"},
     "skyline-trail": {"permit_fee": 0, "url": "https://www.nps.gov/mora/planyourvisit/fees.htm"},
-    "cadillac-north-ridge": {"permit_fee": 0, "url": "https://www.nps.gov/acad/planyourvisit/fees.htm"},
     "delicate-arch": {"permit_fee": 0, "url": "https://www.nps.gov/arch/planyourvisit/index.htm", "note": "Advanced timed-entry reservations are not required at Arches in 2026; no reservation fee is included."},
     "glacier-highline": {"permit_fee": 0, "url": "https://www.nps.gov/glac/planyourvisit/vehicle-reservations2026.htm", "note": "Vehicle reservations are not required in Glacier in 2026; no vehicle reservation fee is included."},
     "grinnell-glacier": {"permit_fee": 0, "url": "https://www.nps.gov/glac/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2026-02-24); \"No vehicle reservations are required in any areas of the park in 2026.\" The optional Many Glacier boat fare is not modelled."},
     "mesa-arch": {"permit_fee": 0, "url": "https://www.nps.gov/cany/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2025-04-18); \"Timed entry reservations are not required to enter the park.\""},
     "alum-cave-leconte": {"permit_fee": 0, "url": "https://www.nps.gov/grsm/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2026-11-19). The $5 daily parking tag is the GRSM entry_fee_vehicle."},
     "inspiration-point": {"permit_fee": 0, "url": "https://www.nps.gov/grte/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2026-06-30); permits are listed only for overnight backpacking, boats and special uses, and \"Reservations are not needed to enter the park.\" The optional Jenny Lake shuttle boat fare is not modelled."},
-    "ryan-mountain": {"permit_fee": 0, "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2026-09-29); the page names only entrance passes, commercial tours and activity fees."}
+    "ryan-mountain": {"permit_fee": 0, "url": "https://www.nps.gov/jotr/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2026-09-29); the page names only entrance passes, commercial tours and activity fees."},
+    "old-rag": {"permit_fee": 0, "quarterly_permit_fee": {"2": 1, "3": 1, "4": 1}, "url": "https://www.nps.gov/thingstodo/old-rag-circuit.htm", "note": "Old Rag day-use ticket, $1, needed from March 1 to November 30 on the Saddle, Ridge and Ridge Access trails (NPS page checked 2026-12-09); modeled in Q2 to Q4, and not in Q1 where it applies to March only. The fee is per person on the Recreation.gov ticket, charged here once per party like the other permit rows."},
+    "santa-elena-canyon": {"permit_fee": 0, "url": "https://www.nps.gov/bibe/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2024-09-23)."},
+    "garfield-peak": {"permit_fee": 0, "url": "https://www.nps.gov/crla/planyourvisit/fees.htm", "note": "No day-hike permit or per-hike fee on the fees page (updated 2024-04-22)."}
   }
 }

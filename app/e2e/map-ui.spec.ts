@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { HIKE_COUNT } from './helpers'
 
 // The canvas map follows the theme, has accessible controls, and a missing WebGL never blanks the page.
 const URL_GO = './#/?from=SEA&q=3&go=1'
@@ -47,7 +48,7 @@ test('toggling the theme recolours the pane and the land on the 2D map, without 
   await page.goto(URL_GO)
   const canvas = page.locator('#mapPane canvas.maplibregl-canvas')
   await expect(canvas).toBeVisible()
-  await expect(page.locator('.ranked li')).toHaveCount(23)
+  await expect(page.locator('.ranked li')).toHaveCount(HIKE_COUNT)
   await page.waitForTimeout(1500)
   await canvas.evaluate((c) => ((c as HTMLElement).dataset.mark = 'same')) // survives only if the canvas is not re-created
 
@@ -97,7 +98,7 @@ test('with WebGL blocked the map pane explains it and the ranked list still work
   await page.goto(URL_GO)
   await expect(page.locator('.map-fail-msg')).toContainText('The map needs WebGL')
   await expect(page.locator('.map-fail-msg')).toContainText('The ranked list on the left can show every hike')
-  await expect(page.locator('.ranked li')).toHaveCount(23)
+  await expect(page.locator('.ranked li')).toHaveCount(HIKE_COUNT)
   await page.locator('.ranked li').first().hover() // the page is alive
   await expect(page.locator('#count')).toBeVisible()
 })

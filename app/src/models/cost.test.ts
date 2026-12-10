@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { costSeaAngelsQ3 } from '../test/fixtures'
-import { tripCost } from './cost'
+import { costSeaAngelsQ3, travelSeaAngels } from '../test/fixtures'
+import { flyOffered, offeredModes, tripCost } from './cost'
 
 describe('tripCost', () => {
   it('Angels Landing from Seattle, Q3, 2 people, 3 nights, flying', () => {
@@ -36,5 +36,22 @@ describe('tripCost', () => {
     const one = tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1, mode: 'fly' })
     expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 0, mode: 'fly' }).total).toBe(one.total)
     expect(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 1.5, mode: 'fly' }).lodging).toBeCloseTo(tripCost(costSeaAngelsQ3, { travellers: 1, nights: 2, mode: 'fly' }).lodging)
+  })
+})
+
+describe('flyOffered', () => {
+  it('offers flying from Seattle to Angels Landing: faster door to door and a fare', () => {
+    expect(flyOffered(travelSeaAngels, costSeaAngelsQ3)).toBe(true)
+    expect(offeredModes(travelSeaAngels, costSeaAngelsQ3)).toEqual(['fly', 'drive'])
+  })
+  it('hides flying for Skyline Trail from Seattle: the drive (2.7 h) beats flying via PDX (6.1 h)', () => {
+    const skyline = { ...travelSeaAngels, hike_id: 'skyline-trail', drive_hr: 2.7, fly_drive_hr: 6.1, airport: 'PDX', default_mode: 'drive' as const }
+    expect(flyOffered(skyline, { ...costSeaAngelsQ3, hike_id: 'skyline-trail' })).toBe(false)
+    expect(offeredModes(skyline, costSeaAngelsQ3)).toEqual(['drive'])
+  })
+  it('hides flying when the quarter has no fare, or there is no travel or cost row', () => {
+    expect(flyOffered(travelSeaAngels, { ...costSeaAngelsQ3, fare_one_way: 0 })).toBe(false)
+    expect(flyOffered(null, costSeaAngelsQ3)).toBe(false)
+    expect(flyOffered(travelSeaAngels, null)).toBe(false)
   })
 })

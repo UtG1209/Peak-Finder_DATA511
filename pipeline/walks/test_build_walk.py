@@ -176,7 +176,7 @@ class Manifest(unittest.TestCase):
                 self.assertIn(h["walk_path"].split("/")[1], m["walks"])
 
     def test_plan_has_every_phase(self):
-        self.assertEqual({p[0][0] for p in bw.PLAN}, set("ABCDE"))
+        self.assertEqual({p[0][0] for p in bw.PLAN}, set("ABCDEF"))
         self.assertEqual(len({p[0] for p in bw.PLAN}), len(bw.PLAN))
 
 
@@ -274,6 +274,15 @@ class SizeBudget(unittest.TestCase):
             with self.subTest(wid):
                 size = bw.dir_stats(bw.WALKS / wid)["bytes"]
                 self.assertLessEqual(size, budget, f"{wid} is {size / 1048576:.1f} MB; budget {m['size_budget_mb']} MB (optimize_walk.py)")
+
+
+class CameraStep(unittest.TestCase):
+    """F1 patches a walk and never fails the build."""
+
+    def test_missing_page_is_a_warning(self):
+        run = bw.Run("x", "x")
+        bw.camera_step(run, Path(tempfile.gettempdir()) / "no_such_walk_camera")
+        self.assertEqual(run.results[-1].status, "WARN")
 
 
 if __name__ == "__main__":

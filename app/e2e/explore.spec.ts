@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { HIKE_COUNT } from './helpers'
 
 // The Explore screen end to end, in a real browser against the production build:
 // quarter changes the count, a bubble opens its hike, Back returns to the same map view,
@@ -44,7 +45,7 @@ const fitCount = async (page: Page) => Number((await page.locator('#count b').in
 
 test('changing the quarter changes the count and the URL', async ({ page }) => {
   await page.goto('./#/?q=1&temp=60-80&go=1')
-  await expect(page.locator('#count')).toContainText('of 23 hikes fit in Q1')
+  await expect(page.locator('#count')).toContainText(`of ${HIKE_COUNT} hikes fit in Q1`)
   const q1 = await fitCount(page)
   await page.locator('.qrow').getByRole('button', { name: /Q3/ }).click()
   await expect(page.locator('#count')).toContainText('in Q3')

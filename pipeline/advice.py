@@ -128,23 +128,6 @@ def glacier_smoke(table):
     )
 
 
-def acadia_fall():
-    acadia = visits("ACAD")
-
-    def fall_share(year):
-        year_total = sum(acadia[(year, month)] for month in range(1, 13))
-        return (acadia[(year, 9)] + acadia[(year, 10)]) / year_total
-
-    return card(
-        "cadillac-north-ridge",
-        "Acadia is quiet once summer ends",
-        f"September and October together carried {100 * fall_share(2010):.1f}% of visits in 2010 and "
-        f"{100 * fall_share(2023):.1f}% in 2023: fall is now a main season.",
-        {"2010": round(fall_share(2010), 3), "2023": round(fall_share(2023), 3)},
-        IRMA,
-    )
-
-
 def seattle_fare():
     fare, year = travel.fare_lookup(travel.dot_rows(), "SEA", "LAS", 3)
     return card(
@@ -164,7 +147,6 @@ def build():
         zion_heat(),
         yosemite_smoke(table),
         glacier_smoke(table),
-        acadia_fall(),
         seattle_fare(),
     ]
 

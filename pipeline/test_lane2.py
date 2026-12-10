@@ -2,8 +2,10 @@
 import csv
 import json
 import re
+import tempfile
 import unittest
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 from lane2_common import ROOT
@@ -11,7 +13,7 @@ from lane2_common import ROOT
 import gas
 import gsa
 from cost import car_by_quarter, lookup_fare_or_drive, permit_fee_for_quarter
-from profiles import build_all, convert_route, profile_config
+from profiles import build_all, convert_route, profile_config, prune_profiles
 from travel import (AIRPORTS, DOT_TABLE6, apply_drive_extras, default_travel_mode, fare_lookup,
                     haversine_m, merge_travel_rows, pick_destination_airport, read_drive_extras)
 
@@ -58,6 +60,12 @@ class TravelTests(unittest.TestCase):
                {"hike_id": "b", "city": "SEA", "drive_hr": 8}]
         updated = [{"hike_id": "a", "city": "SEA", "drive_hr": 5}]
         self.assertEqual(merge_travel_rows(old, updated), [old[1], updated[0]])
+
+    def test_selective_travel_update_drops_rows_of_removed_hikes(self):
+        old = [{"hike_id": "gone", "city": "SEA", "drive_hr": 4},
+               {"hike_id": "b", "city": "SEA", "drive_hr": 8}]
+        updated = [{"hike_id": "a", "city": "SEA", "drive_hr": 5}]
+        self.assertEqual(merge_travel_rows(old, updated, {"a", "b"}), [old[1], updated[0]])
 
 
     def test_drive_extras_add_the_same_hours_to_both_modes(self):
@@ -248,6 +256,16 @@ class ProfileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ProfilePruneTests(unittest.TestCase):
+    def test_profiles_of_hikes_not_in_the_roster_are_deleted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name in ("kept", "gone"):
+                (folder / f"{name}.json").write_text("{}", encoding="utf-8")
+            self.assertEqual([p.stem for p in prune_profiles(folder, {"kept"})], ["gone"])
+            self.assertEqual([p.stem for p in folder.glob("*.json")], ["kept"])
 
 
 class DifficultyTests(unittest.TestCase):

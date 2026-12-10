@@ -343,9 +343,9 @@ function tick() {
   if (Math.abs(target - current) < 0.5) current = target;
   const p = pointAt(current);
   // low-pass the camera heading so it never snaps round (instant under reduced motion)
-  const want = headingAt(current), dBear = ((want - bear + 540) % 360) - 180;
+  const want = headingAt(current) + (window.WalkCam ? WalkCam.yaw : 0), dBear = ((want - bear + 540) % 360) - 180;
   bear = (bear + dBear * (reduce ? 1 : 0.08) + 360) % 360;
-  map.jumpTo({ center: p, bearing: bear, pitch: PITCH, zoom: ZOOM });
+  map.jumpTo({ center: p, bearing: bear, pitch: window.WalkCam ? WalkCam.pitch(PITCH) : PITCH, zoom: ZOOM });
   document.getElementById('status').hidden = true;
   map.getSource('hiker').setData({ type: 'Feature', geometry: { type: 'Point', coordinates: p } });
   const idx = Math.floor(current / 10);
@@ -478,6 +478,9 @@ function tick() {
 })();
 </script>
 <!-- /walk end centred -->
+<!-- walk camera -->
+<script src="../_shared/camera/camera.js?v=2026-12-10.1" defer></script>
+<!-- /walk camera -->
 </body></html>
 <!-- lane2 walk navigation -->
 <script>

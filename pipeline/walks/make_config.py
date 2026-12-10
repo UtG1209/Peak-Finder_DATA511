@@ -69,7 +69,7 @@ def main(spec_path):
             "corridor_m": spec.get("corridor_m", 850),
         },
         "camera": {"pitch": spec.get("pitch", 50), "zoom": spec.get("zoom", 15.2), "scroll_vh": spec.get("scroll_vh", round(km * 450, -1))},
-        "profile_labels": {"start": "Trailhead", "end": spec.get("end_label", "Summit"), "key_stop": {"label": spec.get("end_label", "Summit"), "at_m": spec.get("end_at_m", round(km * 1000))}},
+        "profile_labels": {"start": "Trailhead", "end": spec.get("profile_end_label", spec.get("end_label", "Summit")), "key_stop": {"label": spec.get("end_label", "Summit"), "at_m": spec.get("end_at_m", round(km * 1000))}},
         "profile_checkpoints": spec.get("checkpoints", []),
         "stops": [],
         "look": {"contrast": 0.0},
@@ -87,7 +87,7 @@ def main(spec_path):
         first, last = i == 0, i == len(stops) - 1
         key = "trailhead" if first else "destination" if last else st["key"]
         cfg["stops"].append({
-            "at": 0.01 if first else 0.99 if last else st["at"],
+            "at": 0.01 if first else st.get("at", 0.99) if last else st["at"],  # a last stop may sit within 100 m of the end, so it is not its own checkpoint
             "photo": key,
             "commons_file": st["file"],
             "alt": st["alt"],

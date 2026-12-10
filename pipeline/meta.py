@@ -41,6 +41,8 @@ LOOKUP_SOURCES = [
     ("Avis Budget Group and Hertz quarterly results (rental car revenue per day)", "https://www.sec.gov/edgar/search/", "2026-12-02"),
     ("NPS park fee pages (entrance, permits, parking tags)", "https://www.nps.gov/planyourvisit/fees.htm", "2026-12-02"),
     ("OSRM on OpenStreetMap data (park-road miles OpenRouteService cannot route)", "https://project-osrm.org/", "2026-12-02"),
+    ("EPA AirData monitor and site lists (neighbouring county with a daily PM2.5 monitor, three hikes)",
+     "https://aqs.epa.gov/aqsweb/airdata/download_files.html#Meta", "2026-12-09"),
 ]
 
 # Cost and travel downloads, by their path under data/raw/. OpenRouteService has no raw file on every machine,

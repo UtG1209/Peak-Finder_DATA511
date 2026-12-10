@@ -12,6 +12,7 @@ Phases (docs/WALKS.md explains each step and how to cross-check the result by ha
   C Verify     C1 structure  C2 credits + seasons  C3 route vs the hike's NPS numbers  C4 size budget  C5 season photos
   D Integrate  D1 copy into walks/  D2 manifest  D3 hike-page profile  D5 app tests
   E Report     E1 walks/<walk>/BUILD_REPORT.md with a checklist to cross-check by hand
+  F Camera     F1 camera controls text patch (walks/_shared/camera); never fails the build
 
 Standard library only for everything except phase B (the kit needs pipeline/trail_kit/requirements.txt).
 """
@@ -61,6 +62,8 @@ PLAN = [
     ("D3", "Hike-page profile", "Writes walks/<walk>/profile.json from the walk's own route, in the app's profile shape, so the hike page and the walk agree.", "profile valid", False),
     ("D5", "App tests", "Runs `npm run validate:data` and the app tests (they check the manifest, every walk and the hike links).", "all pass", False),
     ("E1", "Report", "Writes walks/<walk>/BUILD_REPORT.md: what ran, the numbers, and a checklist to cross-check by hand.", "report written", False),
+    ("F1", "Camera controls", "Runs patch_walk_camera.py on the new walk (text patch: 2 hooks + load block). Never fails the build: a page the patch cannot take is reported as DIFFERS (WARN).",
+     "patch applied and current", False),
 ]
 
 
@@ -200,7 +203,7 @@ def compare_with_hike(summary: dict, hike: dict, offsets: dict | None = None) ->
         near("end", "end near end point", d1, hike["end"]["name"])
     nps_one_way = hike["length_mi"] * 1609.344 / (2 if hike["route_type"] == "out-and-back" else 1)
     ratio = summary["length_m"] / nps_one_way
-    out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km one way (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
+    out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km {'one way' if hike['route_type'] == 'out-and-back' else 'loop'} (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
     top_ft = summary["max_elev_m"] / 0.3048
     diff = abs(top_ft - hike["max_elev_ft"]) / hike["max_elev_ft"]
     out.append(("highest point vs NPS", "PASS" if diff <= 0.10 else "WARN", f"route {top_ft:,.0f} ft vs NPS {hike['max_elev_ft']:,} ft ({diff*100:.0f}% apart)"))
@@ -277,7 +280,7 @@ def print_plan(trail_id: str, walk_id: str, hike_id: str, verify_only: bool) -> 
     print(f"\nWalk build plan: kit trail '{trail_id}' -> walks/{walk_id}/ for hike '{hike_id}'")
     print("Nothing below runs until you confirm. Each step prints [ ok ] / [warn] / [FAIL]; any FAIL stops the run.\n")
     phase = ""
-    names = {"A": "A. Prepare", "B": "B. Build (trail kit)", "C": "C. Verify", "D": "D. Integrate", "E": "E. Report"}
+    names = {"A": "A. Prepare", "B": "B. Build (trail kit)", "C": "C. Verify", "D": "D. Integrate", "E": "E. Report", "F": "F. Camera"}
     for sid, title, what, checks, net in PLAN:
         if sid[0] != phase:
             phase = sid[0]
@@ -512,7 +515,26 @@ def cmd_build(a) -> int:
     app_tests(run)
     rp = write_report(run, trail, walk_id, hike, "build")
     run.add("E1", "PASS", str(rp.relative_to(ROOT)))
+    camera_step(run, WALKS / walk_id)
     return finish(run, rp)
+
+
+def camera_step(run: Run, walk_dir: Path) -> None:
+    """F1: add the camera controls to the new walk. Only ever PASS or WARN: this must never fail a walk build."""
+    try:
+        import patch_walk_camera as pc  # same folder, standard library only
+        page = walk_dir / "index.html"
+        html = page.read_text(encoding="utf-8")
+        why = pc.problems(html)
+        if why:
+            run.add("F1", "WARN", f"DIFFERS, page left alone: {'; '.join(why)}")
+            return
+        new = pc.apply_fix(html)
+        if new != html:
+            page.write_text(new, encoding="utf-8", newline="\n")
+        run.add("F1", "PASS", f"patched (shared script {pc.shared_version() or 'version NOT FOUND'})")
+    except Exception as e:  # noqa: BLE001 - any camera problem is a warning, never a failed build
+        run.add("F1", "WARN", f"Camera controls not applied: {e}")
 
 
 def write_failure_note(run: Run, trail: str, walk_id: str) -> None:

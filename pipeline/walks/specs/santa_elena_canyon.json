@@ -1,0 +1,65 @@
+{
+  "id": "santa_elena_canyon",
+  "hike_id": "santa-elena-canyon",
+  "title": "Santa Elena Canyon Trail",
+  "map_label": "A 3D walk from the Rio Grande bank across Terlingua Creek and up the canyon wall into Santa Elena Canyon.",
+  "end_label": "Canyon viewpoint",
+  "pad_wide": 0.03,
+  "scroll_vh": 700,
+  "zoom": 15.6,
+  "snow": {
+    "winter": 9000
+  },
+  "season_patch": {
+    "winter": {
+      "alpha": 0,
+      "paint": {
+        "saturation": -0.05,
+        "contrast": 0.0,
+        "brightness_min": 0.0,
+        "brightness_max": 1.0,
+        "hue": 0
+      }
+    }
+  },
+  "checkpoints": [
+    {
+      "name": "Terlingua Creek crossing",
+      "at": 0.16
+    },
+    {
+      "name": "Climb up the canyon wall",
+      "at": 0.5
+    }
+  ],
+  "stops": [
+    {
+      "file": "Santa Elena canyon, Texas.JPG",
+      "title": "Rio Grande trailhead",
+      "alt": "The Rio Grande flowing out of Santa Elena Canyon between sheer limestone walls.",
+      "text": "The trail starts at the Rio Grande bank. Mexico is on the far side of the river, and the canyon mouth is straight ahead."
+    },
+    {
+      "key": "creek",
+      "at": 0.16,
+      "file": "Santa Elena Canyon Trail.jpg",
+      "title": "Terlingua Creek crossing",
+      "alt": "A gravel bank by the water below the canyon walls at the mouth of Santa Elena Canyon.",
+      "text": "The trail first crosses Terlingua Creek. It can be a gravel bed or a wading crossing, and it is impassable when the creek floods."
+    },
+    {
+      "key": "climb",
+      "at": 0.5,
+      "file": "Hiking on Trail in BIBE.jpg",
+      "title": "Climb up the canyon wall",
+      "alt": "A hiker on the rocky switchback trail above the Rio Grande in Big Bend National Park.",
+      "text": "Switchbacks climb the canyon wall, about 145 feet in all. The river and the desert open up behind you."
+    },
+    {
+      "file": "Santa Elena Canyon (Left Side is United States, Right Side is Mexico), Big Bend National Park, Texas.jpg",
+      "title": "Canyon viewpoint",
+      "alt": "The Rio Grande between the towering walls of Santa Elena Canyon, Mexico on one side and the United States on the other.",
+      "text": "The trail ends where the walls close in above the river. The cliffs rise about 1,500 feet, and this is the turnaround."
+    }
+  ]
+}

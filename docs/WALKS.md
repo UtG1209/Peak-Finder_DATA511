@@ -45,6 +45,7 @@ Read `pipeline/trail_kit/docs/START_HERE_NEW_TRAIL.md` and `LESSONS_LEARNED.md` 
 | D5 | App tests | `npm test`: schemas, manifest, every walk, hike links, route equals profile | all pass |
 | D6 | Hero clip (**manual**, not run by `build_walk.py`) | `python3 pipeline/walks/make_clip.py <hike-id>` records the 8 s loop from the real walk page into `app/public/clips/` and refreshes `clips.json`; follow `docs/WALK_CLIPS.md` and look at the contact sheet | 3 files per hike, each video file at most 1.5 MB, `npm run check` (clips rules) green |
 | E1 | Report | `walks/<walk>/BUILD_REPORT.md`: what ran, numbers, **checklist to cross-check by hand** | written |
+| F1 | Camera controls | `patch_walk_camera.py` on the new walk (2 hooks + load block: look left or right, tilt up or down, reset; shared script `walks/_shared/camera/camera.js`) | never `[FAIL]`: a page the patch cannot take is `[warn] ... DIFFERS` and the build still passes |
 
 Any `[FAIL]` stops the run (the kit's downloads stay cached, so a re-run continues where it stopped). A failed verification copies the walk but does **not** add it to the manifest.
 

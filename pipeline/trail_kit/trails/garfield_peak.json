@@ -1,0 +1,229 @@
+{
+  "id": "garfield_peak",
+  "title": "Rim Village to Garfield Peak Walk",
+  "hike_name": "Rim Village to Garfield Peak",
+  "brand": "Peak Finder · Trail walk",
+  "map_label": "A 3D walk from Rim Village up the Crater Lake rim to Garfield Peak.",
+  "park": "Crater Lake National Park, OR",
+  "start": {
+    "name": "Garfield Peak Trailhead (Rim Village)",
+    "lat": 42.9098,
+    "lon": -122.14104
+  },
+  "end": {
+    "name": "Garfield Peak",
+    "lat": 42.90418,
+    "lon": -122.12297
+  },
+  "gap_bridge_m": 80,
+  "osm_bbox": [
+    -122.15904,
+    42.89218,
+    -122.10497,
+    42.9218
+  ],
+  "bounds": {
+    "wide": [
+      -122.19104,
+      42.86418,
+      -122.07297,
+      42.9498
+    ],
+    "mid": [
+      -122.17704,
+      42.87518,
+      -122.08697,
+      42.9388
+    ],
+    "core": [
+      -122.16704,
+      42.88418,
+      -122.09697,
+      42.9298
+    ],
+    "corridor_m": 850
+  },
+  "camera": {
+    "pitch": 50,
+    "zoom": 15.2,
+    "scroll_vh": 1300.0
+  },
+  "profile_labels": {
+    "start": "Trailhead",
+    "end": "Garfield Peak",
+    "key_stop": {
+      "label": "Garfield Peak",
+      "at_m": 2780
+    }
+  },
+  "profile_checkpoints": [
+    {
+      "name": "Rim switchbacks",
+      "at": 0.5
+    }
+  ],
+  "stops": [
+    {
+      "at": 0.01,
+      "photo": "trailhead",
+      "commons_file": "Crater Lake Garfield Peak Trail View of Rim Village.jpg",
+      "alt": "Rim Village and Crater Lake Lodge seen from the Garfield Peak Trail.",
+      "eyebrow": "Start · Rim Village Trailhead",
+      "title": "Rim Village Trailhead",
+      "text": "The route starts at Rim Village beside Crater Lake Lodge, about 7,100 feet up on the caldera rim.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "trailhead"
+      }
+    },
+    {
+      "at": 0.5,
+      "photo": "rim",
+      "commons_file": "Crater Lake Garfield Peak Trail View East.jpg",
+      "alt": "The caldera rim and Crater Lake seen east from the Garfield Peak Trail.",
+      "eyebrow": "Rim switchbacks",
+      "title": "Rim switchbacks",
+      "text": "The trail climbs the rim in switchbacks with Crater Lake far below on the left.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "rim"
+      }
+    },
+    {
+      "at": 0.99,
+      "photo": "destination",
+      "commons_file": "Crater Lake Mt Scott and The Phantom Ship From Garfield Peak.jpg",
+      "alt": "Mount Scott and the Phantom Ship seen across Crater Lake from Garfield Peak.",
+      "eyebrow": "End · Garfield Peak",
+      "title": "Garfield Peak",
+      "text": "You have reached Garfield Peak, 8,053 feet up, with the whole lake below.",
+      "elev_at_m": "end",
+      "season_photos": {
+        "summer": "destination"
+      }
+    }
+  ],
+  "look": {
+    "contrast": 0.0
+  },
+  "seasons": {
+    "default": "by_month",
+    "labels": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "fallback": {
+      "winter": [
+        "spring",
+        "autumn",
+        "summer"
+      ],
+      "spring": [
+        "winter",
+        "summer",
+        "autumn"
+      ],
+      "summer": [
+        "autumn",
+        "spring",
+        "winter"
+      ],
+      "autumn": [
+        "summer",
+        "spring",
+        "winter"
+      ]
+    },
+    "note": "Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real.",
+    "map": {
+      "winter": {
+        "snowline_m": 1500,
+        "soft_m": 250,
+        "noise_m": 150,
+        "north_m": 200,
+        "steep_from": 45,
+        "steep_to": 66,
+        "patchy": 0.12,
+        "alpha": 0.82,
+        "paint": {
+          "saturation": -0.2,
+          "contrast": 0.0,
+          "brightness_min": 0.0,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#8aa3bd",
+          "horizon-color": "#dfe6ec",
+          "fog-color": "#dfe6ec"
+        },
+        "shade": {
+          "exaggeration": 0.55,
+          "shadow": "rgba(40,62,110,0.50)",
+          "highlight": "rgba(255,255,255,0.45)",
+          "accent": "rgba(40,62,110,0.25)"
+        }
+      },
+      "spring": {
+        "snowline_m": 2000,
+        "soft_m": 220,
+        "noise_m": 220,
+        "north_m": 300,
+        "steep_from": 42,
+        "steep_to": 62,
+        "patchy": 0.35,
+        "alpha": 0.9,
+        "paint": {
+          "saturation": 0.55,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 6
+        },
+        "sky": {
+          "sky-color": "#4a8fdc",
+          "horizon-color": "#eadfce",
+          "fog-color": "#e6d9c6"
+        },
+        "shade": {
+          "exaggeration": 0.45,
+          "shadow": "rgba(40,50,80,0.45)",
+          "highlight": "rgba(255,240,220,0.40)",
+          "accent": "rgba(50,40,60,0.25)"
+        }
+      },
+      "summer": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.12,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 8
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      },
+      "autumn": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.18,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      }
+    }
+  }
+}

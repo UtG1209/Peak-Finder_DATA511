@@ -23,8 +23,8 @@ test('header: NPS numbers, gear with words, photo credit, 3D walk link, back lin
 })
 
 test('a hike without a 3D walk has no 3D button', async ({ page }) => {
-  await withoutWalk(page, 'anhinga-trail')
-  await page.goto('./#/hike/anhinga-trail?q=3&go=1')
+  await withoutWalk(page, 'delicate-arch')
+  await page.goto('./#/hike/delicate-arch?q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.locator('.hero a.hero-frame')).toHaveCount(0)
 })
@@ -121,7 +121,7 @@ test('on the trail: checkpoint times going up and coming back, and a before-dark
 })
 
 test('a trail stop without its own photo says so instead of reusing the hike hero photo', async ({ page }) => {
-  await page.goto('./#/hike/anhinga-trail?from=SEA&q=1&go=1')
+  await page.goto('./#/hike/delicate-arch?from=SEA&q=1&go=1')
   await expect(page.locator('.tr-photo')).toContainText('No photo for this stop.')
   await expect(page.locator('.tr-photo img')).toHaveCount(0)
 })

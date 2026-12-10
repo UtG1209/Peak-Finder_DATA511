@@ -8,7 +8,7 @@ Start here. Finished plans are in `Old Plans/` (lane briefs, design track, the 2
 | `ui-design-plan.md` | How every page should look and move, the hero clip contract, the process for page designs |
 | `plan-1-hike-page.md` | Build the Hike page v6 (24 h) |
 | `plan-2-explore-about.md` | Redesign and build Explore, About and the states (24 h) |
-| `plan-3-walks-clips.md` | Loop clips for all 21 walks, walk fixes, walk size (24 h) |
+| `plan-3-walks-clips.md` | Loop clips for all 24 walks, walk fixes, walk size (24 h) |
 | `plan-4-data-cleanup.md` | Real prices, data decisions, flip `meta.fake`, cleanup, README rewrite (25 h) |
 | `plan-5-optimization.md` | Optimize everything, then the release sweep (24 h) |
 
@@ -25,7 +25,7 @@ Each plan is estimated at about 24 hours, and each has the same shape: a fast fi
 | O3 | Advice cards computed, not hard-coded (the Las Vegas fare card in `pipeline/advice.py`) | 2 h | |
 | O4 | Profiles: start points of Fairy Falls and Grinnell at the new trailheads; source of the four profiles with no lane2 file | 2 h | |
 | O5 | Second clip stretch for the three featured hikes (a different part of the route) | 2 h | |
-| O6 | Larger hero photos: the current ones are 878 px wide and look soft on large screens; source bigger open-licence Commons versions (same licence rules, credit kept) for the 23 hikes and convert with `photos.py` | 3 h | |
+| O6 | Larger hero photos: the current ones are 878 px wide and look soft on large screens; source bigger open-licence Commons versions (same licence rules, credit kept) for the hikes and convert with `photos.py` | 3 h | |
 
 2. **Work that waits is not counted as idle.** Plan 1 task 5 waits for Plan 4 task 1, Plan 2 task 5 for Plan 4 task 1, Plan 5 tasks 7 and 8 for plans 1 to 3. Each waiting task is last in its plan on purpose, so the plan keeps working until the data lands. Plan 4 task 1 is the first thing Plan 4 does.
 

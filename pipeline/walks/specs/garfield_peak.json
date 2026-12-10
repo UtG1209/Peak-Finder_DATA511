@@ -1,0 +1,41 @@
+{
+  "id": "garfield_peak",
+  "hike_id": "garfield-peak",
+  "title": "Rim Village to Garfield Peak",
+  "map_label": "A 3D walk from Rim Village up the Crater Lake rim to Garfield Peak.",
+  "end_label": "Garfield Peak",
+  "pad_wide": 0.05,
+  "snow": {
+    "winter": 1500,
+    "spring": 2000
+  },
+  "checkpoints": [
+    {
+      "name": "Rim switchbacks",
+      "at": 0.5
+    }
+  ],
+  "stops": [
+    {
+      "file": "Crater Lake Garfield Peak Trail View of Rim Village.jpg",
+      "title": "Rim Village Trailhead",
+      "alt": "Rim Village and Crater Lake Lodge seen from the Garfield Peak Trail.",
+      "text": "The route starts at Rim Village beside Crater Lake Lodge, about 7,100 feet up on the caldera rim."
+    },
+    {
+      "key": "rim",
+      "at": 0.5,
+      "file": "Crater Lake Garfield Peak Trail View East.jpg",
+      "title": "Rim switchbacks",
+      "alt": "The caldera rim and Crater Lake seen east from the Garfield Peak Trail.",
+      "text": "The trail climbs the rim in switchbacks with Crater Lake far below on the left."
+    },
+    {
+      "file": "Crater Lake Mt Scott and The Phantom Ship From Garfield Peak.jpg",
+      "title": "Garfield Peak",
+      "alt": "Mount Scott and the Phantom Ship seen across Crater Lake from Garfield Peak.",
+      "text": "You have reached Garfield Peak, 8,053 feet up, with the whole lake below."
+    }
+  ],
+  "end_at_m": 2780
+}
