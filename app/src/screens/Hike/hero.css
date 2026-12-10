@@ -19,8 +19,8 @@
 /* the stage is as tall as the type needs (a short title no longer leaves a big empty gap above the facts band) */
 .hero .stage { position: sticky; top: 0; min-height: 520px; padding: var(--space-6) 0 var(--space-3); box-sizing: border-box; overflow: hidden; display: flex; align-items: center; }
 
-/* the photo: anchored right, never wider than its 878 px file, so it stays sharp */
-.hero .shot { position: absolute; right: 0; top: 0; height: calc(100% - var(--space-3)); width: min(700px, 64vw); transform-origin: 62% 82%; transform: scale(calc(1 + 0.07 * var(--hold, 0))); will-change: transform; }
+/* the photo: anchored right, 56% of the window, so it scales with the screen (it dissolves into the page, so a wide window does not show the file's pixels) */
+.hero .shot { position: absolute; right: 0; top: 0; height: calc(100% - var(--space-3)); width: 56vw; transform-origin: 62% 82%; transform: scale(calc(1 + 0.07 * var(--hold, 0))); will-change: transform; }
 .hero .shot img, .hero .shot video { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); -webkit-mask-composite: source-in, source-in; mask-image: linear-gradient(to right, transparent 0, #000 34%), linear-gradient(to top, transparent 1%, #000 30%), linear-gradient(to bottom, transparent 0, #000 7%); mask-composite: intersect; }
 /* one light direction: from the far top right, darker toward the bottom left where the type sits */
 .hero .shot::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(200deg, rgba(var(--veil), 0) 40%, rgba(var(--veil), var(--veil-a)) 100%); }
@@ -46,7 +46,7 @@
 
 
 /* type on the quiet side, no box behind it */
-.hero .copy { position: relative; left: var(--space-6); z-index: 3; display: flex; flex-direction: column; gap: 14px; max-width: min(640px, 58%); transform: translateY(calc(-18px * var(--hold, 0))); will-change: transform; }
+.hero .copy { position: relative; left: var(--space-6); z-index: 3; display: flex; flex-direction: column; gap: 14px; max-width: 56%; transform: translateY(calc(-18px * var(--hold, 0))); will-change: transform; }
 .copy .eyebrow { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin: 0; font-size: var(--fs-micro); font-weight: var(--fw-medium); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--text-muted); }
 .hero-diff { display: inline-flex; gap: var(--space-2); align-items: center; color: var(--text-body); }
 .hero-where { display: flex; }
@@ -59,7 +59,7 @@
 .hero .cap, .facts-band .cap { margin: 0; font-size: var(--fs-small); color: var(--text-muted); }
 
 /* three ruled numbers */
-.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; margin: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 100%; margin: 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
 .hero-stats > div { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 14px var(--space-3) 0; min-width: 0; }
 .hero-stats > div + div { padding-left: 14px; border-left: 1px solid var(--line); }
 .hero-stats dt { font-size: var(--fs-small); color: var(--text-muted); }
@@ -84,6 +84,7 @@
 /* permit and closure: the hazard chip, always icon and words */
 .hero-notes { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
 .band2 .hz { display: inline-flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-3); background: var(--hazard-soft); color: var(--hazard); font-size: var(--fs-body); font-weight: var(--fw-medium); }
+.band2 .hz.info { background: var(--surface-2, var(--hover)); color: var(--text-body); }
 .band2 .hz .icon { flex: none; }
 .band2 .hz b { font-weight: var(--fw-semibold); }
 
