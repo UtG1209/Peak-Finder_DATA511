@@ -1,0 +1,29 @@
+{
+  "walk": "old_rag",
+  "before_bytes": 8461638,
+  "types": {
+    "dem": {
+      "files": 20,
+      "before": 2391998,
+      "after": 1698180,
+      "worst": 1.0
+    },
+    "season": {
+      "files": 4,
+      "before": 304580,
+      "after": 235888,
+      "worst": 1.0
+    },
+    "photos": {
+      "files": 6,
+      "before": 1054529,
+      "after": 1054529,
+      "worst": 1.0
+    }
+  },
+  "season_modes": {
+    "lossless": 4
+  },
+  "page_replacements": 9,
+  "after_bytes": 7699197
+}

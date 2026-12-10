@@ -30,10 +30,6 @@ def test_glacier_september_share_of_july(cards):
     assert cards["Go in September for quiet"]["numbers"] == {"2010": 0.446, "2023": 0.766}
 
 
-def test_acadia_fall_share(cards):
-    assert cards["Acadia is quiet once summer ends"]["numbers"] == {"2010": 0.288, "2023": 0.305}
-
-
 def test_mariposa_august_air(cards):
     numbers = cards["Bad air in Yosemite means wildfire smoke"]["numbers"]
     assert numbers == {"AQI>100 days": 71, "PM2.5 (smoke) days": 33, "Ozone days": 38}

@@ -1,0 +1,267 @@
+{
+  "id": "old_rag",
+  "title": "Old Rag Circuit Walk",
+  "hike_name": "Old Rag Circuit",
+  "brand": "Peak Finder · Trail walk",
+  "map_label": "A 3D loop up the Ridge Trail rock scramble to the summit of Old Rag, then down the Saddle Trail and the Weakley Hollow Fire Road.",
+  "park": "Shenandoah National Park, VA",
+  "start": {
+    "name": "Old Rag Lower Lot (Old Rag Access Trail)",
+    "lat": 38.57144,
+    "lon": -78.29317
+  },
+  "end": {
+    "name": "Old Rag Lower Lot (Old Rag Access Trail)",
+    "lat": 38.57144,
+    "lon": -78.29317
+  },
+  "gap_bridge_m": 80,
+  "osm_bbox": [
+    -78.34782,
+    38.53979,
+    -78.27517,
+    38.58344
+  ],
+  "bounds": {
+    "wide": [
+      -78.37482,
+      38.51579,
+      -78.24817,
+      38.60744
+    ],
+    "mid": [
+      -78.36582,
+      38.52279,
+      -78.25717,
+      38.60044
+    ],
+    "core": [
+      -78.35582,
+      38.53179,
+      -78.26717,
+      38.59144
+    ],
+    "corridor_m": 850
+  },
+  "camera": {
+    "pitch": 50,
+    "zoom": 15.2,
+    "scroll_vh": 6810.0
+  },
+  "profile_labels": {
+    "start": "Trailhead",
+    "end": "Old Rag Lower Lot",
+    "key_stop": {
+      "label": "Old Rag summit",
+      "at_m": 5710
+    }
+  },
+  "profile_checkpoints": [],
+  "stops": [
+    {
+      "at": 0.01,
+      "photo": "trailhead",
+      "commons_file": "2017-06-21 13 52 47 The Old Rag Trailhead at the northeast end of the Ridge Trail and the northeast end of the Weakley Hollow Fire Road within Shenandoah National Park in Madison County, Virginia.jpg",
+      "alt": "The Start of the Ridge Trail at the start of the Ridge Trail and the Weakley Hollow Fire Road.",
+      "eyebrow": "Start · Start of the Ridge Trail",
+      "title": "Start of the Ridge Trail",
+      "text": "The circuit starts at the lower lot and climbs the Ridge Trail first, as the park advises.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "trailhead"
+      }
+    },
+    {
+      "at": 0.31,
+      "photo": "scramble",
+      "commons_file": "People Rock Scramble Old Rag (52768660674).jpg",
+      "alt": "Hikers climbing through granite boulders on the Old Rag Ridge Trail.",
+      "eyebrow": "Ridge Trail rock scramble",
+      "title": "Ridge Trail rock scramble",
+      "text": "Near the top the trail turns into a hands-on scramble over and between granite boulders.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "scramble"
+      }
+    },
+    {
+      "at": 0.39,
+      "photo": "summit",
+      "commons_file": "Old Rag View from summit.jpg",
+      "alt": "The view from the summit of Old Rag Mountain over the Blue Ridge.",
+      "eyebrow": "Old Rag summit",
+      "title": "Old Rag summit",
+      "text": "The bare granite summit is the high point of the circuit, with views over the Blue Ridge.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "summit"
+      }
+    },
+    {
+      "at": 0.53,
+      "photo": "saddle",
+      "commons_file": "2017-06-21 17 02 29 View west along the Saddle Trail at about 2,080 feet above sea level on the west side of Old Rag Mountain within Shenandoah National Park, in Madison County, Virginia.jpg",
+      "alt": "The Saddle Trail running through forest on the west side of Old Rag.",
+      "eyebrow": "Saddle Trail",
+      "title": "Saddle Trail",
+      "text": "The Saddle Trail leaves the summit ridge and drops through forest to the fire road.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "saddle"
+      }
+    },
+    {
+      "at": 0.62,
+      "photo": "fireroad",
+      "commons_file": "2017-06-21 17 14 00 View northeast along the Weakley Hollow Fire Road at about 1,900 feet above sea level just northwest of Old Rag Mountain within Shenandoah National Park, in Madison County, Virginia.jpg",
+      "alt": "The Weakley Hollow Fire Road, a wide gravel road through the forest.",
+      "eyebrow": "Weakley Hollow Fire Road",
+      "title": "Weakley Hollow Fire Road",
+      "text": "The Weakley Hollow Fire Road is an easy, gently falling road that leads back to the lot.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "fireroad"
+      }
+    },
+    {
+      "at": 0.995,
+      "photo": "destination",
+      "commons_file": "2017-06-21 13 53 02 Sign at the Old Rag Trailhead at the northeast end of the Ridge Trail and the northeast end of the Weakley Hollow Fire Road within Shenandoah National Park in Madison County, Virginia.jpg",
+      "alt": "The sign at the Old Rag trailhead where the Ridge Trail and the fire road both end.",
+      "eyebrow": "End · Back at the trailhead",
+      "title": "Back at the trailhead",
+      "text": "The fire road ends where the Ridge Trail began, which closes the circuit.",
+      "elev_at_m": "end",
+      "season_photos": {
+        "summer": "destination"
+      }
+    }
+  ],
+  "look": {
+    "contrast": 0.0
+  },
+  "seasons": {
+    "default": "by_month",
+    "labels": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "fallback": {
+      "winter": [
+        "spring",
+        "autumn",
+        "summer"
+      ],
+      "spring": [
+        "winter",
+        "summer",
+        "autumn"
+      ],
+      "summer": [
+        "autumn",
+        "spring",
+        "winter"
+      ],
+      "autumn": [
+        "summer",
+        "spring",
+        "winter"
+      ]
+    },
+    "note": "Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real.",
+    "map": {
+      "winter": {
+        "snowline_m": 900,
+        "soft_m": 250,
+        "noise_m": 150,
+        "north_m": 200,
+        "steep_from": 45,
+        "steep_to": 66,
+        "patchy": 0.12,
+        "alpha": 0.82,
+        "paint": {
+          "saturation": -0.2,
+          "contrast": 0.0,
+          "brightness_min": 0.0,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#8aa3bd",
+          "horizon-color": "#dfe6ec",
+          "fog-color": "#dfe6ec"
+        },
+        "shade": {
+          "exaggeration": 0.55,
+          "shadow": "rgba(40,62,110,0.50)",
+          "highlight": "rgba(255,255,255,0.45)",
+          "accent": "rgba(40,62,110,0.25)"
+        }
+      },
+      "spring": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.55,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 6
+        },
+        "sky": {
+          "sky-color": "#4a8fdc",
+          "horizon-color": "#eadfce",
+          "fog-color": "#e6d9c6"
+        },
+        "shade": {
+          "exaggeration": 0.45,
+          "shadow": "rgba(40,50,80,0.45)",
+          "highlight": "rgba(255,240,220,0.40)",
+          "accent": "rgba(50,40,60,0.25)"
+        }
+      },
+      "summer": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.12,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 8
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      },
+      "autumn": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.18,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      }
+    }
+  },
+  "route_via": [
+    {
+      "lat": 38.55179,
+      "lon": -78.31417
+    },
+    {
+      "lat": 38.55367,
+      "lon": -78.32982
+    }
+  ],
+  "route_loop": true
+}

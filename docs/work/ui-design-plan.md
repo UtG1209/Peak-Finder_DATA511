@@ -1,5 +1,7 @@
 # UI design plan for all pages (2026-11-30)
 
+> Note 2026-12-09: Anhinga Trail and Cadillac North Ridge were removed from the app; mentions of them below are historical.
+
 Source of truth for how every screen should look and move. The decisions behind it (what the user approved and rejected) are in `docs/design/ui-decisions.md` (local file; the mockups are in `docs/design/hike-page/`: `canvas-v2` is the built page, `canvas-v6` is the final Hike page mockup). Plans 1 and 2 build it; Plan 5 checks speed after.
 
 ## Principles (apply to every page)

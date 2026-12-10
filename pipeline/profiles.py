@@ -211,7 +211,18 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     for p in rows:
         write_json(out / f"{p['hike_id']}.json", p)
+    for folder in (staging, out):
+        for stale in prune_profiles(folder, all_ids):
+            print(f"Removed {stale.relative_to(ROOT)}: not in hikes.json")
     print(f"Wrote {len(rows)} profiles ({sum(len(p['points']) for p in rows):,} total elevation samples)")
+
+
+def prune_profiles(folder: Path, ids: set[str]) -> list[Path]:
+    """Delete <id>.json files of hikes not in ids, so a removed hike leaves no profile behind."""
+    stale = sorted(path for path in folder.glob("*.json") if path.stem not in ids)
+    for path in stale:
+        path.unlink()
+    return stale
 
 
 def _read_hike_ids(path: Path) -> set[str]:

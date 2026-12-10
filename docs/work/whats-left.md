@@ -1,5 +1,7 @@
 # What is left (2026-11-30)
 
+> Note 2026-12-09: Anhinga Trail and Cadillac North Ridge were removed from the app; mentions of them below are historical.
+
 State: the 23 hikes, their data, 21 walks and the v2 Hike page are real and live. `node scripts/verify-final-23.mjs` on `main` passes 24 of 25 checks; the one failure is `meta.fake is false`. This file lists everything still open and which plan takes it. Plans: `plan-1` to `plan-5` in this folder. UI direction: `ui-design-plan.md`.
 
 ## A. Design and UI (plans 1 and 2)

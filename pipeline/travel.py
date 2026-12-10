@@ -31,7 +31,7 @@ DRIVE_EXTRAS = Path(__file__).parent / "catalogue" / "drive_extras.csv"
 MAX_ALT_KM = 400  # how much farther than the nearest airport we will go to find one with a real fare
 
 # Coordinates are airport reference points (WGS84). City airports are the consistent fare origins;
-# the destination set includes the commercial airports serving the parks of the 23 hikes.
+# the destination set includes the commercial airports serving the parks of the final hikes.
 AIRPORTS: dict[str, tuple[float, float]] = {
     "SEA": (47.4502, -122.3088), "PDX": (45.5898, -122.5951), "SFO": (37.6213, -122.3790),
     "SJC": (37.3639, -121.9289), "LAX": (33.9416, -118.4085), "LAS": (36.0840, -115.1537),
@@ -46,8 +46,8 @@ AIRPORTS: dict[str, tuple[float, float]] = {
     "GJT": (39.1224, -108.5267), "CNY": (38.7550, -109.7548), "CDC": (37.7009, -113.0988),
     "SBA": (34.4262, -119.8404), "ONT": (34.0560, -117.6012), "RNO": (39.4991, -119.7681),
     "EGE": (39.6426, -106.9177), "HDN": (40.4812, -107.2177), "CPR": (42.9080, -106.4644),
-    "TWF": (42.4818, -114.4877), "BGR": (44.8074, -68.8281), "ELP": (31.8072, -106.3776), "SAF": (35.6171, -106.0894),
-    "TYS": (35.8110, -83.9940), "AVL": (35.4362, -82.5418),
+    "TWF": (42.4818, -114.4877), "ELP": (31.8072, -106.3776), "SAF": (35.6171, -106.0894),
+    "TYS": (35.8110, -83.9940), "AVL": (35.4362, -82.5418), "MAF": (31.9425, -102.2019),
 }
 CITY_AIRPORT = {"SEA": "SEA", "SFO": "SFO", "LAX": "LAX", "PHX": "PHX", "DEN": "DEN", "DFW": "DFW", "ORD": "ORD", "ATL": "ATL", "NYC": "JFK", "DCA": "DCA"}
 CITY_COORDS = {
@@ -65,8 +65,8 @@ AIRPORT_CITY = {
     "FAT": "Fresno, CA", "MMH": "Mammoth Lakes, CA", "BIH": "Bishop, CA", "ASE": "Aspen, CO",
     "GJT": "Grand Junction, CO", "CNY": "Moab, UT", "CDC": "Cedar City, UT", "SBA": "Santa Barbara, CA",
     "ONT": "Ontario, CA", "RNO": "Reno, NV", "EGE": "Eagle, CO", "HDN": "Hayden, CO", "CPR": "Casper, WY",
-    "TWF": "Twin Falls, ID", "PDX": "Portland, OR", "SJC": "San Jose, CA", "BGR": "Bangor, ME", "ELP": "El Paso, TX", "SAF": "Santa Fe, NM",
-    "TYS": "Knoxville, TN", "AVL": "Asheville, NC",
+    "TWF": "Twin Falls, ID", "PDX": "Portland, OR", "SJC": "San Jose, CA", "ELP": "El Paso, TX", "SAF": "Santa Fe, NM",
+    "TYS": "Knoxville, TN", "AVL": "Asheville, NC", "MAF": "Midland/Odessa, TX",
 }
 
 
@@ -197,10 +197,12 @@ def read_hike_ids(path: Path) -> set[str]:
     return ids
 
 
-def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Replace only updated hike/city pairs and keep every other existing row."""
+def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, Any]],
+                      known: set[str] | None = None) -> list[dict[str, Any]]:
+    """Replace only updated hike/city pairs and keep every other existing row of a hike in `known` (all when None)."""
     keys = {(r["hike_id"], r["city"]) for r in updated}
-    return [r for r in existing if (r["hike_id"], r["city"]) not in keys] + updated
+    return [r for r in existing if (r["hike_id"], r["city"]) not in keys
+            and (known is None or r["hike_id"] in known)] + updated
 
 
 def read_drive_extras(path: Path = DRIVE_EXTRAS) -> dict[str, tuple[float, float]]:
@@ -312,7 +314,8 @@ def main() -> None:
         hike_rows = [h for h in hike_rows if h["id"] in ids]
     rows, _, _ = build_travel(hike_rows)
     if args.only:
-        rows = merge_travel_rows(old_rows, rows)
+        # Rows of hikes no longer in the hikes file are dropped, so a removed hike leaves no travel behind.
+        rows = merge_travel_rows(old_rows, rows, known)
     write_json(ROUTED, rows)
     rows = apply_drive_extras(rows, read_drive_extras())
     write_json(DATA / "travel.json", rows)

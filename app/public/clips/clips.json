@@ -7,17 +7,9 @@
     "webm": 1128673,
     "mp4": 1074189
   },
-  "anhinga-trail": {
-    "webm": 95549,
-    "mp4": 241335
-  },
   "bright-angel-trail": {
     "webm": 1121537,
     "mp4": 1433101
-  },
-  "cadillac-north-ridge": {
-    "webm": 529747,
-    "mp4": 662922
   },
   "cascade-pass-sahale": {
     "webm": 564340,
@@ -38,6 +30,10 @@
   "fairy-falls-grand-prismatic": {
     "webm": 253597,
     "mp4": 427997
+  },
+  "garfield-peak": {
+    "webm": 1311623,
+    "mp4": 1069303
   },
   "general-sherman-tree": {
     "webm": 422741,
@@ -79,9 +75,17 @@
     "webm": 575005,
     "mp4": 728089
   },
+  "old-rag": {
+    "webm": 1300967,
+    "mp4": 1036291
+  },
   "ryan-mountain": {
     "webm": 398514,
     "mp4": 575182
+  },
+  "santa-elena-canyon": {
+    "webm": 915162,
+    "mp4": 1000272
   },
   "skyline-trail": {
     "webm": 347242,

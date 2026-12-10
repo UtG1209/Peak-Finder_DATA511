@@ -151,8 +151,8 @@ test('hero: the frame is a link to the walk for the chosen season, with the view
 
 test('hero: a hike without a walk is a still photo with no link, badge, tag or 3D button', async ({ page }) => {
   await withClip(page)
-  await withoutWalk(page, 'anhinga-trail')
-  await page.goto('./#/hike/anhinga-trail?from=SEA&q=3&go=1')
+  await withoutWalk(page, 'delicate-arch')
+  await page.goto('./#/hike/delicate-arch?from=SEA&q=3&go=1')
   await expect(page.locator('.hp-head h1')).toBeVisible()
   await expect(page.locator('.hero img')).toBeVisible()
   await expect(page.locator('.hero a.shot, .hero .hero-badge, .tag, .vf, a.go, #walk, .cut')).toHaveCount(0)
@@ -265,6 +265,28 @@ test('cost facts: Drive shows measurements and costs without source links', asyn
   await expect(modes).not.toContainText(/\(shorter\)/)
   await page.locator('.wi-mode').getByRole('button', { name: /^Fly/ }).click()
   await expect(page.locator('.drive-facts')).toHaveCount(0)
+})
+
+test('fly rule: Skyline Trail from Seattle offers only Drive, Angels Landing offers both, and every hike and city keeps its default mode', async ({ page }) => {
+  await page.goto('./#/hike/skyline-trail?from=SEA&q=3&go=1')
+  const modes = page.locator('.wi-mode')
+  await expect(page.locator('.costspread')).toBeVisible()
+  await expect(modes.getByRole('button', { name: /^Fly/ })).toHaveCount(0)
+  await expect(modes).toContainText(/Drive, \d+\.\d h\. Flying via PDX takes longer door to door/)
+  await expect(page.locator('.costspread .sp-stack')).toHaveCount(1)
+  await expect(page.locator('.wi-delta')).not.toContainText('Fly instead')
+  await page.goto(URL)
+  await expect(modes.getByRole('button', { name: /^(Fly|Drive)/ })).toHaveCount(2)
+  // no hike and city is left without a mode, and a default Fly is always an offered Fly
+  const travel: { hike_id: string; city: string; drive_hr: number; fly_drive_hr: number; default_mode: string }[] = await (await page.request.get('./data/travel.json')).json()
+  const cost: { hike_id: string; city: string; fare_one_way: number }[] = await (await page.request.get('./data/cost.json')).json()
+  for (const t of travel) {
+    expect(t.drive_hr, `${t.hike_id} ${t.city}`).toBeGreaterThan(0)
+    if (t.default_mode === 'fly') {
+      expect(t.fly_drive_hr, `${t.hike_id} ${t.city}`).toBeLessThan(t.drive_hr)
+      for (const c of cost.filter((x) => x.hike_id === t.hike_id && x.city === t.city)) expect(c.fare_one_way, `${t.hike_id} ${t.city}`).toBeGreaterThan(0)
+    }
+  }
 })
 
 test('keyboard: the nav links jump to their section, and the hero frame opens the walk with Enter', async ({ page }) => {

@@ -127,7 +127,7 @@ export default function About() {
         <h2 id="cost-h">How costs are made</h2>
         <p>A trip's cost is added up from past, typical prices for the hike, your home city and the quarter. It is <b>typical, from past data, not a price quote</b>.</p>
         <ul className="about-list">
-          <li><b>Flying:</b> two one-way fares for each traveller, plus a rental car for the days of the trip. <b>Driving:</b> the round-trip miles divided by miles per gallon, times the gas price, for one vehicle per four people.</li>
+          <li><b>Flying:</b> two one-way fares for each traveller, plus a rental car for the days of the trip. <b>Driving:</b> the round-trip miles divided by miles per gallon, times the gas price, for one vehicle per four people. Flying is offered only when it is faster door to door than driving and a fare exists.</li>
           <li><b>Lodging:</b> nightly rate times nights times rooms (one room per two people), plus 12% tax. <b>Food:</b> daily meals for each traveller, for the nights plus half a day.</li>
           <li><b>Park fees:</b> entrance fee per vehicle (capped at the $80 annual pass) plus permits. <b>Buffer:</b> 15% of the total, shown hatched.</li>
         </ul>
@@ -157,11 +157,14 @@ export default function About() {
           <li><b>Crowds are for the whole park</b>, not the trail. A quiet-looking month can still be busy at a famous trailhead.</li>
           <li><b>Air quality is for the county</b> of the trailhead, not the trail, and "smoky" means fine-particle AQI above 100, which is not always wildfire smoke.</li>
           <li><b>Weather comes from a station</b> up to 50 km away, so the trail can be hotter, colder or wetter. Summit temperatures are an estimate. With no station in range the factor is left out.</li>
+          <li><b>Trail times are walking pace from slope only.</b> The model cannot see rock scrambles. For Old Rag the National Park Service gives 7 hours 30 minutes, so treat our time as a lower bound.</li>
           <li><b>Costs are typical, not quoted.</b> Fares, rooms and gas change daily. We use past averages and add a 15% buffer.</li>
           <li><b>Everything is from past years</b> (2015 to 2024 without 2020). It is not a forecast, and it does not know about this year's closures, fires or permits unless a note says so.</li>
           <li><b>Some fees are left out.</b> Optional boat shuttles and fees charged only when a permit is awarded (Angels Landing, Half Dome) are not counted. In the Smokies the entry cost is the $5 daily parking tag; a longer stay may need the $15 weekly tag.</li>
-          <li><b>Two drives end on park roads the router cannot reach.</b> For Navajo Loop (1.2 mi) and Clingmans Dome (7 mi) we add that last stretch, measured on OpenStreetMap. Cadillac North Ridge from Seattle has no published airfare, so that trip is driving only.</li>
+          <li><b>Two drives end on park roads the router cannot reach.</b> For Navajo Loop (1.2 mi) and Clingmans Dome (7 mi) we add that last stretch, measured on OpenStreetMap.</li>
           <li><b>Moro Rock and General Sherman weather is from a much lower station</b> (Lemon Cove, about 6,000 ft below), so their typical high is a foothills value and reads too warm.</li>
+          <li><b>Old Rag and Garfield Peak weather is from a lower station.</b> The Old Rag station (Sperryville) is about 2,500 ft below the summit and the Garfield Peak station (Crater Lake park headquarters) about 1,570 ft below, so their typical highs read a little too warm.</li>
+          <li><b>Three hikes borrow a nearby county's air monitor.</b> Alum Cave (Swain County, NC), Delicate Arch (Mesa County, CO) and Grinnell Glacier (Flathead County, MT) use the nearest county with fine-particle data, because their own county has too few days.</li>
           <li><b>Some trail figures are weaker.</b> Glacier closed months are not recorded (Highline, Grinnell) because the park gives no dates. Gain for Fairy Falls, Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak, the Highline high point and the Moro Rock summit are our own estimates or other non-NPS figures.</li>
           <li><b>The 3D walks' season maps are illustrative.</b> Snow, leaves and colours show the idea of each season, not a particular year.</li>
           <li><b>Match % depends on tolerances we chose</b> and will change after user testing. It tells you how close a hike is to your limits, not whether it is safe. Check with the park before you go.</li>

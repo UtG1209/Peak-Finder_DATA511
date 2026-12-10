@@ -21,8 +21,9 @@ const meta = MetaSchema.parse(read('meta.json'))
 const ids = new Set(hikes.map((h) => h.id))
 
 describe('data contract', () => {
-  it('has the final 23 hikes with unique ids', () => {
-    expect(hikes.length).toBe(23)
+  it('has exactly the roster hikes (pipeline/catalogue/final_hikes.csv) with unique ids', () => {
+    const roster = readFileSync(join(__dirname, '../../../pipeline/catalogue/final_hikes.csv'), 'utf8').trim().split('\n').slice(1).map((l) => l.split(',')[0])
+    expect(hikes.map((h) => h.id).sort()).toEqual(roster.sort())
     expect(ids.size).toBe(hikes.length)
   })
 

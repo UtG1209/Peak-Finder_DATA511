@@ -30,7 +30,7 @@ jobs:
       - run: npm test # models, URL state, and the data contract on app/public/data
       - run: npm run build
         env:
-          SKIP_WALKS: '1' # branch builds leave out the 3D walks (about 230 MB for 23 walks); the deploy build includes them
+          SKIP_WALKS: '1' # branch builds leave out the 3D walks (about 245 MB for 24 walks); the deploy build includes them
       - name: Performance budget (initial JS, map chunk, data size, no walks on first load)
         working-directory: .
         run: node scripts/check-budget.mjs

@@ -1,0 +1,239 @@
+{
+  "id": "santa_elena_canyon",
+  "title": "Santa Elena Canyon Trail Walk",
+  "hike_name": "Santa Elena Canyon Trail",
+  "brand": "Peak Finder · Trail walk",
+  "map_label": "A 3D walk from the Rio Grande bank across Terlingua Creek and up the canyon wall into Santa Elena Canyon.",
+  "park": "Big Bend National Park, TX",
+  "start": {
+    "name": "Santa Elena Canyon Trailhead",
+    "lat": 29.16739,
+    "lon": -103.61044
+  },
+  "end": {
+    "name": "End of Santa Elena Canyon Trail",
+    "lat": 29.16332,
+    "lon": -103.62012
+  },
+  "gap_bridge_m": 80,
+  "osm_bbox": [
+    -103.63812,
+    29.15132,
+    -103.59244,
+    29.17939
+  ],
+  "bounds": {
+    "wide": [
+      -103.66512,
+      29.12732,
+      -103.56544,
+      29.20339
+    ],
+    "mid": [
+      -103.65612,
+      29.13432,
+      -103.57444,
+      29.19639
+    ],
+    "core": [
+      -103.64612,
+      29.14332,
+      -103.58444,
+      29.18739
+    ],
+    "corridor_m": 850
+  },
+  "camera": {
+    "pitch": 50,
+    "zoom": 15.6,
+    "scroll_vh": 700
+  },
+  "profile_labels": {
+    "start": "Trailhead",
+    "end": "Canyon viewpoint",
+    "key_stop": {
+      "label": "Canyon viewpoint",
+      "at_m": 1368
+    }
+  },
+  "profile_checkpoints": [
+    {
+      "name": "Terlingua Creek crossing",
+      "at": 0.16
+    },
+    {
+      "name": "Climb up the canyon wall",
+      "at": 0.5
+    }
+  ],
+  "stops": [
+    {
+      "at": 0.01,
+      "photo": "trailhead",
+      "commons_file": "Santa Elena canyon, Texas.JPG",
+      "alt": "The Rio Grande flowing out of Santa Elena Canyon between sheer limestone walls.",
+      "eyebrow": "Start · Rio Grande trailhead",
+      "title": "Rio Grande trailhead",
+      "text": "The trail starts at the Rio Grande bank. Mexico is on the far side of the river, and the canyon mouth is straight ahead.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "trailhead"
+      }
+    },
+    {
+      "at": 0.16,
+      "photo": "creek",
+      "commons_file": "Santa Elena Canyon Trail.jpg",
+      "alt": "A gravel bank by the water below the canyon walls at the mouth of Santa Elena Canyon.",
+      "eyebrow": "Terlingua Creek crossing",
+      "title": "Terlingua Creek crossing",
+      "text": "The trail first crosses Terlingua Creek. It can be a gravel bed or a wading crossing, and it is impassable when the creek floods.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "creek"
+      }
+    },
+    {
+      "at": 0.5,
+      "photo": "climb",
+      "commons_file": "Hiking on Trail in BIBE.jpg",
+      "alt": "A hiker on the rocky switchback trail above the Rio Grande in Big Bend National Park.",
+      "eyebrow": "Climb up the canyon wall",
+      "title": "Climb up the canyon wall",
+      "text": "Switchbacks climb the canyon wall, about 145 feet in all. The river and the desert open up behind you.",
+      "elev_at_m": 0,
+      "season_photos": {
+        "summer": "climb"
+      }
+    },
+    {
+      "at": 0.99,
+      "photo": "destination",
+      "commons_file": "Santa Elena Canyon (Left Side is United States, Right Side is Mexico), Big Bend National Park, Texas.jpg",
+      "alt": "The Rio Grande between the towering walls of Santa Elena Canyon, Mexico on one side and the United States on the other.",
+      "eyebrow": "End · Canyon viewpoint",
+      "title": "Canyon viewpoint",
+      "text": "The trail ends where the walls close in above the river. The cliffs rise about 1,500 feet, and this is the turnaround.",
+      "elev_at_m": "end",
+      "season_photos": {
+        "summer": "destination"
+      }
+    }
+  ],
+  "look": {
+    "contrast": 0.0
+  },
+  "seasons": {
+    "default": "by_month",
+    "labels": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "fallback": {
+      "winter": [
+        "spring",
+        "autumn",
+        "summer"
+      ],
+      "spring": [
+        "winter",
+        "summer",
+        "autumn"
+      ],
+      "summer": [
+        "autumn",
+        "spring",
+        "winter"
+      ],
+      "autumn": [
+        "summer",
+        "spring",
+        "winter"
+      ]
+    },
+    "note": "Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real.",
+    "map": {
+      "winter": {
+        "snowline_m": 9000,
+        "soft_m": 250,
+        "noise_m": 150,
+        "north_m": 200,
+        "steep_from": 45,
+        "steep_to": 66,
+        "patchy": 0.12,
+        "alpha": 0,
+        "paint": {
+          "saturation": -0.05,
+          "contrast": 0.0,
+          "brightness_min": 0.0,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#8aa3bd",
+          "horizon-color": "#dfe6ec",
+          "fog-color": "#dfe6ec"
+        },
+        "shade": {
+          "exaggeration": 0.55,
+          "shadow": "rgba(40,62,110,0.50)",
+          "highlight": "rgba(255,255,255,0.45)",
+          "accent": "rgba(40,62,110,0.25)"
+        }
+      },
+      "spring": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.55,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 6
+        },
+        "sky": {
+          "sky-color": "#4a8fdc",
+          "horizon-color": "#eadfce",
+          "fog-color": "#e6d9c6"
+        },
+        "shade": {
+          "exaggeration": 0.45,
+          "shadow": "rgba(40,50,80,0.45)",
+          "highlight": "rgba(255,240,220,0.40)",
+          "accent": "rgba(50,40,60,0.25)"
+        }
+      },
+      "summer": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.12,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 8
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      },
+      "autumn": {
+        "alpha": 0,
+        "paint": {
+          "saturation": 0.18,
+          "contrast": 0.0,
+          "brightness_min": 0.03,
+          "brightness_max": 1.0,
+          "hue": 0
+        },
+        "sky": {
+          "sky-color": "#3f86d8",
+          "horizon-color": "#f6d2a8",
+          "fog-color": "#efc9a0"
+        }
+      }
+    }
+  }
+}

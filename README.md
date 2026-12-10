@@ -1,7 +1,7 @@
 # Peak Finder
 
 **Where should I hike, when, and how much will it cost?**
-Peak Finder helps a hiker choose one of 23 famous trails in 17 US national parks, using free public data from past years. Pick a home city, a quarter and your limits (heat, crowds, smoke, rain, travel time), see which hikes fit, then open a hike to see the best quarter, the typical trip cost, a timed elevation profile and, for 21 of them, a 3D walk of the trail.
+Peak Finder helps a hiker choose one of 24 famous trails in 18 US national parks, using free public data from past years. Pick a home city, a quarter and your limits (heat, crowds, smoke, rain, travel time), see which hikes fit, then open a hike to see the best quarter, the typical trip cost, a timed elevation profile and, for every one, a 3D walk of the trail.
 
 **Live site:** https://utg1209.github.io/Peak-Finder_DATA511/
 
@@ -15,12 +15,12 @@ A DATA 511 (Data Visualization) project, UW MSDS, Autumn 2026. Team: Utkarsh Ans
 
 | Screen | What you do there |
 |---|---|
-| **Explore** | A short guide (home city, quarter, limits), then a map of the 23 hikes and a ranked list. Marker size is the match %, colour is the difficulty. Hover for a card, click for a photo tile, "Open this hike" for the full page. Optional 3D map view, a "spin the wheel" picker, share links, metric units, dark and light themes. Everything is in the URL, so Back and shared links work. |
+| **Explore** | A short guide (home city, quarter, limits), then a map of the 24 hikes and a ranked list. Marker size is the match %, colour is the difficulty. Hover for a card, click for a photo tile, "Open this hike" for the full page. Optional 3D map view, a "spin the wheel" picker, share links, metric units, dark and light themes. Everything is in the URL, so Back and shared links work. |
 | **Hike page** | One answer sentence ("Q4 fits you 91%..."), four quarter cards over one month chart (temperature, crowds, smoke, rain, daylight), "Advice vs data" cards that test common travel advice against official numbers, an elevation profile with arrival times and a scrubber, a stacked trip-cost chart with a what-if panel, and three similar hikes. |
-| **3D walk** | A scroll-driven flight along the real trail over real terrain, with four seasons. Available for all 23 hikes. |
+| **3D walk** | A scroll-driven flight along the real trail over real terrain, with four seasons. Available for all 24 hikes. |
 | **About** | Sources with dates, how the match % is computed with a worked example, how costs and times are computed, and the honest limits. |
 
-The 23 hikes: Angels Landing and The Narrows (Zion), Bright Angel Trail (Grand Canyon), Cascade Pass to Sahale Glacier (North Cascades), Mount Washburn and Fairy Falls (Yellowstone), Grinnell Glacier and Highline Trail (Glacier), Half Dome (Yosemite), Moro Rock and General Sherman Tree (Sequoia and Kings Canyon), Delicate Arch (Arches), Mesa Arch (Canyonlands), Navajo Loop and Queen's Garden (Bryce Canyon), Skyline Trail (Mount Rainier), Ryan Mountain (Joshua Tree), Emerald Lake and Longs Peak (Rocky Mountain), Hidden Falls and Inspiration Point (Grand Teton), Cadillac North Ridge (Acadia), Alum Cave to Mount LeConte and Clingmans Dome (Great Smoky Mountains), Anhinga Trail (Everglades).
+The 24 hikes: Angels Landing and The Narrows (Zion), Bright Angel Trail (Grand Canyon), Cascade Pass to Sahale Glacier (North Cascades), Mount Washburn and Fairy Falls (Yellowstone), Grinnell Glacier and Highline Trail (Glacier), Half Dome (Yosemite), Moro Rock and General Sherman Tree (Sequoia and Kings Canyon), Delicate Arch (Arches), Mesa Arch (Canyonlands), Navajo Loop and Queen's Garden (Bryce Canyon), Skyline Trail (Mount Rainier), Ryan Mountain (Joshua Tree), Emerald Lake and Longs Peak (Rocky Mountain), Hidden Falls and Inspiration Point (Grand Teton), Alum Cave to Mount LeConte and Clingmans Dome (Great Smoky Mountains).
 
 ## How the repo fits together
 
@@ -65,7 +65,7 @@ The interactive version of this graph is `graphify-out/graph.html` (download it 
 
 **A note on cost.** The trip cost is lodging, food, transport (fly or drive) and park fees plus a 15% buffer, built from the sources above. Every price is a sourced, dated value; none is assumed. The About page lists each source and its date.
 
-**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 23 hikes are real. The known weak spots (for example the one trip with no airfare, Cadillac North Ridge from Seattle, and the foothills weather station for Moro Rock and General Sherman) are listed in `docs/work/follow-ups.md`.
+**State of the data.** The weather, crowds, air quality, travel, cost rows and profiles for all 24 hikes are real. The known weak spots (for example the foothills weather station for Moro Rock and General Sherman) are listed in `docs/work/follow-ups.md`.
 
 ## Run it
 
@@ -84,7 +84,7 @@ npm run dev         # http://localhost:5173/
 | `npm run check` | What CI runs: documentation consistency check, design-rule guard, lint, unit tests, production build, performance budget. Run it before every PR |
 | `npm run e2e` | Real-browser tests of the production build: smoke, axe accessibility, keyboard-only, reduced motion, phone layout. Needs `npx playwright install chromium` once, in `app/` |
 | `npm run validate:data` | Check the data files against their shapes |
-| `npm run verify:final` | The 23-hike data checks (`scripts/verify-final-23.mjs`) |
+| `npm run verify:final` | The final-roster data checks (`scripts/verify-final-23.mjs`) |
 | `npm run walk:verify` | Re-check every 3D walk (structure, credits, size) |
 
 The data pipeline is Python (3.9 or newer): `pip install -r pipeline/requirements.txt`, then copy `.env.example` to `.env` and add only the keys you need (OpenRouteService, EIA, GSA, optionally NPS). `.env` is git-ignored and the app never uses a key.

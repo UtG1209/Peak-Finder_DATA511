@@ -45,6 +45,10 @@ describe('partSpreads and modeSpreads', () => {
     expect(m[0].total.quarters).toEqual([1, 2, 4])
     expect(m[1].transport.sd).toBeCloseTo(0, 6) // gas does not depend on the fare
   })
+  it('spreads only the offered modes', () => {
+    const m = modeSpreads([q(100), q(120), null, q(160)], trip, ['drive'])
+    expect(m.map((x) => x.mode)).toEqual(['drive'])
+  })
   it('words name the biggest and the most moving part', () => {
     const a = spreadAnswer(partSpreads(costs))!
     expect(a.title).toMatch(/^About \$[\d,]+ on average/)

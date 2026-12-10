@@ -34,6 +34,13 @@ export interface TripCost {
 /** Default mode = whichever is the shorter door to trailhead (cost.json has no mode, travel.json does). */
 export const defaultMode = (t: Travel | null): TravelMode => t?.default_mode ?? 'fly'
 
+/** Driving is always offered; flying only when it is faster door to door than driving and the quarter has a fare. */
+export const flyOffered = (t: Travel | null, row: CostRow | null): boolean =>
+  !!t && !!row && t.fly_drive_hr < t.drive_hr && row.fare_one_way > 0
+
+/** The modes the cost section offers for this hike, city and quarter: drive always, fly first when offered. */
+export const offeredModes = (t: Travel | null, row: CostRow | null): TravelMode[] => (flyOffered(t, row) ? ['fly', 'drive'] : ['drive'])
+
 export function tripCost(row: CostRow, p: TripParams): TripCost {
   const travellers = Math.max(1, Math.floor(p.travellers))
   // whole nights, at least 1; rental cars are charged by the started day
