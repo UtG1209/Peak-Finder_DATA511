@@ -8,7 +8,7 @@ import { fmtElev, fmtLength } from '../../lib/units'
 import { useFilters } from '../../lib/useFilters'
 import { findTwins, type Twin, type TwinFactor } from '../../models/twins'
 
-// "Similar" only when the two values are within 1.5x of each other; otherwise it is honestly "closest on" (the twins are the nearest of 23, not always close).
+// "Similar" only when the two values are within 1.5x of each other; otherwise it is honestly "closest on" (the twins are the nearest hikes, not always close).
 const word = (x: number, y: number) => (Math.max(x, y) / Math.max(Math.min(x, y), 1e-9) <= 1.5 ? 'similar' : 'closest on')
 const PHRASE: Record<TwinFactor, (a: Hike, b: Hike, u: 'us' | 'metric') => string> = {
   length: (a, b, u) => `${word(a.length_mi, b.length_mi)} length (${fmtLength(b.length_mi, u)} and ${fmtLength(a.length_mi, u)})`,

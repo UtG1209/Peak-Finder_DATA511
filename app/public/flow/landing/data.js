@@ -504,18 +504,6 @@ window.PF_DATA = {
    "page": "https://commons.wikimedia.org/wiki/File:Inspiration_Point_Grand_Teton_National_Park_2024.jpg"
   },
   {
-   "id": "cadillac-north-ridge",
-   "name": "Cadillac North Ridge",
-   "park": "Acadia National Park",
-   "state": "ME",
-   "diff": "moderate",
-   "photo": "../../photos/cadillac-north-ridge.jpg",
-   "author": "EgorovaSvetlana",
-   "license": "CC BY-SA",
-   "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Ironbound_Island_from_Cadillac_Mountain_Acadia_National_Park.jpg"
-  },
-  {
    "id": "alum-cave-leconte",
    "name": "Alum Cave to Mount LeConte",
    "park": "Great Smoky Mountains National Park",
@@ -538,18 +526,6 @@ window.PF_DATA = {
    "license": "CC BY-SA",
    "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
    "page": "https://commons.wikimedia.org/wiki/File:Observation_Tower_in_Fog,_Clingmans_Dome_(Kuwahi),_Great_Smoky_Mountains_National_Park,_Swain_County,_NC_-_52393939660.jpg"
-  },
-  {
-   "id": "anhinga-trail",
-   "name": "Anhinga Trail",
-   "park": "Everglades National Park",
-   "state": "FL",
-   "diff": "easy",
-   "photo": "../../photos/anhinga-trail.jpg",
-   "author": "Fredlyfish4",
-   "license": "CC BY-SA",
-   "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
-   "page": "https://commons.wikimedia.org/wiki/File:Anhinga_Trail_boardwalk.JPG"
   },
   {
    "id": "zion-narrows",
@@ -606,10 +582,8 @@ window.PF_DATA = {
    69,
    31.3,
    30.7,
-   35.7,
    46,
    46,
-   81.3,
    58.7,
    38.3,
    66
@@ -631,10 +605,8 @@ window.PF_DATA = {
    3.4,
    0.3,
    0,
-   0,
    0.2,
    0.2,
-   0.9,
    0,
    0.3,
    7.4
@@ -656,17 +628,15 @@ window.PF_DATA = {
    3.3,
    42.7,
    21.9,
-   23.1,
    29,
    29,
-   8.4,
    16.7,
    33.5,
    18.6
   ]
  },
- "count": 23,
- "parks": 17,
+ "count": 21,
+ "parks": 15,
  "profile": {
   "name": "Half Dome",
   "points": [

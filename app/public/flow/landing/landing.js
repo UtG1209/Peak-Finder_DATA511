@@ -301,7 +301,7 @@
     $('ring').innerHTML = s;
   }
 
-  // filter-rail preview: tiny histograms from the real Q1 values of all 23 hikes
+  // filter-rail preview: tiny histograms from the real Q1 values of all hikes
   function hist(id, vals, lo, hi, bins) {
     var c = new Array(bins).fill(0), w = (hi - lo) / bins;
     vals.forEach(function (v) { c[Math.max(0, Math.min(bins - 1, Math.floor((v - lo) / w)))]++; });

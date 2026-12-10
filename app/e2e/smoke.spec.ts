@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { HIKE_COUNT } from './helpers'
 
 // The first-minute path a visitor takes: guided start, Show hikes, a visible map, open a hike, see its cost graph.
 test.beforeEach(async ({ page }) => {
@@ -18,7 +19,7 @@ test('Show hikes reveals a map that has size, a canvas and bubbles', async ({ pa
 
   await page.getByRole('button', { name: /^Show hikes/ }).click()
   await expect(page.locator('#mapPane')).not.toHaveClass(/blurred/)
-  await expect(page.locator('#count')).toContainText('of 23 hikes fit')
+  await expect(page.locator('#count')).toContainText(`of ${HIKE_COUNT} hikes fit`)
 
   // the regression this test exists for: MapLibre's stylesheet must not collapse the container
   const map = page.locator('#mapPane .us-map')
@@ -30,7 +31,7 @@ test('Show hikes reveals a map that has size, a canvas and bubbles', async ({ pa
   expect((await canvas.boundingBox())!.height).toBeGreaterThan(300)
 
   // bubbles drawn: the legend and ranked list exist, and the map reports rendered features
-  await expect(page.locator('.ranked li')).toHaveCount(23)
+  await expect(page.locator('.ranked li')).toHaveCount(HIKE_COUNT)
   expect(errors, 'uncaught page errors').toEqual([])
   expect(failed, 'failed requests under the site base path').toEqual([])
 })

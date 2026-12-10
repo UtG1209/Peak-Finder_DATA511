@@ -160,7 +160,7 @@ export default function About() {
           <li><b>Costs are typical, not quoted.</b> Fares, rooms and gas change daily. We use past averages and add a 15% buffer.</li>
           <li><b>Everything is from past years</b> (2015 to 2024 without 2020). It is not a forecast, and it does not know about this year's closures, fires or permits unless a note says so.</li>
           <li><b>Some fees are left out.</b> Optional boat shuttles and fees charged only when a permit is awarded (Angels Landing, Half Dome) are not counted. In the Smokies the entry cost is the $5 daily parking tag; a longer stay may need the $15 weekly tag.</li>
-          <li><b>Two drives end on park roads the router cannot reach.</b> For Navajo Loop (1.2 mi) and Clingmans Dome (7 mi) we add that last stretch, measured on OpenStreetMap. Cadillac North Ridge from Seattle has no published airfare, so that trip is driving only.</li>
+          <li><b>Two drives end on park roads the router cannot reach.</b> For Navajo Loop (1.2 mi) and Clingmans Dome (7 mi) we add that last stretch, measured on OpenStreetMap.</li>
           <li><b>Moro Rock and General Sherman weather is from a much lower station</b> (Lemon Cove, about 6,000 ft below), so their typical high is a foothills value and reads too warm.</li>
           <li><b>Some trail figures are weaker.</b> Glacier closed months are not recorded (Highline, Grinnell) because the park gives no dates. Gain for Fairy Falls, Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak, the Highline high point and the Moro Rock summit are our own estimates or other non-NPS figures.</li>
           <li><b>The 3D walks' season maps are illustrative.</b> Snow, leaves and colours show the idea of each season, not a particular year.</li>

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-// Plan 5 final goal: every one of the 23 hike pages renders at each quarter, desktop and phone, dark and light, with no console error,
+// Plan 5 final goal: every hike page renders at each quarter, desktop and phone, dark and light, with no console error,
 // no sideways scroll, and every block present (also with no home city, where the cost block shows its empty message).
 const hikes: { id: string; name: string }[] = JSON.parse(readFileSync(new URL('../public/data/hikes.json', import.meta.url), 'utf8'))
 const ids = hikes.map((h) => h.id)
