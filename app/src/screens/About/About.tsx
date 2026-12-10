@@ -120,7 +120,7 @@ export default function About() {
 
       <section id="difficulty" aria-labelledby="difficulty-h">
         <h2 id="difficulty-h">How difficulty is labelled</h2>
-        <p>Difficulty is computed, not hand-picked. We use the score the National Park Service uses at Shenandoah: the square root of (2 x elevation gain in feet x round-trip length in miles). Under 50 is Easy, 50 to under 100 is Moderate, 100 and over is Hard. Where we store a one-way length, we double it first. One hike is overridden: The Narrows is Hard because it is a river-wading hike the NPS rates strenuous. The score ignores altitude, exposure, footing and heat, so treat it as a guide to effort, not to danger.</p>
+        <p>Difficulty is computed, not hand-picked. We use the score the National Park Service uses at Shenandoah: the square root of (2 x elevation gain in feet x round-trip length in miles). Under 50 is Easy, 50 to under 100 is Moderate, 100 and over is Hard. Where we store a one-way length, we double it first. One hike is overridden: The Narrows is Hard because it is a river-wading hike the NPS rates strenuous. The score ignores altitude, exposure, footing and heat, so treat it as a guide to effort, not to danger. Similar hikes does not use this label: it is made from length and gain, which are already compared.</p>
       </section>
 
       <section id="cost" aria-labelledby="cost-h">
