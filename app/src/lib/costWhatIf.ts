@@ -1,7 +1,7 @@
 // Words for the "How much" block (v2): the answer sentence, the biggest part, and the live "What if" deltas.
 // Pure; every number comes from models/cost.ts tripCost, nothing is estimated here.
 import type { CostRow, Quarter, Travel } from '../data/schema'
-import { tripCost, type TravelMode, type TripCost, type TripParams } from '../models/cost'
+import { flyOffered, tripCost, type TravelMode, type TripCost, type TripParams } from '../models/cost'
 import { usd } from './money'
 
 const PARTS = ['transport', 'lodging', 'food', 'activity'] as const
@@ -47,16 +47,18 @@ export function whatIf(row: CostRow, p: TripParams, travel: Travel | null, max =
     out.push({ key: 'night', label: 'One more night', value: `+${usd(d)}` })
   }
   const other: TravelMode = p.mode === 'fly' ? 'drive' : 'fly'
-  const alt = tripCost(row, { ...p, mode: other }).total
-  const diff = alt - base
-  const hNow = hours(travel, p.mode), hAlt = hours(travel, other)
-  let note = `${usd(Math.abs(diff))} ${diff <= 0 ? 'less' : 'more'}`
-  if (hNow != null && hAlt != null) {
-    // "but" when the cheaper choice is also slower (or the dearer one faster): a trade-off, not a win
-    const tradeOff = (diff <= 0) === (hAlt > hNow)
-    note += `, ${tradeOff ? 'but' : 'and'} ${hAlt.toFixed(1)} h each way instead of ${hNow.toFixed(1)} h`
+  if (other === 'drive' || flyOffered(travel, row)) {
+    const alt = tripCost(row, { ...p, mode: other }).total
+    const diff = alt - base
+    const hNow = hours(travel, p.mode), hAlt = hours(travel, other)
+    let note = `${usd(Math.abs(diff))} ${diff <= 0 ? 'less' : 'more'}`
+    if (hNow != null && hAlt != null) {
+      // "but" when the cheaper choice is also slower (or the dearer one faster): a trade-off, not a win
+      const tradeOff = (diff <= 0) === (hAlt > hNow)
+      note += `, ${tradeOff ? 'but' : 'and'} ${hAlt.toFixed(1)} h each way instead of ${hNow.toFixed(1)} h`
+    }
+    out.push({ key: 'mode', label: other === 'drive' ? 'Drive instead' : 'Fly instead', value: usd(alt), note: `${note}.` })
   }
-  out.push({ key: 'mode', label: other === 'drive' ? 'Drive instead' : 'Fly instead', value: usd(alt), note: `${note}.` })
   if (p.travellers < max.travellers) {
     const n = p.travellers + 1
     const t = tripCost(row, { ...p, travellers: n }).total

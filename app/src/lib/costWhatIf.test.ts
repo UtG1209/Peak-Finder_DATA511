@@ -33,8 +33,16 @@ describe('whatIf', () => {
     expect(d[2].note).toBe('2 travellers in all, $855 each: rooms and car are shared.')
   })
   it('offers flying when already driving, and drops deltas at the limits', () => {
-    const d = whatIf(row, { travellers: 12, nights: 14, mode: 'drive' }, null)
+    const d = whatIf(row, { travellers: 12, nights: 14, mode: 'drive' }, travel)
     expect(d.map((x) => x.label)).toEqual(['Fly instead'])
-    expect(d[0].note).toMatch(/more\.$/)
+    expect(d[0].note).toMatch(/more, but 6\.4 h each way instead of 15\.6 h\.$/)
+  })
+  it('has no "Fly instead" when flying is not offered: slower door to door, no fare, or no travel row', () => {
+    const drive = { travellers: 1, nights: 2, mode: 'drive' as const }
+    const labels = (t: typeof travel | null, r = row) => whatIf(r, drive, t).map((x) => x.label)
+    expect(labels({ ...travel, fly_drive_hr: 16, default_mode: 'drive' })).not.toContain('Fly instead')
+    expect(labels(travel, { ...row, fare_one_way: 0 })).not.toContain('Fly instead')
+    expect(labels(null)).not.toContain('Fly instead')
+    expect(labels(travel)).toContain('Fly instead')
   })
 })

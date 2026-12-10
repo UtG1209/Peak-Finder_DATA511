@@ -12,7 +12,7 @@ import { whatIf } from '../../lib/costWhatIf'
 import { distanceLine, driveFacts, speedLine } from '../../lib/driveFacts'
 import type { FilterState } from '../../lib/filters'
 import { fmtNights, fmtNightsNum, usd } from '../../lib/money'
-import { tripCost, type CostLine, type TravelMode, type TripCost } from '../../models/cost'
+import { offeredModes, tripCost, type CostLine, type TravelMode, type TripCost } from '../../models/cost'
 import { QUARTERS } from '../../lib/quarters'
 import './cost.css'
 
@@ -53,14 +53,12 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
   const row = filters.from ? costFor(index, hikeId, filters.from, filters.q) : null
   const rows = filters.from ? partSpreads(costs) : null
   const rowsByQuarter = filters.from ? ([1, 2, 3, 4] as Quarter[]).map((q) => costFor(index, hikeId, filters.from!, q)) : []
-  const modes = filters.from ? modeSpreads(rowsByQuarter, { travellers, nights }) : []
-  const selectedCost = costs[filters.q - 1] ?? null
   const selectedRow = rowsByQuarter[filters.q - 1] ?? null
+  const offered = offeredModes(travel, selectedRow)
+  const modes = filters.from ? modeSpreads(rowsByQuarter, { travellers, nights }, offered) : []
+  const selectedCost = costs[filters.q - 1] ?? null
   const selectedModes = selectedRow
-    ? {
-        fly: tripCost(selectedRow, { travellers, nights, mode: 'fly' }),
-        drive: tripCost(selectedRow, { travellers, nights, mode: 'drive' }),
-      }
+    ? Object.fromEntries(offered.map((m) => [m, tripCost(selectedRow, { travellers, nights, mode: m })])) as Partial<Record<TravelMode, TripCost>>
     : null
   const largestPart = selectedCost
     ? ([
@@ -120,11 +118,20 @@ export function CostSection({ hikeId, filters, update, travel, costs, travellers
           </div>
           <div className="wi-field wi-mode">
             <span id="mode-l">Getting there</span>
-            <span className="seg2" role="group" aria-labelledby="mode-l">
-              {(['fly', 'drive'] as const).map((m) => (
-                <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)}>{m === 'fly' ? 'Fly' : 'Drive'}{hrs(m)}</button>
-              ))}
-            </span>
+            {offered.length > 1 || !travel ? (
+              <span className="seg2" role="group" aria-labelledby="mode-l">
+                {offered.map((m) => (
+                  <button key={m} type="button" aria-pressed={mode === m} onClick={() => onMode(m)}>{m === 'fly' ? 'Fly' : 'Drive'}{hrs(m)}</button>
+                ))}
+              </span>
+            ) : (
+              <span className="wi-onlymode">
+                Drive{hrs('drive')}.{' '}
+                {travel.fly_drive_hr >= travel.drive_hr
+                  ? `Flying via ${travel.airport} takes longer door to door (${travel.fly_drive_hr.toFixed(1)} h).`
+                  : `No typical fare to ${travel.airport} in Q${filters.q}.`}
+              </span>
+            )}
           </div>
           {deltas.length > 0 && (
             <dl className="wi-delta" aria-live="polite">
