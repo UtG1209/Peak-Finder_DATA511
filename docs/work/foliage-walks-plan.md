@@ -1,6 +1,6 @@
 # Foliage season colours: per-walk plan (2026-12-09)
 
-Numbers from `pipeline/walks/foliage.json` (`pipeline/walks/foliage.py`). Scope, decided by the user on 2026-12-09 (option b): land cover (NLCD 2021) and greenness (MODIS NDVI 2015 to 2024 without 2020) over each walk's **MID box**, the scene the page shows around the route, instead of a 300 m route corridor. Autumn is October; the constants are unchanged. Rule and limits: `docs/WALKS.md`, "Season colours from foliage data". Nothing is applied yet: every walk still has its old summer/autumn look.
+Numbers from `pipeline/walks/foliage.json` (`pipeline/walks/foliage.py`). Scope, decided by the user on 2026-12-09 (option b): land cover (NLCD 2021) and greenness (MODIS NDVI 2015 to 2024 without 2020) over each walk's **MID box**, the scene the page shows around the route, instead of a 300 m route corridor. Autumn was October here; since option 3 (below) it is each walk's own peak-colour date. The constants are unchanged. Rule and limits: `docs/WALKS.md`, "Season colours from foliage data". Nothing is applied yet: every walk still has its old summer/autumn look.
 
 Columns: forest = NLCD forest + woody wetland; decid = deciduous + woody wetland + half of mixed; NDVI summer = mean Jul-Sep; alpha 0 = no overlay (grading only); tint hue = overlay colour family (summer tint is always muted olive green); band = 5th-95th pct elevation of forest pixels (corridor -> MID box); tiles = overlay seasons to draw from the walk's shipped tiles; size = MiB now -> after (budget 30).
 
@@ -55,3 +55,15 @@ Status: none applied (angels_landing, grand_canyon, north_cascades, mount_washbu
 The 19 walks above (all but the hand-tuned angels_landing and north_cascades, and the removed anhinga_trail and cadillac_north_ridge) are applied.
 Added after the hike swap, same rule: old_rag (summer 0.30, autumn 0.089 orange), santa_elena_canyon (grading only),
 garfield_peak (summer 0.145). Rows above for the two removed walks are historical.
+
+## Autumn at each place's own peak-colour dates (2026-12-09, option 3)
+Autumn is no longer October: the drop is measured at the walk's typical peak-colour date, midway between MODIS MCD12Q2 MidGreendown and Dormancy (rule in `docs/WALKS.md`). Constants unchanged. Untinted autumns are no longer graded more saturated than summer. Applied to the walks marked "applied"; angels_landing and north_cascades stay hand-tuned.
+
+| Walk | Window (MidGreendown - peak - Dormancy) | NDVI drop Oct -> peak | Autumn alpha | Tint | Status |
+|---|---|---|---|---|---|
+| old_rag | Oct 13 - Oct 29 - Nov 14 | 0.076 -> 0.223 | 0.089 -> 0.26 | orange-red | applied (+0.5 MB, 9.2 MB) |
+| clingmans_dome | Oct 1 - Oct 17 - Nov 1 | 0.13 -> 0.135 | 0.076 -> 0.079 | orange-red | applied |
+| alum_cave_leconte | Sep 28 - Oct 15 - Nov 1 | 0.086 -> 0.086 | 0 (0.044 < 0.05 floor) | none | applied: autumn saturation 0.147 -> 0.12 (= summer) |
+| grand_canyon, delicate_arch, navajo_queens_garden, mesa_arch, ryan_mountain, santa_elena_canyon | no MCD12Q2 cycle: October | unchanged | 0 | none | applied: autumn saturation capped at summer (text only) |
+| angels_landing | no cycle: October | unchanged | 0 | - | hand-tuned, not applied (rule would cap saturation 0.063 -> 0.06) |
+| others | windows Sep 29 to Oct 19 where found | lower or equal | 0 | - | unchanged (deciduous share <= 0.04) |

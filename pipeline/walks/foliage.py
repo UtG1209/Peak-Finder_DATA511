@@ -6,6 +6,8 @@ decided 2026-12-09: the 300 m route corridor missed the hardwoods seen from the 
      Elevation of the forest pixels (from the walk's own shipped DEM tiles, walks/<id>/dem/12) -> band_m (5th..95th pct).
   2. Typical monthly greenness: NASA MODIS MOD13Q1 NDVI (250 m, 16-day) from the ORNL DAAC REST API (no key),
      the same MID box, 2015-2024 without 2020 (as the rest of the app's data). Pixels whose centre is in the box kept.
+  2b. Typical peak-colour date: NASA MODIS MCD12Q2 (500 m, yearly) MidGreendown and Dormancy, same API, box and years;
+     autumn greenness is read midway between them (October only where MCD12Q2 finds no seasonal cycle).
   3. season_paint(): the summer and autumn tint and colour grading for the walk's SEASONS block (pure, tested).
 Writes pipeline/walks/foliage.json (committed) so make_config.py and apply_foliage.py need no network.
 Downloads are cached in data/raw/foliage/ (gitignored); the browser never calls these APIs.
