@@ -37,5 +37,6 @@
       "text": "You have reached Emerald Lake, tucked under the cliffs of Hallett Peak."
     }
   ],
-  "end_at_m": 2155
+  "end_at_m": 2155,
+  "foliage": true
 }

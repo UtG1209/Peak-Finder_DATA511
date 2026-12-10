@@ -36,5 +36,6 @@
       "text": "You have reached the summit of Longs Peak, 14,259 feet up, the highest point in Rocky Mountain National Park."
     }
   ],
-  "end_at_m": 10400
+  "end_at_m": 10400,
+  "foliage": true
 }

@@ -8,10 +8,19 @@
   "pitch": 43,
   "zoom": 14.8,
   "pad_wide": 0.05,
-  "snow": {"winter": 1850, "spring": 2100},
+  "snow": {
+    "winter": 1850,
+    "spring": 2100
+  },
   "checkpoints": [
-    {"name": "Haystack Pass", "at": 0.46},
-    {"name": "Garden Wall viewpoints", "at": 0.74}
+    {
+      "name": "Haystack Pass",
+      "at": 0.46
+    },
+    {
+      "name": "Garden Wall viewpoints",
+      "at": 0.74
+    }
   ],
   "stops": [
     {
@@ -44,5 +53,6 @@
       "alt": "Granite Park Chalet sits above the Highline Trail at the end of this route.",
       "text": "You have reached Granite Park Chalet. The route follows the trail from Logan Pass to this endpoint."
     }
-  ]
+  ],
+  "foliage": true
 }

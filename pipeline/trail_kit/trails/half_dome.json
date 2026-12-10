@@ -199,9 +199,8 @@
         }
       },
       "summer": {
-        "alpha": 0,
         "paint": {
-          "saturation": 0.12,
+          "saturation": 0.081,
           "contrast": 0.0,
           "brightness_min": 0.03,
           "brightness_max": 1.0,
@@ -211,12 +210,26 @@
           "sky-color": "#3f86d8",
           "horizon-color": "#f6d2a8",
           "fog-color": "#efc9a0"
-        }
+        },
+        "alpha": 0.18,
+        "band_m": [
+          1220,
+          2480
+        ],
+        "colour_a": [
+          70,
+          105,
+          45
+        ],
+        "colour_b": [
+          115,
+          140,
+          60
+        ]
       },
       "autumn": {
-        "alpha": 0,
         "paint": {
-          "saturation": 0.18,
+          "saturation": 0.061,
           "contrast": 0.0,
           "brightness_min": 0.03,
           "brightness_max": 1.0,
@@ -226,7 +239,8 @@
           "sky-color": "#3f86d8",
           "horizon-color": "#f6d2a8",
           "fog-color": "#efc9a0"
-        }
+        },
+        "alpha": 0
       }
     }
   }

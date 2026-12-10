@@ -26,5 +26,6 @@
       "text": "You have reached the General Sherman Tree, by volume the largest known living tree on Earth."
     }
   ],
-  "end_at_m": 745
+  "end_at_m": 745,
+  "foliage": true
 }
