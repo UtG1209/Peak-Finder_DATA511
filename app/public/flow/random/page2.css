@@ -219,12 +219,11 @@ body[data-mode='year'] .wall { opacity: 0.25; filter: blur(6px); }
 
 /* ---------- year mode ---------- */
 .year { position: fixed; z-index: 30; inset: 60px 0 0 0; overflow: auto; display: grid; padding: var(--space-6) clamp(16px, 3vw, 40px) var(--space-4);
-  grid-template-columns: minmax(280px, 1fr) minmax(0, min(600px, calc(100vh - 300px))) minmax(280px, 1fr); grid-template-rows: 1fr auto; gap: var(--space-4) var(--space-6); align-items: center; }
+  grid-template-columns: minmax(280px, 1fr) minmax(0, min(600px, calc(100vh - 300px))) minmax(280px, 1fr); grid-template-rows: 1fr; gap: var(--space-4) var(--space-6); align-items: center; }
 .panel { background: var(--scrim); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--space-4) var(--space-5); }
 .year .panel { animation: rise 800ms var(--ease) both; }
 .y-left { animation-delay: 450ms !important; display: flex; flex-direction: column; gap: var(--space-3); align-self: center; }
 .y-right { animation-delay: 600ms !important; align-self: center; }
-.y-prof { animation-delay: 750ms !important; grid-column: 1 / -1; padding: var(--space-3) var(--space-5); }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 .y-k { color: var(--text-muted); }
 .y-name { font: var(--fw-regular) clamp(34px, 3.6vw, 56px) / 1 var(--font-display); letter-spacing: -0.02em; }
@@ -262,11 +261,6 @@ body[data-mode='year'] .wall { opacity: 0.25; filter: blur(6px); }
 .chip.note { background: var(--surface-sunk); color: var(--text); border: 1px solid var(--line-strong); }
 
 /* the mini elevation line: page 1's trail motif */
-.y-prof { display: block; }
-#profSvg { width: 100%; height: 76px; display: block; }
-.p-area { fill: var(--surface-sunk); }
-.p-ink { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.p-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; vector-effect: non-scaling-stroke; }
 
 /* locator floats bottom-right over the photo in year mode */
 .y-right .locator { margin-top: var(--space-3); padding: var(--space-2) 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: var(--space-3); }
@@ -319,7 +313,6 @@ body.guiding .wall { filter: blur(10px) saturate(0.85); opacity: 0.7; }
   .y-left { grid-column: 1; grid-row: 1; }
   .y-dial { grid-column: 2; grid-row: 1 / 3; }
   .y-right { grid-column: 1; grid-row: 2; }
-  .y-prof { grid-row: 3; }
 }
 
 /* ---------- phone and small tablet ---------- */
@@ -351,7 +344,7 @@ body.guiding .wall { filter: blur(10px) saturate(0.85); opacity: 0.7; }
 
   body[data-mode='year'] .bar { display: none; }
   .year { inset: 0; grid-template-columns: 1fr; grid-template-rows: none; padding: var(--space-4) var(--space-3) var(--space-8); align-items: start; }
-  .y-left, .y-right, .y-dial, .y-prof { grid-column: 1; grid-row: auto; }
+  .y-left, .y-right, .y-dial { grid-column: 1; grid-row: auto; }
   .y-dial .ring-box { width: min(100%, 420px); }
   .ro { grid-template-columns: 104px 1fr; }
   .guide { inset: 0; align-items: start; overflow: auto; }

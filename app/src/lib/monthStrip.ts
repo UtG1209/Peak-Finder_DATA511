@@ -4,6 +4,7 @@ import type { HikeMonth } from '../data/schema'
 import { crowdBand, crowdLevel } from '../models/match'
 import type { FilterState } from './filters'
 import { MONTH_NAMES, QUARTERS } from './quarters'
+import { dayUp } from './when'
 import { fmtTemp, type Units } from './units'
 
 export type CellState = 'ok' | 'past' | 'missing' | 'none'
@@ -41,7 +42,7 @@ type StripFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'q'>
 
 const SHARE = 3 // quarter limits on days are spread over 3 months: a month is marked when it alone is above one third
 
-const dayText = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(1)} ${n === 1 ? 'day' : 'days'}`
+const dayText = (n: number) => `${dayUp(n)} ${dayUp(n) === 1 ? 'day' : 'days'}` // smoky and wet days only, shown rounded up (see dayUp)
 
 function dayCell(n: number, band: [number, number] | null, word: string): Cell {
   if (band === null) return { text: dayText(n), state: 'none', note: '' }
