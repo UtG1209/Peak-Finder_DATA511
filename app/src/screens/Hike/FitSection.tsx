@@ -112,6 +112,7 @@ export function FitSection({ matches, best, months, filters, onQuarter, hike, ye
 
         {hike && year && (
           <div className="when-foot">
+            {!table && <p className="fine when-days">Day counts (smoky, wet, heat, snow) are averages over past years, so a month can average 0.2 days. We show the next whole day up: 0.2 reads as 1, 0 stays 0.</p>}
             <button type="button" className="when-btn" aria-expanded={table} onClick={() => setTable((t) => !t)}>{table ? 'Show as chart' : 'Show as table'}</button>
           </div>
         )}
