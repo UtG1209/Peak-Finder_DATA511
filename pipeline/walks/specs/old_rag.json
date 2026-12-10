@@ -1,0 +1,75 @@
+{
+  "id": "old_rag",
+  "hike_id": "old-rag",
+  "title": "Old Rag Circuit",
+  "map_label": "A 3D loop up the Ridge Trail rock scramble to the summit of Old Rag, then down the Saddle Trail and the Weakley Hollow Fire Road.",
+  "end_label": "Old Rag summit",
+  "end_at_m": 5710,
+  "pad_wide": 0.04,
+  "route_via": [
+    [
+      38.55179,
+      -78.31417
+    ],
+    [
+      38.55367,
+      -78.32982
+    ]
+  ],
+  "route_loop": true,
+  "snow": {
+    "winter": 900
+  },
+  "checkpoints": [],
+  "stops": [
+    {
+      "file": "2017-06-21 13 52 47 The Old Rag Trailhead at the northeast end of the Ridge Trail and the northeast end of the Weakley Hollow Fire Road within Shenandoah National Park in Madison County, Virginia.jpg",
+      "title": "Old Rag trailhead sign",
+      "alt": "The Old Rag trailhead sign at the start of the Ridge Trail and the Weakley Hollow Fire Road.",
+      "text": "The circuit starts at the lower lot and climbs the Ridge Trail first, as the park advises."
+    },
+    {
+      "key": "scramble",
+      "at": 0.31,
+      "file": "People Rock Scramble Old Rag (52768660674).jpg",
+      "title": "Ridge Trail rock scramble",
+      "alt": "Hikers climbing through granite boulders on the Old Rag Ridge Trail.",
+      "text": "Near the top the trail turns into a hands-on scramble over and between granite boulders."
+    },
+    {
+      "key": "summit",
+      "at": 0.39,
+      "file": "Old Rag View from summit.jpg",
+      "title": "Old Rag summit",
+      "alt": "The view from the summit of Old Rag Mountain over the Blue Ridge.",
+      "text": "The bare granite summit is the high point of the circuit, with views over the Blue Ridge."
+    },
+    {
+      "key": "saddle",
+      "at": 0.53,
+      "file": "2017-06-21 17 02 29 View west along the Saddle Trail at about 2,080 feet above sea level on the west side of Old Rag Mountain within Shenandoah National Park, in Madison County, Virginia.jpg",
+      "title": "Saddle Trail",
+      "alt": "The Saddle Trail running through forest on the west side of Old Rag.",
+      "text": "The Saddle Trail leaves the summit ridge and drops through forest to the fire road."
+    },
+    {
+      "key": "fireroad",
+      "at": 0.62,
+      "file": "2017-06-21 17 14 00 View northeast along the Weakley Hollow Fire Road at about 1,900 feet above sea level just northwest of Old Rag Mountain within Shenandoah National Park, in Madison County, Virginia.jpg",
+      "title": "Weakley Hollow Fire Road",
+      "alt": "The Weakley Hollow Fire Road, a wide gravel road through the forest.",
+      "text": "The Weakley Hollow Fire Road is an easy, gently falling road that leads back to the lot."
+    },
+    {
+      "file": "2017-06-21 13 53 02 Sign at the Old Rag Trailhead at the northeast end of the Ridge Trail and the northeast end of the Weakley Hollow Fire Road within Shenandoah National Park in Madison County, Virginia.jpg",
+      "title": "Back at the trailhead",
+      "alt": "The sign at the Old Rag trailhead where the Ridge Trail and the fire road both end.",
+      "text": "The fire road ends where the Ridge Trail began, which closes the circuit."
+    }
+  ],
+  "end": {
+    "name": "Old Rag Lower Lot (Old Rag Access Trail)",
+    "lat": 38.57144,
+    "lon": -78.29317
+  }
+}
