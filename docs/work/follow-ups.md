@@ -12,10 +12,11 @@ Items marked **Decision** need the team's answer.
 
 ## Accepted limits (data)
 
+- **Old Rag and Garfield Peak weather** come from stations below the summit: Sperryville (10.9 km, about 2,500 ft lower than the 3,258 ft high point) and Crater Lake NPS headquarters (1.5 km, about 1,570 ft lower). Kept with a caveat on About, like Sequoia.
 - **Moro Rock and General Sherman weather** comes from the Lemon Cove station, about 30 km away and about 6,000 ft lower, so the typical high (102°F in July) is a foothills value. Team answer 2026-12-02: keep it with a caveat.
 - **Closed months:** NPS gives no dates for Glacier (Highline, Grinnell: "closed for the season"), and the Narrows closes when the river runs over 150 CFS, so no closed months are recorded for these.
 - **Weak figures:** net gains (summit minus trailhead) for Fairy Falls (54 ft), Alum Cave, Mount Washburn, Clingmans Dome and Longs Peak; the Highline top (7,273 ft) comes from the route; Moro Rock's summit is USGS (6,711 ft), because the NPS page's "6,275 ft" is a digit swap.
-- **Profiles:** Glacier Highline (scale 1.21) uses a documented scale because the OSM route is far from the NPS length. All 21 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
+- **Profiles:** Glacier Highline (scale 1.21) uses a documented scale because the OSM route is far from the NPS length. All 24 hikes have a file in `data/processed/lane2/profiles`, the four newest built from their walks.
 - **Rental car** is one national figure per quarter (mean of Avis and Hertz Americas revenue per day); the releases do not break out taxes and airport fees.
 - **Not modelled:** optional boats (Many Glacier, Jenny Lake) and permit fees charged only when a permit is awarded (Angels Landing $3 a person, Half Dome $10 a person). The Smokies' $5 daily parking tag is the entry fee for the hike day; a longer stay may need the $15 weekly tag.
 

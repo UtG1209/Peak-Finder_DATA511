@@ -8,7 +8,7 @@ Start here. Finished plans are in `Old Plans/` (lane briefs, design track, the 2
 | `ui-design-plan.md` | How every page should look and move, the hero clip contract, the process for page designs |
 | `plan-1-hike-page.md` | Build the Hike page v6 (24 h) |
 | `plan-2-explore-about.md` | Redesign and build Explore, About and the states (24 h) |
-| `plan-3-walks-clips.md` | Loop clips for all 21 walks, walk fixes, walk size (24 h) |
+| `plan-3-walks-clips.md` | Loop clips for all 24 walks, walk fixes, walk size (24 h) |
 | `plan-4-data-cleanup.md` | Real prices, data decisions, flip `meta.fake`, cleanup, README rewrite (25 h) |
 | `plan-5-optimization.md` | Optimize everything, then the release sweep (24 h) |
 

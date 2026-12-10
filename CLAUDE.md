@@ -16,7 +16,7 @@ GitHub Pages deploy, setup tooling, the phone and tablet layout (bottom sheet fo
 
 **Plans.** The lane briefs, the design track and the 23-hike pickup plans (Plans 1 to 6 and 5b, in `final-23/`) are finished or superseded and live in `docs/work/Old Plans/` for reference only. The round 2 plans (what is left, the UI plan, plans 1 to 5) are in `docs/work/`: start at `docs/work/README.md`, which says which plan owns which files. Other open items: `docs/work/follow-ups.md`.
 
-**Final scope (decided 2026-12-09): 21 hikes in 15 parks** (Anhinga Trail and Cadillac North Ridge removed because their data was bad: no Miami airport in the travel data, and a 54 h Seattle drive for Cadillac; the roster is `pipeline/catalogue/final_hikes.csv`, the 23-hike list is kept in `docs/work/Old Plans/final-23/final_hikes.csv`). The pickup plans that delivered it are archived at `docs/work/Old Plans/final-23/README.md`.
+**Final scope (decided 2026-12-09, changed 2026-12-10): 24 hikes in 18 parks.** Anhinga Trail and Cadillac North Ridge were removed because their data was bad (no Miami airport in the travel data, a 54 h Seattle drive for Cadillac) and Old Rag (Shenandoah), Santa Elena Canyon (Big Bend) and Garfield Peak (Crater Lake) were added; the roster is `pipeline/catalogue/final_hikes.csv`, the 23-hike list is kept in `docs/work/Old Plans/final-23/final_hikes.csv`. The pickup plans that delivered the 23 are archived at `docs/work/Old Plans/final-23/README.md`.
 
 Where plans live: `docs/work/README.md`. Setup and commands: `docs/SETUP.md`. Open decisions and defaults we chose: `docs/DECISIONS.md`.
 API keys (pipeline only, none needed to run the app): `docs/CREDENTIALS.md`.
@@ -39,7 +39,7 @@ CI runs `scripts/check-claude-md.mjs` (section 4 fields match `schema.ts`, refer
 One static web app that helps a hiker answer three questions in order:
 **Where** should I hike, **When** (which quarter), and **How much** will it cost.
 
-- **The 21 final hikes/peaks in lower-48 US national parks (the 40 most famous that also have complete data was the first plan; scope is now `pipeline/catalogue/final_hikes.csv`)** (famous first, then kept only if
+- **The 24 final hikes/peaks in lower-48 US national parks (the 40 most famous that also have complete data was the first plan; scope is now `pipeline/catalogue/final_hikes.csv`)** (famous first, then kept only if
   they pass the data-completeness gate in section 6: weather station within 50 km, county AQI monitor, NPS monthly visits, NPS page,
   OSM trail line, open-licence photo).
 - Built only from free, public, _past_ data (2015–2024, 2020 excluded for Covid). We show **typical** values,
@@ -164,7 +164,7 @@ Total except profiles < 1 MB. The app never calls a live API.
 
 ```jsonc
 // Example values are illustrative, not pipeline output.
-// hikes.json — 21
+// hikes.json — 24
 { "id": "angels-landing", "name": "Angels Landing", "park_code": "ZION", "park_name": "Zion National Park",
   "state": "UT", "trailhead": {"name": "The Grotto", "lat": 37.25897, "lon": -112.95097},
   "end": {"name": "Summit", "lat": 37.26931, "lon": -112.94792},
@@ -177,7 +177,7 @@ Total except profiles < 1 MB. The app never calls a live API.
   "station": {"id": "USC00429717", "name": "Zion National Park", "dist_km": 5.0, "elev_ft": 4050},
   "aqi_county": {"fips": "49053", "name": "Washington County, UT"} }
 
-// hike_month.json — 252 (hike × 12)
+// hike_month.json — 288 (hike × 12)
 { "hike_id": "angels-landing", "month": 8, "crowd_level": 0.92, "crowd_band": "busy",
   "tmax_p25": 95.1, "tmax_p50": 97.9, "tmax_p75": 100.4, "tmax_summit_est": 92.6,
   "wet_days": 3.1, "snow_days": 0, "smoky_days": 0.4, "ozone_days": 1.2, "heat_days": 13.0,
@@ -299,7 +299,8 @@ docs/                SETUP.md, DECISIONS.md, CREDENTIALS.md, work/ (the open pla
   verifies (structure, credits, four seasons, route vs the hike's NPS numbers, size <= 30 MB after lossless optimization), copies into `walks/`, updates `walks/manifest.json` (the single source of truth: `featured` and
   `walk_path` in app data come from it), writes the hike-page profile from the walk's own route and a `BUILD_REPORT.md` with a checklist to tick by hand. Re-check any time:
   `python3 pipeline/walks/build_walk.py --verify-all`. A walk not in the manifest does not exist for the app. Every walk needs a Back button to the hike page (`docs/work/Old Plans/design-track.md`).
-- **Hero clips** (`docs/WALK_CLIPS.md`): `python3 pipeline/walks/make_clip.py <hike-id>` makes the 8 s loop (WebM, MP4, poster, each video file at most 1.5 MB, no audio) and refreshes `app/public/clips/clips.json`. `npm run check` fails (`scripts/clips-check.mjs`) if a walk has no clip, a clip has no walk, a file is too big or `clips.json` is out of step. All 21 walks have one.
+- **Hero clips** (`docs/WALK_CLIPS.md`): `python3 pipeline/walks/make_clip.py <hike-id>` makes the 8 s loop (WebM, MP4, poster, each video file at most 1.5 MB, no audio) and refreshes `app/public/clips/clips.json`. `npm run check` fails (`scripts/clips-check.mjs`) if a walk has no clip, a clip has no walk, a file is too big or `clips.json` is out of step. All 24 walks have one.
+- **Walk camera controls** (decided 2026-12-10): one shared script `walks/_shared/camera/camera.js` gives every walk look left and right, tilt up and down and reset (buttons, arrow keys, drag); `python3 pipeline/walks/patch_walk_camera.py <walk_id>` adds its two hooks and a load block (`--all`, `--all --check`, `--remove`), and `build_walk.py` runs it as step F1 on a new walk (a warning, never a failure). The 3D Juni character is not part of this repo state.
 - **Text patches on finished walks** (no tile step): `pipeline/walks/patch_walk_text.py` (Back label gap, strip labels, phone Back button), `pipeline/walks/patch_walk_clouds.py` (hides the arrival and Back clouds; Back leaves at once) `pipeline/walks/share_clouds.py` (one shared `walks/_shared/clouds/`) `pipeline/walks/patch_walk_credits.py` (hides the credits on screen) and `pipeline/walks/patch_walk_end.py` (the walk ends with its last photo card centred); `build_walk.py --verify-all` fails a page missing the text, clouds, credits or end block. All walks, the original three included, are within 30 MB (`optimize_walk.py`; North Cascades uses the gated `--season-lossy`, see `walks/north_cascades/BUILD_REPORT.md`). `BUILD_REPORT.md` and `.optimized.json` stay in git and are not copied into `dist/walks`.
 - Kit docs (in `pipeline/trail_kit/docs/` once copied): `START_HERE_NEW_TRAIL.md`, `NEW_TRAIL_RUNBOOK.md`,
   `LESSONS_LEARNED.md`, `BUILD_LOG.md`. Read them before running the kit.
