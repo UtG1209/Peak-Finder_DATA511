@@ -79,7 +79,7 @@ def main(spec_path):
         first, last = i == 0, i == len(stops) - 1
         key = "trailhead" if first else "destination" if last else st["key"]
         cfg["stops"].append({
-            "at": 0.01 if first else 0.99 if last else st["at"],
+            "at": 0.01 if first else st.get("at", 0.99) if last else st["at"],  # a last stop may sit within 100 m of the end, so it is not its own checkpoint
             "photo": key,
             "commons_file": st["file"],
             "alt": st["alt"],

@@ -20,7 +20,7 @@
 | C1 | Structure | PASS | 9 referenced files exist, route has 1455 points |
 | C2 | Credits, seasons and navigation | PASS | credits, four seasons, back link and optional back/times parameters present |
 | C3 | Route vs the hike | PASS | start near trailhead: 0 m from 'Old Rag Lower Lot (Old Rag Access Trail)' (limit 300 m) |
-| C3 | Route vs the hike | PASS | length vs NPS: route 14.54 km vs NPS 15.13 km one way (ratio 0.96; OSM shortens switchbacks, 0.6 to 1.15 is normal) |
+| C3 | Route vs the hike | PASS | length vs NPS: route 14.54 km vs NPS 15.13 km loop (ratio 0.96; OSM shortens switchbacks, 0.6 to 1.15 is normal) |
 | C3 | Route vs the hike | PASS | highest point vs NPS: route 3,270 ft vs NPS 3,258 ft (0% apart) |
 | C4 | Size budget | PASS | 7.3 MB in 210 files (budget 30 MB); largest photos/scramble.jpg 0.2 MB |
 | C5 | Season photos | WARN | base photos 6; per season spring 0, summer 0, autumn 0, winter 0; no own photo in: spring, summer, autumn, winter |
@@ -52,3 +52,5 @@ Open the walk locally: `npm run dev` then http://localhost:5173/walks/old_rag/in
 - [ ] **Hike page**: open `#/hike/old-rag`; "Walk it in 3D" opens this walk on the season of the chosen quarter.
 - [ ] **Size**: within the manifest budget (or an exemption is noted in walks/manifest.json).
 - [ ] **Credits**: USGS, Terrain Tiles (Mapzen / AWS), OpenStreetMap and each photo's Commons credit are in the page's HTML (the sources strip and the photo credits are hidden on screen by `patch_walk_credits.py`).
+
+Checkpoints (2026-12-09): the last stop card sits at 0.995 (within 100 m of the end) so the end is one checkpoint, Old Rag Lower Lot; the duplicate 'Start of the Ridge Trail' at 150 m stays (kit limitation: the first card cannot sit at 0).

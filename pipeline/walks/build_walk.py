@@ -203,7 +203,7 @@ def compare_with_hike(summary: dict, hike: dict, offsets: dict | None = None) ->
         near("end", "end near end point", d1, hike["end"]["name"])
     nps_one_way = hike["length_mi"] * 1609.344 / (2 if hike["route_type"] == "out-and-back" else 1)
     ratio = summary["length_m"] / nps_one_way
-    out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km one way (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
+    out.append(("length vs NPS", "PASS" if 0.6 <= ratio <= 1.15 else "WARN", f"route {summary['length_m']/1000:.2f} km vs NPS {nps_one_way/1000:.2f} km {'one way' if hike['route_type'] == 'out-and-back' else 'loop'} (ratio {ratio:.2f}; OSM shortens switchbacks, 0.6 to 1.15 is normal)"))
     top_ft = summary["max_elev_m"] / 0.3048
     diff = abs(top_ft - hike["max_elev_ft"]) / hike["max_elev_ft"]
     out.append(("highest point vs NPS", "PASS" if diff <= 0.10 else "WARN", f"route {top_ft:,.0f} ft vs NPS {hike['max_elev_ft']:,} ft ({diff*100:.0f}% apart)"))
