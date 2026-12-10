@@ -28,6 +28,9 @@ Items marked **Decision** need the team's answer.
 
 ## Other open items
 
+- Trail times are walking pace from slope only (Tobler). For Old Rag NPS gives 7 h 30 min because of the rock scramble, far above the app's time, so the app time is a lower bound (said on About; no correction factor).
+- Old Rag from Washington DC (DCA) shows airport JFK with a "Flying via JFK takes longer" line (older behaviour, not fixed).
+- `TrailSection.tsx` calls the far end of every out-and-back hike "the summit", wrong for Santa Elena Canyon (older behaviour, not fixed).
 - Stop photos on the trail chart: 66 stops of the priority hikes have none (overflow O1); the page says so in words.
 - Labels "Start" and "Back" overlap under the daylight bar of the trail chart on short hikes (cosmetic).
 - Walk photos: only summer photos are real for the newer walks; other seasons borrow one and the page says so. Alum Cave start photos are near the trailhead, not at it (the captions say so).

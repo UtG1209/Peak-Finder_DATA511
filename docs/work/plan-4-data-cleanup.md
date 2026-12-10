@@ -1,5 +1,7 @@
 # Plan 4: real prices, data decisions, flip the fake flag, cleanup
 
+> Note 2026-12-09: Anhinga Trail and Cadillac North Ridge were removed from the app; mentions of them below are historical.
+
 **Estimate: 25 hours** (task 7 is done by the user with the team at their meeting; the dead-code part moved to plan 5). Language: Python, a little TypeScript. Keys: `ORS_API_KEY`, `EIA_API_KEY`, `GSA_API_KEY` (`.env`, never printed or committed; `docs/CREDENTIALS.md`). Spec: `whats-left.md` sections C and D.
 **You own:** `pipeline/**` (except `pipeline/walks/`), `app/public/data/**` (only through the pipeline, never by hand), `data/processed/**`, `scripts/**` except the walks budget part, `.github/`, `Makefile`, root `package.json`, `app/package.json`, `docs/*.md` except `WALKS.md` and `WALK_CLIPS.md`, `docs/work/follow-ups.md`, CLAUDE.md sections 0, 4, 6, 7 and 9, dead code in `app/src/lib/` and `app/src/models/`.
 **Do not touch:** Hike, Explore and About screens, their CSS, `walks/`.

@@ -1,5 +1,7 @@
 # Plan 1: build the Hike page v6
 
+> Note 2026-12-09: Anhinga Trail and Cadillac North Ridge were removed from the app; mentions of them below are historical.
+
 **Estimate: 23.5 hours** (task 1 is done). Language: React, TypeScript, CSS. Keys: none. Spec: `ui-design-plan.md` (Hike page section and the hero clip contract) and the mockup `docs/design/hike-page/canvas-v6/index.html` (open it; it is the target).
 **You own:** `app/src/screens/Hike/**`, `app/src/components/charts/**`, `app/src/styles/hike.css`, `when.css`, `hero.css` and the "Hike v6" block at the end of `tokens.css`, `app/e2e/hike*.spec.ts`, `walk-back.spec.ts`, the "Hike page" subsection of CLAUDE.md section 2.
 **Do not touch:** data files, `walks/`, `pipeline/`, Explore, About, `models/` formulas (ask Plan 4 or the owner).
