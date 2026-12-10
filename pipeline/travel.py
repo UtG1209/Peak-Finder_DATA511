@@ -47,7 +47,7 @@ AIRPORTS: dict[str, tuple[float, float]] = {
     "SBA": (34.4262, -119.8404), "ONT": (34.0560, -117.6012), "RNO": (39.4991, -119.7681),
     "EGE": (39.6426, -106.9177), "HDN": (40.4812, -107.2177), "CPR": (42.9080, -106.4644),
     "TWF": (42.4818, -114.4877), "BGR": (44.8074, -68.8281), "ELP": (31.8072, -106.3776), "SAF": (35.6171, -106.0894),
-    "TYS": (35.8110, -83.9940), "AVL": (35.4362, -82.5418),
+    "TYS": (35.8110, -83.9940), "AVL": (35.4362, -82.5418), "MAF": (31.9425, -102.2019),
 }
 CITY_AIRPORT = {"SEA": "SEA", "SFO": "SFO", "LAX": "LAX", "PHX": "PHX", "DEN": "DEN", "DFW": "DFW", "ORD": "ORD", "ATL": "ATL", "NYC": "JFK", "DCA": "DCA"}
 CITY_COORDS = {
@@ -66,7 +66,7 @@ AIRPORT_CITY = {
     "GJT": "Grand Junction, CO", "CNY": "Moab, UT", "CDC": "Cedar City, UT", "SBA": "Santa Barbara, CA",
     "ONT": "Ontario, CA", "RNO": "Reno, NV", "EGE": "Eagle, CO", "HDN": "Hayden, CO", "CPR": "Casper, WY",
     "TWF": "Twin Falls, ID", "PDX": "Portland, OR", "SJC": "San Jose, CA", "BGR": "Bangor, ME", "ELP": "El Paso, TX", "SAF": "Santa Fe, NM",
-    "TYS": "Knoxville, TN", "AVL": "Asheville, NC",
+    "TYS": "Knoxville, TN", "AVL": "Asheville, NC", "MAF": "Midland/Odessa, TX",
 }
 
 
@@ -197,10 +197,12 @@ def read_hike_ids(path: Path) -> set[str]:
     return ids
 
 
-def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Replace only updated hike/city pairs and keep every other existing row."""
+def merge_travel_rows(existing: list[dict[str, Any]], updated: list[dict[str, Any]],
+                      known: set[str] | None = None) -> list[dict[str, Any]]:
+    """Replace only updated hike/city pairs and keep every other existing row of a hike in `known` (all when None)."""
     keys = {(r["hike_id"], r["city"]) for r in updated}
-    return [r for r in existing if (r["hike_id"], r["city"]) not in keys] + updated
+    return [r for r in existing if (r["hike_id"], r["city"]) not in keys
+            and (known is None or r["hike_id"] in known)] + updated
 
 
 def read_drive_extras(path: Path = DRIVE_EXTRAS) -> dict[str, tuple[float, float]]:
@@ -312,7 +314,8 @@ def main() -> None:
         hike_rows = [h for h in hike_rows if h["id"] in ids]
     rows, _, _ = build_travel(hike_rows)
     if args.only:
-        rows = merge_travel_rows(old_rows, rows)
+        # Rows of hikes no longer in the hikes file are dropped, so a removed hike leaves no travel behind.
+        rows = merge_travel_rows(old_rows, rows, known)
     write_json(ROUTED, rows)
     rows = apply_drive_extras(rows, read_drive_extras())
     write_json(DATA / "travel.json", rows)

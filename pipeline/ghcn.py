@@ -17,6 +17,8 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+import stage_io
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw" / "ghcn"
 OUT_FILE = ROOT / "data" / "processed" / "weather.json"
@@ -246,8 +248,8 @@ def build(hikes):
 
 
 def main():
-    hikes = json.loads(HIKES_FILE.read_text(encoding="utf-8"))
-    wanted = sys.argv[1:]
+    hikes_file, wanted = stage_io.parse(sys.argv[1:], HIKES_FILE)
+    hikes = json.loads(hikes_file.read_text(encoding="utf-8"))
     if wanted:
         hikes = [hike for hike in hikes if hike["id"] in wanted]
 
@@ -256,8 +258,7 @@ def main():
         "typical_years": f"{FIRST_YEAR}-{LAST_YEAR}, excluding {sorted(EXCLUDED_YEARS)}",
         "hikes": build(hikes),
     }
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    OUT_FILE.write_text(json.dumps(output, indent=1), encoding="utf-8")
+    stage_io.write_merged(OUT_FILE, output, "hikes", wanted)
     print(f"Wrote {OUT_FILE.relative_to(ROOT)}")
 
 

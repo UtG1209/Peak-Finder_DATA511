@@ -16,6 +16,8 @@ from pathlib import Path
 
 import requests
 
+import stage_io
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw" / "nps"
 OUT_FILE = ROOT / "data" / "processed" / "crowds.json"
@@ -39,8 +41,8 @@ QUIET_BELOW = 0.4
 MODERATE_BELOW = 0.7
 
 
-def park_codes_from_hikes():
-    hikes = json.loads(HIKES_FILE.read_text(encoding="utf-8"))
+def park_codes_from_hikes(hikes_file=HIKES_FILE):
+    hikes = json.loads(hikes_file.read_text(encoding="utf-8"))
     return sorted({hike["park_code"] for hike in hikes})
 
 
@@ -135,16 +137,15 @@ def build(codes):
 
 
 def main():
-    codes = sys.argv[1:] or park_codes_from_hikes()
-    parks = build(codes)
+    hikes_file, wanted = stage_io.parse(sys.argv[1:], HIKES_FILE)
+    parks = build(wanted or park_codes_from_hikes(hikes_file))
 
-    OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     output = {
         "source": "NPS IRMA Visitor Use Statistics, recreation visits by month",
         "typical_years": f"{TYPICAL_YEARS.start}-{TYPICAL_YEARS.stop - 1}, excluding {sorted(EXCLUDED_YEARS)}",
         "parks": parks,
     }
-    OUT_FILE.write_text(json.dumps(output, indent=1), encoding="utf-8")
+    stage_io.write_merged(OUT_FILE, output, "parks", wanted)
     print(f"Wrote {OUT_FILE.relative_to(ROOT)}")
 
 
