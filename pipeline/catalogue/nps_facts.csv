@@ -20,3 +20,6 @@ clingmans-dome,https://www.nps.gov/places/kuwohi-observation-tower.htm,Trail to 
 zion-narrows,https://www.nps.gov/zion/planyourvisit/narrowsbottomup.htm,The Narrows bottom-up to Big Spring,9.4,round-trip,334,strenuous,,no,"No permit for the bottom-up hike. Gain: the page's 'Elevation: 334 ft (102 m)'"
 longs-peak,https://www.nps.gov/romo/planyourvisit/longs_peak_faq.htm,Keyhole Route from the Longs Peak Trailhead to the summit,7.5,one-way,,,,no,Round trip averages 10 to 15 hours. No gain on this page
 general-sherman-tree,https://www.nps.gov/thingstodo/the-general-sherman-tree-summer.htm,Walk from the main parking lot to the tree,0.5,one-way,200,,,no,"Gain: 'Be prepared for a 200 foot uphill climb when returning from your hike to the main Sherman parking lot' (the trail descends to the tree)"
+old-rag,https://www.nps.gov/thingstodo/old-rag-circuit.htm,Old Rag circuit,9.4,loop,2348,very strenuous,,no,NPS page checked 2026-12-09: 9.4-mile circuit; 7 hours 30 minutes
+santa-elena-canyon,https://www.nps.gov/bibe/planyourvisit/river_hikes.htm,Santa Elena Canyon Trail,1.7,round-trip,,moderate,,no,No gain or elevation on the page; gain from USGS 3DEP in geo_facts.csv
+garfield-peak,https://www.nps.gov/crla/planyourvisit/hiking.htm,Garfield Peak Trail,3.6,round-trip,1010,,,no,Page lists 3.6 miles round trip and 1010 feet gain; no difficulty word
