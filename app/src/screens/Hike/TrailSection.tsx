@@ -72,6 +72,7 @@ export function TrailSection({ hike, quarterMonths, q, units }: Props) {
 function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Profile }) {
   const roundTrip = hike.route_type === 'out-and-back'
   const mid = quarterMonths[q - 1][1] // the quarter's middle month: its sunrise and sunset stand for the quarter
+  const drag = useRef<{ x: number; t: number; moved: boolean } | null>(null)
   const defaultStart = defaultStartMin(mid.sunrise)
   const selection = useSelection()
 
@@ -225,7 +226,21 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
         <div className="tr-card">
           <div className="tr-controls">
             <label className="starttime"><span>Start time</span>
-              <input type="time" step={300} value={toInput(start)} onChange={(e) => e.target.value && setStartOverride(parseClock(e.target.value))} />
+              <input
+                type="time" step={300} value={toInput(start)} className="dragtime" title="Drag left or right, or scroll, to move the start time"
+                onChange={(e) => e.target.value && setStartOverride(parseClock(e.target.value))}
+                onPointerDown={(e) => { drag.current = { x: e.clientX, t: start, moved: false } }}
+                onPointerMove={(e) => {
+                  const d = drag.current
+                  if (!d || !(e.buttons & 1)) return
+                  const dm = Math.round((e.clientX - d.x) / 6) * 5 // 5 min per 6 px
+                  if (dm === 0 && !d.moved) return
+                  if (!d.moved) { d.moved = true; e.currentTarget.setPointerCapture(e.pointerId); e.currentTarget.blur() }
+                  setStartOverride(Math.min(1380, Math.max(0, d.t + dm)))
+                }}
+                onPointerUp={() => { drag.current = null }}
+                onWheel={(e) => setStartOverride(Math.min(1380, Math.max(0, Math.round(start / 5) * 5 + (e.deltaY < 0 ? 5 : -5))))}
+              />
             </label>
             {startOverride !== null && <button type="button" className="linkbtn" onClick={() => setStartOverride(null)}>Use sunrise + 1 h ({formatClock(defaultStart)})</button>}
             <label className="speedbox"><span>Your walking speed</span>
@@ -269,7 +284,7 @@ function Trail({ hike, profile, quarterMonths, q, units }: Props & { profile: Pr
             />
           </label>
 
-          <DaylightBand verdict={verdict} nowMin={t} monthLabel={MONTH_NAMES[mid.month - 1]} />
+          <DaylightBand verdict={verdict} nowMin={t} onStartChange={setStartOverride} monthLabel={MONTH_NAMES[mid.month - 1]} />
         </div>
 
         <aside className="readout tr-panel" aria-label="Where you are at this time">
