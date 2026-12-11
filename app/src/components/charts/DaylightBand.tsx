@@ -11,13 +11,15 @@ interface Props {
   nowMin: number
   /** Month name for the label, e.g. "Nov". */
   monthLabel: string
+  /** Drag the hike bar: new start, in clock minutes. */
+  onStartChange?: (min: number) => void
 }
 
 // Drawn at the width it is shown at (1 unit = 1 CSS pixel); the left margin matches the profile so the two line up.
 const DEFAULT_W = 760
 const NARROW_BELOW = 560
 
-export function DaylightBand({ verdict, nowMin, monthLabel }: Props) {
+export function DaylightBand({ verdict, nowMin, monthLabel, onStartChange }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const [W, setW] = useState(DEFAULT_W)
   useLayoutEffect(() => {
@@ -32,8 +34,9 @@ export function DaylightBand({ verdict, nowMin, monthLabel }: Props) {
   const narrow = W < NARROW_BELOW
   const M = narrow ? { left: 8, right: 8 } : { left: 64, right: 16 }
   const H = narrow ? 56 : 72
-  const lo = Math.floor((Math.min(verdict.sunriseMin, verdict.startMin) - 45) / 60) * 60
-  const hi = Math.ceil((Math.max(verdict.sunsetMin, verdict.finishMin) + 45) / 60) * 60
+  // Fixed to the day, not to the hike, so the axis holds still while the bar is dragged.
+  const lo = Math.floor((verdict.sunriseMin - 120) / 60) * 60
+  const hi = Math.ceil((verdict.sunsetMin + 120) / 60) * 60
   const x = scaleLinear().domain([lo, hi]).range([M.left, W - M.right])
   const dayEnd = Math.min(verdict.finishMin, verdict.sunsetMin)
   const darkFrom = Math.max(verdict.sunsetMin, verdict.startMin)
@@ -45,6 +48,15 @@ export function DaylightBand({ verdict, nowMin, monthLabel }: Props) {
   const half = hikeLabel.length * 3.3
   const labelX = Math.min(W - M.right - half, Math.max(M.left + half, mid))
   const Y = 22 // top of the track
+  const drag = useRef<{ x: number; start: number } | null>(null)
+  const dur = verdict.finishMin - verdict.startMin
+  const moveTo = (clientX: number) => {
+    const d = drag.current
+    if (!d || !onStartChange) return
+    const perPx = (hi - lo) / (W - M.left - M.right)
+    const next = Math.round((d.start + (clientX - d.x) * perPx) / 5) * 5
+    onStartChange(Math.max(lo, Math.min(hi - dur, next)))
+  }
 
   return (
     <div ref={wrap} className="daylightwrap">
@@ -57,6 +69,16 @@ export function DaylightBand({ verdict, nowMin, monthLabel }: Props) {
           <rect x={x(verdict.startMin)} y={Y} width={Math.max(2, x(dayEnd) - x(verdict.startMin))} height={14} rx={2} className="hikebar" />
         )}
         {hasDarkPart && <rect x={x(darkFrom)} y={Y} width={Math.max(3, x(verdict.finishMin) - x(darkFrom))} height={14} className="hikedark" />}
+        {onStartChange && (
+          <rect
+            x={x(verdict.startMin)} y={Y - 4} width={Math.max(12, x(verdict.finishMin) - x(verdict.startMin))} height={22} fill="transparent"
+            style={{ cursor: 'ew-resize', touchAction: 'pan-y' }}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, start: verdict.startMin } }}
+            onPointerMove={(e) => moveTo(e.clientX)}
+            onPointerUp={() => { drag.current = null }}
+            onPointerCancel={() => { drag.current = null }}
+          />
+        )}
         <text className="sun-label" x={x(verdict.sunriseMin)} y={Y - 8}>{narrow ? '' : 'Sunrise '}{formatClock(verdict.sunriseMin)}</text>
         <text className="sun-label" x={x(verdict.sunsetMin)} y={Y - 8} textAnchor="end">Sunset {formatClock(verdict.sunsetMin)}</text>
         <line className="sunset-mark" x1={x(verdict.sunsetMin)} x2={x(verdict.sunsetMin)} y1={Y - 4} y2={Y + 18} />
