@@ -391,4 +391,47 @@ The repository history shows the following areas of work. Utkarsh Anshu Gupta: t
 \paragraph{Walking times.} Speed on each 10\,m segment is derived from Tobler's hiking function~\cite{tobler}, $v = 6\,e^{-3.5\,|S+0.05|}$ km/h for slope~$S$, plus 10 minutes at each checkpoint.
 
 \paragraph{Trip cost.} The estimate comprises lodging, food, transport (flying or driving) and park fees, plus a 15\% contingency. Flying is offered only when it is faster than driving door to door. Unit prices are stored so that the cost can be recalculated for any number of travellers and nights.
+
+\onecolumn
+\section*{Appendix C. Hike Inventory}\label{app:inventory}
+The current public data snapshot contains the 24 trails below. Bright Angel and Highline lengths are stored as round-trip distances; all other lengths follow their listed loop or round-trip route. Difficulty is computed from round-trip distance. Difficulty labels follow the project formula and Zion Narrows override described in Section~2; they are not safety ratings.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}P{61mm}L P{10mm}r r P{21mm}@{}}
+\toprule
+Hike & National park & State & Length (mi) & Gain (ft) & Difficulty \\
+\midrule
+Angels Landing & Zion & UT & 5.4 & 1,488 & Hard \\
+Bright Angel Trail to Phantom Ranch & Grand Canyon & AZ & 19.8 & 4,314 & Hard \\
+Cascade Pass to Sahale Glacier & North Cascades & WA & 11.8 & 3,940 & Hard \\
+Mount Washburn via Dunraven Pass & Yellowstone & WY & 6.0 & 1,380 & Hard \\
+Fairy Falls (without Grand Prismatic Overlook) & Yellowstone & WY & 4.5 & 54 & Easy \\
+Grinnell Glacier & Glacier & MT & 10.0 & 2,596 & Hard \\
+Highline Trail to Granite Park Chalet & Glacier & MT & 15.2 & 800 & Hard \\
+Half Dome & Yosemite & CA & 16.2 & 4,830 & Hard \\
+Moro Rock & Sequoia and Kings Canyon & CA & 0.5 & 300 & Easy \\
+Delicate Arch & Arches & UT & 3.0 & 480 & Moderate \\
+Mesa Arch & Canyonlands & UT & 0.6 & 56 & Easy \\
+Navajo Loop and Queen's Garden & Bryce Canyon & UT & 2.9 & 625 & Moderate \\
+Skyline Trail & Mount Rainier & WA & 5.5 & 1,700 & Hard \\
+Ryan Mountain & Joshua Tree & CA & 3.0 & 1,050 & Moderate \\
+Emerald Lake & Rocky Mountain & CO & 3.6 & 605 & Moderate \\
+Hidden Falls and Inspiration Point & Grand Teton & WY & 5.7 & 870 & Moderate \\
+Alum Cave to Mount LeConte & Great Smoky Mountains & TN & 10.0 & 2,494 & Hard \\
+Clingmans Dome Tower & Great Smoky Mountains & NC & 1.0 & 336 & Easy \\
+The Narrows, bottom-up & Zion & UT & 9.4 & 334 & Hard\textsuperscript{*} \\
+Longs Peak Keyhole Route & Rocky Mountain & CO & 15.0 & 4,859 & Hard \\
+General Sherman Tree & Sequoia and Kings Canyon & CA & 1.0 & 200 & Easy \\
+Old Rag Circuit & Shenandoah & VA & 9.4 & 2,348 & Hard \\
+Santa Elena Canyon & Big Bend & TX & 1.7 & 145 & Easy \\
+Garfield Peak & Crater Lake & OR & 3.6 & 1,010 & Moderate \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\footnotesize\textsuperscript{*}Hard by the documented override for river wading; the formula alone classifies it as Moderate.
+\endgroup
+
 \end{document}
