@@ -476,4 +476,46 @@ Garfield Peak & Crater Lake & OR & 3.6 & 1,010 & Moderate \\
 \footnotesize\textsuperscript{*}Hard by the documented override for river wading; the formula alone classifies it as Moderate.
 \endgroup
 
+\clearpage
+\section*{Appendix D. Cheat Sheet and Glossary}\label{app:glossary}
+The formulas below summarize the definitions and calculations used by the current data pipeline and app.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}P{42mm}L@{}}
+\toprule
+\textbf{Formula} & \textbf{In one line} \\
+\midrule
+Percentile $p_{25}/p_{50}/p_{75}$ & Sort the observations and linearly interpolate at position $(n-1)q$, where $q$ is 0.25, 0.50 or 0.75. \\
+Day count (per year) & Mean over 2015--2024, excluding 2020; AQI counts are divided by the number of included years. The app rounds displayed day counts up. \\
+Wet / heat / snow day & Daily precipitation $\geq 0.1$ in / daily high $\geq 100^\circ\mathrm{F}$ / daily snowfall $\geq 0.1$ in. \\
+Smoky / ozone day & AQI $>100$ with PM2.5 as the defining pollutant / ozone as the defining pollutant. AQI above 100 alone does not mean smoke. \\
+Crowd level & Median monthly park visits divided by that park's busiest-month median; quiet $<0.4$, moderate $<0.7$, otherwise busy. \\
+Crowd score scale & Piecewise linear mapping: $(0,0)$, $(0.4,1)$, $(0.7,2)$, $(1,3)$; each band spans one level. \\
+Daylight & NOAA solar-position calculation from trailhead latitude, longitude and date; sunrise zenith is $90.833^\circ$, with local time-zone and daylight-saving adjustment. \\
+Quarter value & Mean of the three monthly medians for continuous measures; sum the three monthly values for day counts. \\
+Factor score & $\max(0,1-d/T)$, where $d$ is distance outside the allowed limit and $T$ is that factor's tolerance. \\
+Tolerances $T$ & Temperature $10^\circ\mathrm{F}$; crowds 2 levels; smoky days 5; wet days 10; travel 2 h; trip budget $\$500$. \\
+Worst-month rule & Weather score = half quarter score + half worst-month score; day-count bands and tolerance are divided by 3 for the monthly check. \\
+Match \% & $100$ times the mean of active factor scores; if no factors are active, match is 100. \\
+Best quarter & Highest match; ties are broken by the lower typical trip cost. \\
+Difficulty & $\sqrt{2\times\text{gain (ft)}\times\text{round-trip miles}}$: easy $<50$, moderate $<100$, otherwise hard; Zion Narrows has a documented hard override. \\
+Tobler speed & $6e^{-3.5|S+0.05|}$ km/h per 10 m step, where $S$ is slope; elevations are smoothed over about 50 m and slope is capped at $\pm0.6$. \\
+Length scale & NPS route length divided by OSM profile length; applied to profile distance to account for mapped switchbacks. \\
+Hike time & Sum step times at Tobler speed (scaled by the user's pace) plus 10 min per checkpoint; out-and-back routes replay the profile in reverse. \\
+Summit estimate & Trailhead median high $-3.5^\circ\mathrm{F}\times$(elevation gain in thousands of feet); stored as an estimate, not shown as an observation. \\
+Fly time & 1.0 h airport check-in + 1.5 h airport buffer + air miles / 500 mph + airport-to-trailhead drive. \\
+Fly offered & Only when door-to-door fly time is shorter than drive time and the quarter's fare is above \$0. \\
+Fly cost & One-way fare $\times2\times$ travellers + rental-car daily rate $\times$ started rental days (nights + 1). \\
+Drive cost & Round-trip miles / mpg $\times$ gas price $\times$ vehicles; vehicles = $\lceil\text{travellers}/4\rceil$. \\
+Lodging / food & Nightly rate $\times$ nights $\times\lceil\text{travellers}/2\rceil\times1.12$ tax; meals/day $\times$(nights + 0.5)$\times$travellers. \\
+Entry / buffer & $\min$(entry fee per vehicle $\times$ vehicles, $\$80$) + permits; add a 15\% buffer to the subtotal. \\
+Spread & Population variance $\sigma^2$ across available quarters; standard deviation $\sigma=\sqrt{\sigma^2}$; spread \% = $100\sigma$/average. \\
+Similar hikes & Weighted Euclidean distance on z-scored length (1), gain (1), high point (0.5), route type (0.5) and one 12-month temperature-pattern feature (0.5); difficulty is excluded because it derives from length and gain. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
 \end{document}
