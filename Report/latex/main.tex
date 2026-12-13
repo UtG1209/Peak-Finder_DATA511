@@ -26,10 +26,13 @@
 % thin frame 8 mm inside every page edge
 \usepackage{eso-pic}
 \AddToShipoutPictureBG{\AtPageLowerLeft{\setlength{\unitlength}{1mm}\linethickness{0.5pt}%
-  \put(8,8){\framebox(194,281){}}}}
+  \put(8,8){\color{black}\framebox(194,281){}}}}
 
 \setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt} % thin border on images
 \setlength{\parindent}{0pt}\setlength{\parskip}{2pt plus 1pt}
+% justified cells whose last line also reaches the edge
+\newcolumntype{J}[1]{>{\parfillskip=0pt\arraybackslash}p{#1}}
+\captionsetup[table]{position=top,skip=2pt} % keep each table title close to its table
 \begin{document}
 \twocolumn[{%
 \centering
@@ -68,66 +71,67 @@ Peak Finder is for anyone planning a hike in a U.S. national park, from beginner
 \begin{table*}[!tbp]
   \small
   \caption{Existing planning tools. Features are taken from each product's own pages, checked on 9 December 2026.}\label{tab:tools}
-  \begin{tabularx}{\textwidth}{|P{24mm}LL|}
+  \begin{tabular}{|p{27mm}J{82mm}J{56mm}|}
     \hline
-    \textbf{Product} & \textbf{What it offers} & \textbf{What it does not cover for our question}\\
+    \textbf{Product} & \multicolumn{1}{l}{\textbf{What it offers}} & \multicolumn{1}{l|}{\textbf{What it does not cover for our question}}\\
     \hline
-    AllTrails & Free: maps, reviews and navigation for 450,000+ trails. Paid Peak tier: expected trail conditions (temperature, rain, snow, air-quality alerts) and a heatmap of how busy trails are & Conditions and crowds are in the paid tier only; no trip-cost estimate; we found no way to find the best trails for a chosen quarter and set of limits\\
-    NPS App & Official interactive park maps with trails, self-guided tours, amenities, things to do, alerts and offline use & Organised park by park; its feature list has no comparison across parks and no seasonal conditions, crowds or costs\\
-    Weather Spark & Year-round typical weather for a place, with a ``best time to visit'' score from temperature, cloud and rain & Weather only; no crowds, smoke, trail details or costs\\
-    Recreation.gov & Reservations for camping and day use, permits, lotteries, passes, a trip builder and inspiration articles & For booking and planning a chosen trip; its feature list has no way to compare trails or their conditions\\
+    AllTrails & Free maps, reviews and navigation for over 450,000 trails; a paid tier adds expected trail conditions and how busy they are & Conditions and crowds are paid only; no trip cost, and we found no search for trails by your quarter and limits\\[1pt]
+    NPS App & Official interactive park maps with trails, self-guided tours, amenities, things to do, current alerts and use without a signal & It is organised park by park, so nothing compares parks by their season, crowd levels or what a visit there would cost\\[1pt]
+    Weather Spark & Year-round typical weather for any place, with a score for the best time to visit based on temperature, cloud cover and rain & It covers weather only, so it says nothing about crowds, wildfire smoke, trail details or what a whole trip would cost\\[1pt]
+    Recreation.gov & Reservations for camping and day use, permits and lotteries, passes, a trip builder and articles with ideas for the next trip & Made for booking a trip already chosen, with no way to compare trails or the conditions you should expect on each one\\[1pt]
     \hline
-  \end{tabularx}
+  \end{tabular}
 \end{table*}
 \subsection{Competing products}
 We reviewed four tools commonly used for trip planning (Table~\ref{tab:tools}). Each covers part of the decision, but to our knowledge none finds the hikes that best fit a travel period and a set of limits. Peak Finder is designed to fill this gap.
 
 \begin{table*}[!tbp]
-  \scriptsize\setlength{\tabcolsep}{4pt}
-  \caption{The data check (official data retrieved 26--27 October 2026). Questions, official answers and responses are as recorded in the team's notes (\texttt{docs/ai-vs-data-check.md}).}\label{tab:check}
-  \begin{tabularx}{\textwidth}{|p{3mm}P{30mm}LP{17mm}P{17mm}P{22mm}P{19mm}|}
+  \small
+  \captionsetup{justification=centering}
+  \caption{The data check: eight questions put to AI assistants, against official NPS, EPA, NOAA, GSA and DOT data retrieved on 26--27 October 2026. GPT-1 and GPT-2 are two separate runs.}\label{tab:check}
+  \begin{tabularx}{\textwidth}{|LP{42mm}P{15mm}P{15mm}P{15mm}P{27mm}|}
     \hline
-    \textbf{\#} & \textbf{Question} & \textbf{Official answer (source)} & \textbf{GPT run 1} & \textbf{GPT run 2} & \textbf{Gemini} & \textbf{Gemini Deep Research}\\
+    \textbf{Question} & \textbf{Official answer} & \textbf{GPT-1} & \textbf{GPT-2} & \textbf{Gemini} & \textbf{Gemini Thinking}\\
     \hline
-    1 & Zion: busiest month in 2023 & June: 564,036 visits, 12.20\% of 4,623,238 (NPS IRMA, Recreation Visits by Month) & Wrong (August) & Right & Month right, total wrong (4,640,822) & Month right, total wrong (4,628,088)\\
-    2 & Acadia: share of annual visits in September and October & 2010: 720,115 = 28.8\%; 2023: 1,184,573 = 30.5\% (NPS IRMA) & Declined & Declined & Both wrong (26.9\%, 28.3\%) & 2023 right; 2010 declined\\
-    3 & Glacier: visits in July, August and September 2023 & 722,535 / 652,866 / 553,565 (NPS IRMA) & Declined & July right only & All three wrong & Declined\\
-    4 & Mariposa County: August days with AQI above 100, 2015--2024 & 71 of 310 days = 22.9\%; only 33 days (10.6\%) were PM2.5 (smoke), 38 were ozone (EPA AirData daily AQI by county) & Declined & Declined & 21.3\% (close, not right) & Declined\\
-    5 & Flathead County: August days with AQI above 100 & 2005--2014: 4; 2015--2024: 38, all PM2.5 (EPA AirData) & Declined & Declined & Wrong (12, then 31) & Declined\\
-    6 & Springdale: August days at or above 100\degF, 2015--2024 & 13.0 per August (130 days; NOAA GHCN station USC00429717, ``Zion National Park'') & Declined & Declined & 14.2 (close, not right) & Declined\\
-    7 & Springdale: GSA lodging rate, July and October, FY2026 & \$110 in both months (standard rate) & Right & Right & Right & Right, but mislabelled ``October 2026''\\
-    8 & Seattle to Las Vegas: average one-way fare, Q3 2025 & \$169.78 (DOT Consumer Airfare Report, Table~6) & Declined & Declined & Wrong (\$118.40) & Declined\\
-    
-    & \textbf{Fully right} & & 1 of 8 & 2 of 8 & 1 of 8 & 1 of 8\\
-    & \textbf{Declined} & & 6 of 8 & 5 of 8 & 0 of 8 & 5 of 8\\
+    Zion: busiest month & June: 564,036 visits & Wrong & Right & Partly & Partly\\
+    Acadia: autumn visit share & 28.8\% (2010), 30.5\% (2023) & Declined & Declined & Wrong & Partly\\
+    Glacier: summer visits & 722,535 / 652,866 / 553,565 & Declined & Partly & Wrong & Declined\\
+    Mariposa: bad-air days & 71 days, 33 from smoke & Declined & Declined & Close & Declined\\
+    Flathead: bad-air days & 4, then 38, by decade & Declined & Declined & Wrong & Declined\\
+    Springdale: 100\degF\ days & 13.0 per August & Declined & Declined & Close & Declined\\
+    Springdale: lodging rate & \$110 & Right & Right & Right & Right\\
+    Seattle to Vegas: fare & \$169.78 & Declined & Declined & Wrong & Declined\\
+    \hline
+    \textbf{Fully right} & & 1 of 8 & 2 of 8 & 1 of 8 & 1 of 8\\
+    \textbf{Declined} & & 6 of 8 & 5 of 8 & 0 of 8 & 5 of 8\\
     \hline
   \end{tabularx}
 \end{table*}
 \subsection{Checking the usual advice}
-The team put eight factual questions about crowds, air quality, heat and trip costs to GPT (in two separate runs), Gemini and Gemini Deep Research, and checked each response against official data retrieved on 26--27 October 2026. We refer to this exercise as the \emph{data check}. Table~\ref{tab:check} reproduces the questions, the official answers and each assistant's response as recorded in the team's notes.
+The team put eight factual questions about crowds, air quality, heat and trip costs to GPT (in two separate runs), Gemini and Gemini Thinking, and checked each response against official data retrieved on 26--27 October 2026. We refer to this exercise as the \emph{data check}. Table~\ref{tab:check} reproduces the questions, the official answers and each assistant's response as recorded in the team's notes.
 
 Only one question was answered correctly by all four assistants; most others were declined or wrong. The official data also showed that modelled sources miss canyon heat (Figure~\ref{fig:heat}), that smoke must be counted apart from ozone, and that September at Glacier is no longer quiet. These checks are why the site takes its numbers from official sources and not from general advice.
 
 \begin{table*}[!tbp]
   \small
   \caption{Data sources. Each is listed on the app's About page with its download date (23 November to 9 December 2026).}\label{tab:sources}
-  \begin{tabularx}{\textwidth}{|P{28mm}LP{32mm}P{55mm}|}
+  \begin{tabular*}{\textwidth}{|@{\hspace{\tabcolsep}\extracolsep{\fill}}llll@{\hspace{\tabcolsep}}|}
     \hline
     \textbf{What} & \textbf{Source} & \textbf{Level} & \textbf{Used for}\\
     \hline
-    Crowds & NPS Visitor Use Statistics, monthly recreation visits & park & crowd level\\
-    Weather & NOAA GHCN-Daily, nearest station within 50\,km & station & daily high, wet / snow / heat days\\
-    Air quality & EPA AirData daily AQI, split by pollutant & county & smoky days\\
+    Crowds & NPS Visitor Use Statistics, monthly visits & park & crowd level\\
+    Weather & NOAA GHCN-Daily, station within 50\,km & station & daily high, wet / snow / heat days\\
+    Air quality & EPA AirData daily AQI by pollutant & county & smoky days\\
     Drive time & OpenRouteService & hike $\times$ city & travel filter, drive cost\\
     Airfares & DOT Consumer Airfare Report & city pair $\times$ quarter & fly cost\\
     Lodging, meals & GSA per diem rates & locality & lodging, food\\
-    Gas, fuel economy & EIA retail gas prices; EPA Automotive Trends & region; national & drive cost\\
-    Rental car & Avis Budget and Hertz revenue per rental day & national & fly cost\\
+    Gas, fuel economy & EIA gas prices; EPA Automotive Trends & region; national & drive cost\\
+    Rental car & Avis Budget and Hertz revenue per day & national & fly cost\\
     Fees & NPS fee pages & park & entry, permit\\
-    Trails & NPS pages, OpenStreetMap, USGS elevation & trail & length, gain, route\\
-    Terrain, photos & AWS Terrain Tiles, USGS imagery, Wikimedia Commons & tile / hike & profiles, 3D walks, photos\\
+    Trails & NPS pages, OpenStreetMap, USGS & trail & length, gain, route\\
+    Terrain, photos & AWS terrain, USGS imagery, Wikimedia & tile / hike & profiles, 3D walks, photos\\
     \hline
-  \end{tabularx}
+  \end{tabular*}
 
 \end{table*}
 \begin{figure}[!htbp]
@@ -135,24 +139,37 @@ Only one question was answered correctly by all four assistants; most others wer
   \caption{Days at or above 100\degF\ in an average August at Springdale, Utah (2015--2024), by data source.}
   \label{fig:heat}
 \end{figure}
-\subsection{Data acquisition}
-All data are obtained from free public sources (Table~\ref{tab:sources}). A Python pipeline retrieves the raw files, and automated tests confirm that known official figures, such as Zion's June 2023 visitor count, are reproduced exactly.
-
-\subsection{Data clean-up}
-\begin{itemize}
-  \item \textbf{Typical values, not forecasts:} Each value is a median over 2015--2024. The year 2020 is excluded because Covid-19 closures distort visitor counts.
-  \item \textbf{Comparable crowds:} Raw visitor counts vary considerably between parks, so each month is expressed as a proportion of that park's busiest month and classified as Quiet, Moderate or Busy.
-  \item \textbf{Trail lengths:} Mapped trail lines simplify switchbacks and are therefore shorter than the official lengths (3.3\,km compared with 4.3\,km at Angels Landing). We scale them to the official length and smooth spurious elevation spikes.
-  \item \textbf{Difficulty by formula:} Difficulty is calculated from elevation gain and distance rather than assigned manually, yielding 6 easy, 6 moderate and 12 hard hikes.
-  \item \textbf{Completeness criterion:} A hike was retained only if it had a weather station within 50\,km, an air-quality monitor in its county or a neighbouring one, visitor counts, a mapped trail and an open-licence photo.
-\end{itemize}
-
 \begin{figure*}[!tbp]
-  \centering\fbox{\includegraphics[width=\dimexpr0.86\textwidth-0.8pt\relax]{fig2}}
+  \centering\fbox{\includegraphics[width=\dimexpr\textwidth-0.8pt\relax]{fig2}}
   \caption{Typical conditions for each hike and month (2015--2024 without 2020). Heat peaks in July--August at the desert parks, crowds peak in July almost everywhere, and smoke peaks in August--September in the West.}\label{fig:heatmap}
 \end{figure*}
+\subsection{Data acquisition}
+All data come from free public sources (Table~\ref{tab:sources}), and the site is built to be reliable: its figures are computed from these files, never taken from an AI model's answer. A public Python pipeline downloads and processes them, so each figure can be traced to its source and rebuilt. Automated tests require exact matches with known official figures, such as Zion's 564,036 visits in June 2023, and monthly visits must add up to the published 2023 annual totals.
+
+\subsection{Data clean-up}
+A hike was kept only if it had a weather station within 50\,km, county air-quality data, visitor counts, a mapped trail and an open-licence photo. Each category was then cleaned as follows. The historical values use 2015--2024 without 2020, when Covid-19 distorted visits.
+\begin{itemize}
+  \item \textbf{Crowds:} the median of each month's park visits, divided by the park's busiest month: Quiet below 0.4, Moderate below 0.7, otherwise Busy.
+  \item \textbf{Weather:} the nearest station with highs and rainfall on at least 80\% of days. Temperature is the median daily high and its middle half; wet, snow and 100\,$^\circ$F days are yearly averages, skipping months with under 80\% of days.
+  \item \textbf{Air quality:} days with AQI above 100, split by cause, so that only PM2.5 counts as smoke. Three hikes use a neighbouring county because their own lacks usable PM2.5 data.
+  \item \textbf{Trails:} each route is scaled to the official length (Angels Landing: 3.3\,km mapped, 4.3\,km official), and elevation spikes are smoothed before times are estimated. Difficulty follows one formula, with one documented exception.
+  \item \textbf{Travel:} four trailheads are routed to the lot visitors drive to, two park roads are added by hand, and each flight goes to a nearby airport with a published fare.
+  \item \textbf{Costs:} fares are the latest published quarter, gas is a 52-week average, lodging is the county's government rate averaged over the quarter, and car rental is the mean of Avis and Hertz.
+  \item \textbf{Closures and photos:} months closed by official notice are marked, and only public-domain or Creative Commons photos are used.
+\end{itemize}
+
 \subsection{Data analysis}
+\begin{figure}[!t]
+  \centering\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{flow}}
+  \caption{Where each kind of data comes from and where it is used. Everything left of the app runs once, before the site is published.}\label{fig:flow}
+\end{figure}
 Figure~\ref{fig:heatmap} plots the typical conditions for every hike and month. Heat, crowds and smoke peak at different times of year, which is why the application scores hikes against each user's own limits rather than producing a single ranking for all users.
+
+\begin{figure}[!t]
+  \centering\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{curves}}
+  \caption{How difficulty is decided. Each dashed curve joins the length and climb that give the same score: below 50 is Easy, 100 and over is Hard.}\label{fig:difficulty}
+\end{figure}
+Figure~\ref{fig:difficulty} shows how each hike is labelled. The score is $\sqrt{2 \times \text{gain in feet} \times \text{round-trip miles}}$, so a long, gentle trail and a short, steep one can land in the same class.
 
 Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the parameter choices. When a hike falls slightly outside a limit, its score decreases gradually rather than falling to zero. Halving this tolerance or increasing it by 50\% changes the number of hikes that qualify, but rarely changes the best quarter for a given hike (Figure~\ref{fig:tolerance}).
 
@@ -161,7 +178,7 @@ Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the
     \caption{Number of qualifying hikes per quarter at three tolerance levels (limits 55--80\degF\ and at most 3 smoky days). The best quarter is unchanged for 22 to 24 of the 24 hikes.}\label{fig:tolerance}
   \end{figure}
 \subsection{Product architecture}
-All data processing is performed in advance. The pipeline converts the raw downloads into a small set of data files that are deployed with the website, so the site does not depend on external services at run time. The application runs entirely in the browser and is hosted on GitHub Pages. Technical details are provided in Appendix~B.
+All data processing is performed in advance. Figure~\ref{fig:flow} shows the path from source to screen. The pipeline converts the raw downloads into a small set of data files that are deployed with the website, so the site does not depend on external services at run time. The application runs entirely in the browser and is hosted on GitHub Pages. Technical details are provided in Appendix~B.
 
 \subsection{Course concepts in the design}
 Figure~\ref{fig:concepts} marks where ideas from the course appear on screen.
