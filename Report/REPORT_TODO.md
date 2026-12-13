@@ -4,6 +4,10 @@
 - [ ] Personas and appendices (including a table of all 23 hikes).
 - [ ] Reflection rewritten in the team's own voice; team contributions.
 - [ ] Confirm the AI-use statement against the course policy.
-- [ ] Verify the Cleveland-McGill, Munzner, Shneiderman and Tobler references (written from memory).
+- [ ] Verify the Cleveland-McGill, Munzner, Shneiderman, Tobler, Becker-Cleveland and Tufte references (written from memory).
 - [ ] Retake screenshots after real prices land (they show the "Work in progress" banner).
 - [ ] Length: grow from the current size towards 25 pages or more with the items above.
+- [ ] User-test results go in Section 4.1 (a LaTeX comment marks the spot) and the three-minute sentence is updated.
+- [ ] Decide on the advice cards: they are in `advice.json` but not shown in the app. Section 4 says so; sections 3.3 and 3.4 still describe them on the hike page.
+- [ ] Sections 1-3 are out of date: 23 hikes in 17 parks (now 24 in 18), five hike-page sections (now four), cost as four stacked quarter bars (now Fly/Drive bars and a quarter comparison), placeholder costs and the $60 car / 25 mpg assumptions (all sourced now), the optional 3D overview (removed).
+- [ ] Length: the brief asks for 6-10 pages; REPORT_FORMAT.md says 25 or more. Settle which one applies.
