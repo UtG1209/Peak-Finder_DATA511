@@ -33,7 +33,6 @@
 % justified cells whose last line also reaches the edge
 \newcolumntype{J}[1]{>{\parfillskip=0pt\arraybackslash}p{#1}}
 \captionsetup[table]{position=top,skip=2pt} % keep each table title close to its table
-\renewcommand{\floatpagefraction}{0.8}
 \begin{document}
 \twocolumn[{%
 \centering
@@ -166,7 +165,7 @@ A hike was kept only if it had a weather station within 50\,km, county air-quali
 \end{figure}
 Figure~\ref{fig:heatmap} plots the typical conditions for every hike and month. Heat, crowds and smoke peak at different times of year, which is why the application scores hikes against each user's own limits rather than producing a single ranking for all users.
 
-\begin{figure}[tb]
+\begin{figure}[!t]
   \centering\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{curves}}
   \caption{How difficulty is decided. Each dashed curve joins the length and climb that give the same score: below 50 is Easy, 100 and over is Hard.}\label{fig:difficulty}
 \end{figure}
@@ -174,7 +173,7 @@ Figure~\ref{fig:difficulty} shows how each hike is labelled. The score is $\sqrt
 
 Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the parameter choices. When a hike falls slightly outside a limit, its score decreases gradually rather than falling to zero. Halving this tolerance or increasing it by 50\% changes the number of hikes that qualify, but rarely changes the best quarter for a given hike (Figure~\ref{fig:tolerance}).
 
-\begin{figure}[tb]
+\begin{figure}[!htbp]
     \fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig3}}
     \caption{Number of qualifying hikes per quarter at three tolerance levels (limits 55--80\degF\ and at most 3 smoky days). The best quarter is unchanged for 22 to 24 of the 24 hikes.}\label{fig:tolerance}
   \end{figure}
@@ -409,4 +408,47 @@ The repository history shows the following areas of work. Utkarsh Anshu Gupta: t
 \paragraph{Walking times.} Speed on each 10\,m segment is derived from Tobler's hiking function~\cite{tobler}, $v = 6\,e^{-3.5\,|S+0.05|}$ km/h for slope~$S$, plus 10 minutes at each checkpoint.
 
 \paragraph{Trip cost.} The estimate comprises lodging, food, transport (flying or driving) and park fees, plus a 15\% contingency. Flying is offered only when it is faster than driving door to door. Unit prices are stored so that the cost can be recalculated for any number of travellers and nights.
+
+\onecolumn
+\section*{Appendix C. Hike Inventory}\label{app:inventory}
+The current public data snapshot contains the 24 trails below. Bright Angel and Highline lengths are stored as round-trip distances; all other lengths follow their listed loop or round-trip route. Difficulty is computed from round-trip distance. Difficulty labels follow the project formula and Zion Narrows override described in Section~2; they are not safety ratings.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabularx}{\textwidth}{@{}P{61mm}L P{10mm}r r P{21mm}@{}}
+\toprule
+Hike & National park & State & Length (mi) & Gain (ft) & Difficulty \\
+\midrule
+Angels Landing & Zion & UT & 5.4 & 1,488 & Hard \\
+Bright Angel Trail to Phantom Ranch & Grand Canyon & AZ & 19.8 & 4,314 & Hard \\
+Cascade Pass to Sahale Glacier & North Cascades & WA & 11.8 & 3,940 & Hard \\
+Mount Washburn via Dunraven Pass & Yellowstone & WY & 6.0 & 1,380 & Hard \\
+Fairy Falls (without Grand Prismatic Overlook) & Yellowstone & WY & 4.5 & 54 & Easy \\
+Grinnell Glacier & Glacier & MT & 10.0 & 2,596 & Hard \\
+Highline Trail to Granite Park Chalet & Glacier & MT & 15.2 & 800 & Hard \\
+Half Dome & Yosemite & CA & 16.2 & 4,830 & Hard \\
+Moro Rock & Sequoia and Kings Canyon & CA & 0.5 & 300 & Easy \\
+Delicate Arch & Arches & UT & 3.0 & 480 & Moderate \\
+Mesa Arch & Canyonlands & UT & 0.6 & 56 & Easy \\
+Navajo Loop and Queen's Garden & Bryce Canyon & UT & 2.9 & 625 & Moderate \\
+Skyline Trail & Mount Rainier & WA & 5.5 & 1,700 & Hard \\
+Ryan Mountain & Joshua Tree & CA & 3.0 & 1,050 & Moderate \\
+Emerald Lake & Rocky Mountain & CO & 3.6 & 605 & Moderate \\
+Hidden Falls and Inspiration Point & Grand Teton & WY & 5.7 & 870 & Moderate \\
+Alum Cave to Mount LeConte & Great Smoky Mountains & TN & 10.0 & 2,494 & Hard \\
+Clingmans Dome Tower & Great Smoky Mountains & NC & 1.0 & 336 & Easy \\
+The Narrows, bottom-up & Zion & UT & 9.4 & 334 & Hard\textsuperscript{*} \\
+Longs Peak Keyhole Route & Rocky Mountain & CO & 15.0 & 4,859 & Hard \\
+General Sherman Tree & Sequoia and Kings Canyon & CA & 1.0 & 200 & Easy \\
+Old Rag Circuit & Shenandoah & VA & 9.4 & 2,348 & Hard \\
+Santa Elena Canyon & Big Bend & TX & 1.7 & 145 & Easy \\
+Garfield Peak & Crater Lake & OR & 3.6 & 1,010 & Moderate \\
+\bottomrule
+\end{tabularx}
+\par\smallskip
+\footnotesize\textsuperscript{*}Hard by the documented override for river wading; the formula alone classifies it as Moderate.
+\endgroup
+
 \end{document}
