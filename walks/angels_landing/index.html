@@ -5,7 +5,10 @@
 #backTransition{position:fixed;z-index:20;inset:0;display:none;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#3a82d4 0%,#78b0ea 52%,#cfe5fa 100%)}#backTransition.active{display:block}#backTransition>div{position:absolute;inset:-10%;opacity:0;background-repeat:repeat-x;background-position:center;will-change:transform,opacity}#backFar{background-image:url(../_shared/clouds/wisps.webp);background-size:auto 110%}#backMid{background-image:url(../_shared/clouds/cumulus.webp);background-size:auto 125%}#backNear{background-image:url(../_shared/clouds/mass.webp);background-size:auto 150%}#backVeil{inset:0!important;background:#edf4fb}#backTitle{inset:0!important;display:flex;justify-content:center;align-items:center;color:#15222d;font:800 clamp(24px,4vw,48px) var(--display);text-align:center}
 #backTransition.active #backFar{opacity:.68;transform:scale(1.5);transition:transform 1.7s ease,opacity 1.7s ease}#backTransition.active #backMid{opacity:.86;transform:scale(2);transition:transform 1.5s ease .12s,opacity 1.5s ease .12s}#backTransition.active #backNear{opacity:1;transform:scale(3.2);transition:transform 1.3s ease .24s,opacity 1.3s ease .24s}#backTransition.active #backVeil{opacity:.9;transition:opacity .5s ease .8s}#backTransition.active #backTitle{opacity:1;transition:opacity .4s ease .8s}
 @media(max-width:640px){#backToHike{top:calc(env(safe-area-inset-top,0px) + 12px)}}@media(prefers-reduced-motion:reduce){#backTransition *,#backTransition.active *{transition-duration:.01ms!important}}
-</style></head><body>
+</style><!-- walk favicon -->
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg" id="walkFavicon">
+<!-- /walk favicon -->
+</head><body>
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

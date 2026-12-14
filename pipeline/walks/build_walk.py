@@ -162,6 +162,7 @@ def missing_walk_navigation(html: str) -> list[str]:
         "clouds off": 'id="walkNoClouds"',
         "credits hidden": 'id="walkNoCredits"',
         "end centred": 'id="walkEndCentred"',
+        "favicon": 'id="walkFavicon"',
     }
     return [name for name, needle in required.items() if needle not in html]
 
