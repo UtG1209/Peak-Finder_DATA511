@@ -101,7 +101,7 @@ function HikePage() {
     smoky: bestValues.smoky,
     city: CITIES.find((c) => c.code === filters.from)?.name ?? null,
   })
-  const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name })
+  const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name, units: filters.units })
 
   const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })
   const startWalk = () => saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY)

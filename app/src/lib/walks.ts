@@ -1,4 +1,5 @@
 import type { Hike } from '../data/schema'
+import type { Units } from './units'
 
 /**
  * Where the 3D walks are served from. By default the same site (`<base>walks/<id>/`), because the walks are copied into the build.
@@ -19,9 +20,11 @@ export interface WalkUrlOptions {
   back?: string
   backname?: string
   times?: WalkTimeMarker[]
+  /** The walk shows miles and feet unless this is 'metric'. */
+  units?: Units
 }
 
-/** Build a walk URL with its selected season, return route, hike label and optional checkpoint times. */
+/** Build a walk URL with its selected season, return route, hike label, units and optional checkpoint times. */
 export const walkUrl = (
   hike: Pick<Hike, 'walk_path'> & Partial<Pick<Hike, 'id' | 'name'>>,
   season: string,
@@ -36,6 +39,7 @@ export const walkUrl = (
   const backname = opts.backname ?? hike.name
   if (backname) params.set('backname', backname)
   if (opts.times?.length) params.set('times', JSON.stringify(opts.times))
+  if (opts.units === 'metric') params.set('units', 'metric')
   return `${WALKS_BASE}${hike.walk_path}index.html?${params.toString()}`
 }
 

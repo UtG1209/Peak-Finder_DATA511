@@ -29,6 +29,13 @@ describe('walk URLs', () => {
     expect(parsed.searchParams.get('back')).toBe('#/hike/angels-landing')
   })
 
+  it('passes metric units and leaves US units as the walk default', () => {
+    const metric = new URL(walkUrl(hike, 'summer', { units: 'metric' })!, 'https://example.test')
+    expect(metric.searchParams.get('units')).toBe('metric')
+    const us = new URL(walkUrl(hike, 'summer', { units: 'us' })!, 'https://example.test')
+    expect(us.searchParams.has('units')).toBe(false)
+  })
+
   it('returns null when a hike has no 3D walk', () => {
     expect(walkUrl({ ...hike, walk_path: null }, 'summer')).toBeNull()
   })
