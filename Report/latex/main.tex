@@ -163,7 +163,7 @@ Figure~\ref{fig:heatmap} plots the typical conditions for every hike and month. 
 
 Figure~\ref{fig:difficulty} shows how each hike is labelled. The label combines length and climb, so a long, gentle trail and a short, steep one can land in the same class.
 
-Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the parameter choices. When a hike falls slightly outside a limit, its score decreases gradually rather than falling to zero. Halving this tolerance or increasing it by 50\% changes the number of hikes that qualify, but rarely changes the best quarter for a given hike (Figure~\ref{fig:tolerance}).
+Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the parameter choices. When a hike falls slightly outside a limit, its score decreases gradually rather than falling to zero. Halving this tolerance or increasing it by 50\% changes the number of hikes that fit in each quarter (Figure~\ref{fig:tolerance}a). The best quarter of a hike moves much less: it stays the same for 22 of the 24 hikes when the tolerance is halved and for all 24 when it is raised by half (Figure~\ref{fig:tolerance}b).
 
 % fixed blocks, not floats, so the text runs on directly after them
 \newpage % next column: Figure 4 beside the 2.5 and 2.6 text
@@ -208,7 +208,7 @@ Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the
 \end{minipage}\par
 \par\medskip\noindent\begin{minipage}{\linewidth}\centering
 \fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig3}}
-\captionof{figure}{Number of qualifying hikes per quarter at three tolerance levels (limits 55--80\degF\ and at most 3 smoky days). The best quarter is unchanged for 22 to 24 of the 24 hikes.}\label{fig:tolerance}
+\captionof{figure}{The match result at three tolerance levels, with limits 55--80\degF\ and at most 3 smoky days. (a) Hikes that fit each quarter. (b) Hikes whose best quarter is the same as at the chosen tolerance: 22 of 24 at half the tolerance, 24 of 24 at 1.5 times.}\label{fig:tolerance}
 \end{minipage}\par
 \medskip
 \subsection{Product architecture}
@@ -289,8 +289,8 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
 
 \par\smallskip\noindent\textbf{Position and small multiples.} On the When to go chart (Figure~\ref{fig:concepts}b), the typical high is drawn as vertical position against a shaded band for the user's limit~\cite{mackinlay}, so a month that runs too hot sits plainly above the band. Crowds, smoky days, wet days and daylight sit in rows under the same month axis, in the manner of Tufte's small multiples~\cite{tufte}. Reading down one column gives everything about one month. The day counts are printed as numbers because most are small whole numbers, and bars that short would be hard to compare.
 
-\par\smallskip\noindent\textbf{Pre-attentive pop-out.} Only the chosen quarter's crowd bars are filled with the accent colour, and its three months are framed (Figure~\ref{fig:concepts}b). Colour is picked up before any deliberate search~\cite{healey}, so the eye lands on the chosen quarter first. It works because the accent is used for nothing else on the chart; hazards are amber.
-% page 6: text left, screenshots right
+\par\smallskip\noindent\textbf{Pre-attentive pop-out.} The chosen quarter's three crowd bars are filled with the green accent and its three months are framed (Figure~\ref{fig:concepts}b). Colour is picked up before any deliberate search~\cite{healey}, and the other nine crowd bars are grey, so in that row the chosen quarter stands out. The accent is not kept for the selection alone, though. A pale tint of it fills the user's temperature limit band, the chosen quarter's label under the axis uses it, and the quarter cards above the chart use it for their fit bars and the ``Best, cheapest'' tag. These marks compete for the same cue, so the pop-out is weaker than it would be if the selection were the only green on the screen. A grey or outlined limit band would leave the accent to the selection. Hazards (heat and snow) are amber, each with an icon and a word.
+% text left, screenshots right
 \newpage
 \par\noindent\begin{minipage}{\linewidth}\centering\captionsetup{type=figure}
   \begin{subfigure}[t]{0.92\linewidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{concept1}}\caption{Explore map and hover card.}\end{subfigure}\par\smallskip
@@ -298,10 +298,10 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
   \begin{subfigure}[t]{0.92\linewidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{concept3}}\caption{Trip cost.}\end{subfigure}
 \end{minipage}\par\medskip
 \newpage
-% page 7: screenshots left, text right
+% screenshots left, text right
 \par\noindent\begin{minipage}{\linewidth}\centering\captionsetup{type=figure}\ContinuedFloat
   \begin{subfigure}[t]{\linewidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{concept4}}\caption{3D walk.}\end{subfigure}
-  \caption{Where the course concepts appear in Peak Finder: (a) to (c) on page 6, (d) here.}\label{fig:concepts}
+  \caption{Where the course concepts appear in Peak Finder: (a) to (c) on the previous page, (d) here. Panels (b) and (c) show Angels Landing with the same settings as Figure~\ref{fig:hike}: from Seattle, July--September, typical high 55--80\degF, at most 3 smoky days, one traveller, one night.}\label{fig:concepts}
 \end{minipage}\par\medskip
 \begin{table*}[!t]
   \small
@@ -333,7 +333,7 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
   \centering
   \begin{subfigure}[t]{0.48\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5a}}\caption{Seattle, July--September, 55--80\degF, few smoky days: 15 of 24 fit.}\end{subfigure}\hfill
   \begin{subfigure}[t]{0.48\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5b}}\caption{Adding a \$1,500 budget and easy or moderate only: 6 of 24 fit.}\end{subfigure}
-  \caption{Explore. Colour encodes difficulty, size encodes match score, and grey rings are hikes past a limit.}\label{fig:explore}
+  \caption{Explore. Colour encodes difficulty and triangle size encodes match score; a hike past a limit shrinks to a small hollow grey triangle.}\label{fig:explore}
 \end{figure*}
 \begin{figure*}[!t]
   \centering
@@ -344,13 +344,39 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
   \begin{subfigure}{0.224\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig6e}}\caption{3D walk: start}\end{subfigure}\hspace{3mm}
   \begin{subfigure}{0.224\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig6f}}\caption{3D walk: halfway}\end{subfigure}\hspace{3mm}
   \begin{subfigure}{0.224\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig6g}}\caption{3D walk: the chains near the top}\end{subfigure}
-  \caption{The Hike page (a--d) and the 3D walk (e--g) for Angels Landing, Zion.}\label{fig:hike}
+  \caption{The Hike page (a--d) and the 3D walk (e--g) for Angels Landing, Zion. Settings: from Seattle, July--September (Q3), typical high 55--80\degF, at most 3 smoky days, one traveller, one night. Q4 is the best quarter at \$1,155; the cost section (d) shows the selected Q3 at \$1,222.}\label{fig:hike}
 \end{figure*}
-\par\smallskip\noindent\textbf{Length and the lie factor.} The cost bars in Figure~\ref{fig:concepts}c use length on one dollar axis that starts at zero. A bar twice as long costs twice as much, which keeps Tufte's lie factor close to 1~\cite{tufte}. The quarter comparison underneath does less well on this. Each row has its own zoomed scale so that small moves show up, and as a result a \$121 spread in transport takes the same width as an \$18 spread in the buffer. Every quarter's figure is printed under the dots and a note says that each row has its own scale, but a reader who skips the note could misjudge how big a change is.
+\par\smallskip\noindent\textbf{Length and the lie factor.} The cost bars in Figure~\ref{fig:concepts}c are lengths on one dollar axis that starts at zero. A bar twice as long costs twice as much, so Tufte's lie factor~\cite{tufte} is 1 for the bars. The quarter comparison underneath does not keep this. Each row stretches its own range, from the cheapest to the dearest quarter, across the same width so that small moves show up (``Own scale per row'' in the figure). Transport spreads \$121 (\$734 to \$855) over that width and the buffer \$18 (\$151 to \$169), so a dollar in the buffer row is drawn about 6.7 times as long as a dollar in the transport row. Every quarter's figure is printed under the dots and a note above the rows says that each row has its own scale, but a reader who skips the note could misjudge how big a change is.
 
 \par\smallskip\noindent\textbf{Words with numbers.} The receipt beside the bars (Figure~\ref{fig:concepts}c) lists each line with its amount, then the subtotal, the 15\% buffer and the total. Tufte recommends putting words and numbers together~\cite{tufte}. The receipt lets a reader check the chart's arithmetic line by line, and hovering a line shows the sum behind it and its source.
 
 \par\smallskip\noindent\textbf{3D only where the data is 3D.} The walk (Figure~\ref{fig:concepts}d) is the one place we used 3D, because terrain has a third dimension that matters to a hiker. The drop beside the Angels Landing chains is hard to judge from a flat profile. We took the 3D overview map out of Explore for the opposite reason: in perspective, far markers shrink, and that clashes with using marker size for the match score.
+
+\par\smallskip\noindent\textbf{A guided start, then free exploration.} Segel and Heer describe the martini-glass structure: a short opening that the author drives, followed by exploration that the reader drives~\cite{segel}. Peak Finder's entry follows it. The landing and choice pages (Figure~\ref{fig:entry}) and Explore's guided steps lead the reader in a fixed order: home city, then quarter, then limits, with the map blurred until ``Show hikes''. After that the map, the filters and every hike page can be used in any order. The opening is short and each step can be skipped, so a reader who already knows what they want loses little time.
+
+\par\smallskip\noindent\textbf{Memorability.} We did not measure how well visitors remember the site. Borkin et al. found that visualizations with colour, recognisable objects such as pictures, and visually dense or uncommon chart types are remembered better than plain bar and line charts~\cite{borkin}. The parts of Peak Finder most likely to be remembered are of that kind: the photo on every hike tile and hero, the wheel of photos in the random selector, the till receipt and the 3D walk over real terrain. The charts that carry the numbers are deliberately plain lines, bars and dots on shared axes, chosen to be read accurately~\cite{cleveland}, and they are the parts least likely to stick. To make up for this, the hike page repeats its key numbers in words in one answer sentence (``Q4 fits your limits: typical high 67\degF, no smoky days, about \$1,155 from Seattle'', Figure~\ref{fig:hike}a), and the Share link brings back the same view later. A recall test a day after use would show whether visitors keep the hike and the quarter, or only the photo.
+
+\subsection{Other Chart Types We Could Have Used}\label{sec:alt}
+Each view in Peak Finder could have used another chart type. Table~\ref{tab:alt} lists the main alternatives and what each would have gained or lost. None of them was built. The two alternatives we did build, the cost pie chart and the 3D overview map, were removed and are discussed in Section~3.
+
+\begin{table*}[!tbp]
+  \small
+  \caption{Other chart types we could have used, view by view.}\label{tab:alt}
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\textwidth}{|P{27mm}P{38mm}L|}
+    \hline
+    \textbf{View} & \textbf{What we used} & \textbf{Another chart type, and the trade-off}\\
+    \hline
+    Which hikes fit & Map, triangle area for the match score & A dot plot of match scores, one row per hike, sorted. Position on a common scale is read more accurately than area~\cite{cleveland}, but the plot hides where each hike is, and location drives travel time and cost. The ranked list beside the map already gives the exact scores.\\
+    Why a hike scores what it does & Hover card with one line per factor & A ranked table with a small bar for each factor's score, for all 24 hikes at once. The reasons would be visible without hovering, at the cost of a wide, dense table.\\
+    Comparing hikes & Similar hikes, one hike page at a time & Parallel coordinates, with one axis per factor and one line per hike. This would answer the tester who asked to compare hikes (Table~\ref{tab:tests}), but 24 lines cross and overlap, and readers new to the form need help to read it.\\
+    Temperature by month & Median line with its middle half as a band & A quantile dotplot for each month, which shows the chance of a hot day as dots that can be counted. Kay et al. found that quantile dotplots helped bus riders judge the chance of an arrival time more consistently than the other displays they tested~\cite{kay}. Our data files keep only the 25th, 50th and 75th percentiles, so it would need the daily highs.\\
+    Conditions over the year & Rows under one shared month axis & A hike $\times$ month heatmap, like our exploratory Figure~\ref{fig:heatmap}, small enough to show all 24 hikes at once. Shade is read less precisely than position, so we kept it for exploration.\\
+    Trip cost & Stacked bars on one dollar axis; dots per quarter & A waterfall chart that builds the total part by part, buffer included; it would repeat what the receipt shows. A slope chart of the four quarters on one shared dollar scale would keep the lie factor at 1, but the small moves between quarters would be too flat to see.\\
+    Time on the trail & Elevation profile marked with clock times & A time--distance chart, with time across and distance up, on which stops show as flat steps and slow stretches as shallow slopes. It loses the climb itself, which the elevation profile shows directly.\\
+    \hline
+  \end{tabularx}
+\end{table*}
 
 \subsection{What Might Have Worked Better}\label{sec:better}
 We showed the final version of the site to classmates and collected their comments. Small fixes are left out here; one example is renaming ``Wet days in quarter'' to ``Rain''. The points below would need a change in the design or in the data.
@@ -362,6 +388,8 @@ We showed the final version of the site to classmates and collected their commen
 \par\smallskip\noindent\textbf{Accessibility of the trails.} Testers asked about routes for strollers and wheelchairs and about toilets at the trailhead. Our data has no field for any of this, and adding it would mean collecting it by hand for each trail. The app's accessibility work covers the website itself, for example keyboard use and colour contrast, and says nothing about the trail.
 
 \par\smallskip\noindent\textbf{Reviews and tips from other hikers.} Two testers wanted reviews, posts or tips from people who have done the hike, for example points of interest along the way. AllTrails offers this kind of detail (Table~\ref{tab:tools}). We ruled out scraping reviews at the start and built the app only from public, sourced data. A link from each hike page to an existing review site would be a cheap middle ground.
+
+\par\smallskip\noindent\textbf{A more structured test.} Our tests were informal sessions with classmates. Nielsen's rule of thumb is about five users per round, with several small rounds rather than one large one~\cite{nielsen}; Table~\ref{tab:tests} records three testers. We also did not ask testers to fill in a standard questionnaire such as the System Usability Scale~\cite{brooke}, so their comments cannot be turned into a score or compared with other tools.
 
 \par\smallskip\noindent\textbf{Advice inside the app.} Apart from the feedback, our fourth question, whether common advice still holds, is only half answered. Our check of the advice (Table~\ref{tab:check}) changed how we built the data: it is the reason temperatures come from weather stations and smoke and ozone are counted apart. The advice cards are still in the data, but the current app does not show them, so a reader cannot check a claim inside the app. Putting them back on the hike page is the first change we would make.
 
@@ -377,6 +405,7 @@ Peak Finder answers where, when and how much for 24 hikes, using only public dat
 \begin{thebibliography}{18}\footnotesize\setlength{\itemsep}{0pt}
 \bibitem{becker} R.~A. Becker and W.~S. Cleveland. Brushing scatterplots. \emph{Technometrics}, 29(2):127--142, 1987.
 \bibitem{bertin} J.~Bertin. \emph{Semiology of Graphics: Diagrams, Networks, Maps}. University of Wisconsin Press, Madison, WI, 1983.
+\bibitem{borkin} M.~A. Borkin, A.~A. Vo, Z.~Bylinskii, P.~Isola, S.~Sunkavalli, A.~Oliva, and H.~Pfister. What makes a visualization memorable? \emph{IEEE Transactions on Visualization and Computer Graphics}, 19(12):2306--2315, 2013.
 \bibitem{bostock} M.~Bostock, V.~Ogievetsky, and J.~Heer. D3: Data-driven documents. \emph{IEEE Transactions on Visualization and Computer Graphics}, 17(12):2301--2309, 2011.
 \bibitem{brooke} J.~Brooke. SUS: A ``quick and dirty'' usability scale. In P.~W. Jordan, B.~Thomas, I.~L. McClelland, and B.~Weerdmeester, editors, \emph{Usability Evaluation in Industry}, pages 189--194. Taylor \& Francis, 1996.
 \bibitem{cleveland} W.~S. Cleveland and R.~McGill. Graphical perception: Theory, experimentation, and application to the development of graphical methods. \emph{Journal of the American Statistical Association}, 79(387):531--554, 1984.
