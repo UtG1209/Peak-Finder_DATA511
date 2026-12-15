@@ -399,15 +399,7 @@ We showed the final version of the site to classmates and collected their commen
 \par\smallskip\noindent\textbf{How we worked.} Before drawing anything, we checked common advice against official data (Section~2.3), and that check settled several of our sources. We sketched with the Five Design-Sheet method and tested the merged design as a paper prototype. On 15 November we fixed the format of every data file, so the pipeline and the interface could be built at the same time, by different people, against the same files. From then on, work went in as small pull requests, each checked by automated tests before merging. Freezing the formats early had a cost: placeholder values stayed in the app until early December, while real sources replaced them one at a time. The largest gains in the interface came from taking things out, for example the cost pie chart and an open map that gave newcomers no clear place to start.
 
 \subsection{Further Work}
-The open items below come from the tests, the evaluation in Table~\ref{tab:eval} and Section~\ref{sec:better}, in the order we would take them.
-\begin{itemize}
-  \item \textbf{Advice in the app:} the advice cards are already in the data files; each would sit on the hike page next to the numbers that test it.
-  \item \textbf{Side-by-side comparison:} two or three hikes in adjacent columns on the same axes, which a tester asked for (Table~\ref{tab:tests}).
-  \item \textbf{A structured test:} about five users per round on set, timed tasks, followed by the System Usability Scale.
-  \item \textbf{User-set tolerance:} a control for how far past a limit a hike may go before its score reaches zero, which is fixed today.
-  \item \textbf{More data:} home cities beyond the current ten, and trail details testers asked about, such as stroller and wheelchair access and toilets at the trailhead.
-  \item \textbf{A yearly refresh:} rerun the pipeline on each year's new downloads, so that prices and conditions keep a recent date.
-\end{itemize}
+The open items come from the tests, the evaluation in Table~\ref{tab:eval} and Section~\ref{sec:better}. First, we would put the advice cards, which are already in the data files, on the hike page next to the numbers that test them. Next would come a side-by-side view of two or three hikes on the same axes, which a tester asked for (Table~\ref{tab:tests}), and a structured test with about five users per round on set, timed tasks, followed by the System Usability Scale. The tolerance, how far past a limit a hike may go before its score reaches zero, is fixed today and could become a control. The data could grow to more home cities than the current ten and to the trail details testers asked about, such as stroller and wheelchair access and toilets at the trailhead. Finally, rerunning the pipeline on each year's new downloads would keep prices and conditions recent.
 
 \subsection{Conclusion}
 Peak Finder answers where, when and how much for 24 hikes, using only public data from past years, and it shows the source of each number. With the limits we tested, spring is the best quarter for most hikes. The app matters most for the hikes where it is not, and for readers whose limits differ from ours. The next step is to show the advice check inside the app.
