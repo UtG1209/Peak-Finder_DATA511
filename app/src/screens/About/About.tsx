@@ -59,7 +59,7 @@ export default function About() {
             <thead><tr><th scope="col">Number</th><th scope="col">Source</th><th scope="col">How it is made</th></tr></thead>
             <tbody>
               <tr><th scope="row">Crowds</th><td>NPS Visitor Use Statistics (IRMA), monthly recreation visits</td><td>A month's visits ÷ the park's busiest month (median over years). A <b>park</b> number, not a trail number.</td></tr>
-              <tr><th scope="row">Typical high, wet days</th><td>NOAA GHCN-Daily, the nearest weather station within 50 km</td><td>Median daily high per month. A wet day is at least 0.1 in. The summit is estimated at 3.5°F cooler per 1,000 ft and labelled "estimate". No station within 50 km: left out.</td></tr>
+              <tr><th scope="row">Typical high, rain</th><td>NOAA GHCN-Daily, the nearest weather station within 50 km</td><td>Median daily high per month. A wet day is at least 0.1 in. The summit is estimated at 3.5°F cooler per 1,000 ft and labelled "estimate". No station within 50 km: left out.</td></tr>
               <tr><th scope="row">Smoky days</th><td>EPA AirData, daily AQI for the trailhead's county</td><td>A smoky day has AQI above 100 with fine particles (PM2.5) as the cause. Ozone days are counted separately, because AQI above 100 is not always smoke.</td></tr>
               <tr><th scope="row">Travel time</th><td>OpenRouteService driving times and DOT airfare Table 6 airports</td><td>Door to trailhead from each of the 10 home cities, by the shorter of driving or flying.</td></tr>
               <tr><th scope="row">Daylight</th><td>Computed</td><td>Sunrise and sunset from the trailhead's latitude, longitude and the date.</td></tr>
@@ -84,7 +84,7 @@ export default function About() {
             <tr><th scope="row">Temperature</th><td>{TOLERANCE.temp}°F outside your range</td></tr>
             <tr><th scope="row">Crowds</th><td>{TOLERANCE.crowd} levels busier (Quiet, Moderate, Busy are one level apart)</td></tr>
             <tr><th scope="row">Smoky days</th><td>{TOLERANCE.smoky} days outside your range in the quarter</td></tr>
-            <tr><th scope="row">Wet days</th><td>{TOLERANCE.wet} days outside your range in the quarter</td></tr>
+            <tr><th scope="row">Rain</th><td>{TOLERANCE.wet} days outside your range in the quarter</td></tr>
             <tr><th scope="row">Travel time</th><td>{TOLERANCE.travel} hours outside your range</td></tr>
             <tr><th scope="row">Budget</th><td>${TOLERANCE.budget} over your budget (typical trip, 1 person and 1 night, only with a home city)</td></tr>
           </tbody>

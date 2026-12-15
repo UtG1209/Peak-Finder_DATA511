@@ -9,7 +9,7 @@ import { fmtTemp, fmtTempDelta, fmtTempRange, type Units } from './units'
 type WhenFilters = Pick<FilterState, 'temp' | 'crowd' | 'smoke' | 'rain' | 'units'>
 
 const CROWD_LIMIT = ['quiet', 'moderate', 'busy']
-const LEFT_OUT: Record<string, string> = { temp: 'temperature', wet: 'wet days', smoky: 'smoky days', crowd: 'crowds' }
+const LEFT_OUT: Record<string, string> = { temp: 'temperature', wet: 'rain', smoky: 'smoky days', crowd: 'crowds' }
 const n1 = (n: number) => String(Number(n.toFixed(1)))
 /** Day counts (smoky, wet, heat, snow) are averages over past years, so they come as decimals (0.2 = about one year in five). We show the next whole day up: 0 stays 0, anything above 0 is at least 1. */
 export const dayUp = (n: number) => Math.ceil(n - 1e-9)
