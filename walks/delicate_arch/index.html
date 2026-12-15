@@ -1,7 +1,10 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Delicate Arch Trail Walk</title>
+<title>Delicate Arch Trail Walk</title><!-- walk favicon -->
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg" id="walkFavicon">
+<!-- /walk favicon -->
+
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap">
@@ -134,7 +137,7 @@ body { margin: 0; }
   <div id="brand">Peak Finder · Trail walk</div>
   <a id="backToHike" href="../../">← Back to <span>Delicate Arch Trail</span></a>
   <div id="hud" aria-live="polite">
-    <div class="chip"><div class="k">Walked</div><div class="v" id="hudDist">0.0 km</div><div class="s">of <span id="hudTotal"></span> km</div></div>
+    <div class="chip"><div class="k">Walked</div><div class="v" id="hudDist">0.0 <span class="distUnit">km</span></div><div class="s">of <span id="hudTotal"></span> <span class="distUnit">km</span></div></div>
     <div class="chip"><div class="k">Elevation</div><div class="v" id="hudElev">–</div><div class="s" id="hudFt">–</div></div>
   </div>
   <div id="seasons" role="group" aria-label="Season" hidden></div>
@@ -149,7 +152,7 @@ body { margin: 0; }
       <line id="profCursor" y1="0" y2="70" stroke="#F2EFE9" stroke-width="1.5" vector-effect="non-scaling-stroke"></line>
       <g id="timeMarkers" aria-hidden="true"></g>
     </svg>
-    <div class="lab" style="position:relative"><span>Trailhead · 0 km</span><span id="scoutLab" style="position:absolute;transform:translateX(-50%)">Delicate Arch</span><span>Delicate Arch · <span id="profEnd"></span> km</span></div>
+    <div class="lab" style="position:relative"><span>Trailhead · 0 <span class="distUnit">km</span></span><span id="scoutLab" style="position:absolute;transform:translateX(-50%)">Delicate Arch</span><span>Delicate Arch · <span id="profEnd"></span> <span class="distUnit">km</span></span></div>
   </div>
 </div>
 
@@ -179,7 +182,12 @@ const KEY_M = 2414;   // distance (m) of the marked stop on the profile
 const PITCH = 50, ZOOM = 15.2;
 const HEADING = null; // null = short lookahead (old behaviour) or [metres behind, metres ahead] = long chord, smoother on switchbacks
 const SEASONS = {"default":"by_month","labels":{"spring":"Spring","summer":"Summer","autumn":"Autumn","winter":"Winter"},"map":{"winter":{"overlay":true,"paint":{"saturation":-0.2,"contrast":0.0,"brightness_min":0.0,"brightness_max":1.0,"hue":0},"sky":{"sky-color":"#8aa3bd","horizon-color":"#dfe6ec","fog-color":"#dfe6ec"},"shade":{"exaggeration":0.55,"shadow":"rgba(40,62,110,0.50)","highlight":"rgba(255,255,255,0.45)","accent":"rgba(40,62,110,0.25)"}},"spring":{"overlay":false,"paint":{"saturation":0.55,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":6},"sky":{"sky-color":"#4a8fdc","horizon-color":"#eadfce","fog-color":"#e6d9c6"},"shade":{"exaggeration":0.45,"shadow":"rgba(40,50,80,0.45)","highlight":"rgba(255,240,220,0.40)","accent":"rgba(50,40,60,0.25)"}},"summer":{"overlay":false,"paint":{"saturation":0.04,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":0},"sky":{"sky-color":"#3f86d8","horizon-color":"#f6d2a8","fog-color":"#efc9a0"},"shade":null},"autumn":{"overlay":false,"paint":{"saturation":0.04,"contrast":0.0,"brightness_min":0.03,"brightness_max":1.0,"hue":0},"sky":{"sky-color":"#3f86d8","horizon-color":"#f6d2a8","fog-color":"#efc9a0"},"shade":null}},"note":"Season view is illustrative: snow and colour are drawn on the map, not measured. The photos are real."}; // null, or {default, labels, map: {season: {overlay, paint, sky}}, note}
-const fmt1 = n => (n / 1000).toFixed(1);
+const WALK_UNITS = new URLSearchParams(location.search).get('units') === 'metric' ? 'metric' : 'us';
+const DIST_UNIT = WALK_UNITS === 'metric' ? 'km' : 'mi';
+const fmt1 = n => (WALK_UNITS === 'metric' ? n / 1000 : n / 1609.344).toFixed(1);
+const fmtElev = m => WALK_UNITS === 'metric' ? Math.round(m).toLocaleString('en-US') + ' m' : ft(m) + ' ft';
+const fmtElevOther = m => WALK_UNITS === 'metric' ? ft(m) + ' ft' : Math.round(m).toLocaleString('en-US') + ' m';
+document.querySelectorAll('.distUnit').forEach(el => { el.textContent = DIST_UNIT; });
 const ft = m => Math.round(m * 3.28084).toLocaleString('en-US');
 
 document.getElementById('hudTotal').textContent = fmt1(TOTAL);
@@ -189,9 +197,9 @@ const gain = Math.abs(PROFILE[PROFILE.length - 1][3] - PROFILE[0][3]); // size o
 function fillTokens(root) {
   root.querySelectorAll('[data-elev]').forEach(el => {
     const d = Math.min(+el.dataset.elev, TOTAL); const e = elevAt(d);
-    el.textContent = Math.round(e).toLocaleString('en-US') + ' m (' + ft(e) + ' ft)';
+    el.textContent = fmtElev(e) + ' (' + fmtElevOther(e) + ')';
   });
-  root.querySelectorAll('[data-gain]').forEach(el => { el.textContent = Math.round(gain).toLocaleString('en-US') + ' m (' + ft(gain) + ' ft)'; });
+  root.querySelectorAll('[data-gain]').forEach(el => { el.textContent = fmtElev(gain) + ' (' + fmtElevOther(gain) + ')'; });
 }
 fillTokens(document);
 
@@ -379,9 +387,9 @@ function tick() {
     map.getSource('walked').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } });
   }
   const e = elevAt(current);
-  document.getElementById('hudDist').textContent = fmt1(current) + ' km';
-  document.getElementById('hudElev').textContent = Math.round(e).toLocaleString('en-US') + ' m';
-  document.getElementById('hudFt').textContent = ft(e) + ' ft';
+  document.getElementById('hudDist').textContent = fmt1(current) + ' ' + DIST_UNIT;
+  document.getElementById('hudElev').textContent = fmtElev(e);
+  document.getElementById('hudFt').textContent = fmtElevOther(e);
   setProfile(current);
   if (current !== target || Math.abs(dBear) > 0.3) raf = requestAnimationFrame(tick);
 }

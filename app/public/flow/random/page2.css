@@ -189,7 +189,9 @@ body.spinning .spin-btn { opacity: 0.6; pointer-events: none; }
 .empty-t { font: var(--fw-regular) var(--fs-h2) / var(--lh-snug) var(--font-display); }
 
 /* the locator */
-.locator { grid-area: 4 / 10 / 5 / 11; position: relative; margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-2); background: var(--surface); border: 1px solid var(--line); }
+.locator { grid-area: 1 / 4 / 5 / 8; position: relative; margin: 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); border-radius: var(--radius-2); background: var(--surface); border: 1px solid var(--line); }
+/* all 24 tiles need the free cells, so the locator shares the wheel cell and sits in its top-right corner, where the round wheel leaves room */
+.wall > .locator { justify-self: end; align-self: start; width: clamp(96px, 24%, 160px); margin: var(--space-2); z-index: 1; }
 .locator svg { width: 100%; height: auto; display: block; overflow: visible; }
 .locator .us { fill: var(--map-land); stroke: var(--map-border); stroke-width: 0.6; stroke-linejoin: round; }
 .locator figcaption { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-body); }
@@ -301,14 +303,24 @@ body.guiding .wall { filter: blur(10px) saturate(0.85); opacity: 0.7; }
 }
 
 /* ---------- smaller desktops ---------- */
-@media (max-width: 1240px) {
+.bar .theme { flex: none; }
+@media (max-width: 1340px) {
   .fitcount span { display: none; }
   .bar-controls { margin-left: 0; }
 }
+/* the links keep their aria-label when only the icon shows */
+@media (max-width: 1230px) {
+  .wordmark span { display: none; }
+}
 @media (max-width: 1100px) and (min-width: 861px) {
+  .city .caps, .nav-other span { display: none; }
+  .bar { gap: var(--space-3); }
+  .bar-controls { gap: var(--space-2); padding-left: var(--space-3); }
+  .qchip span { min-width: 50px; }
   .wall { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); }
   .ring-cell { grid-area: 1 / 3 / 5 / 7; }
-  .locator { grid-area: 5 / 8 / 6 / 9; }
+  .locator { grid-area: 1 / 3 / 5 / 7; }
+  .wall > .locator { width: 96px; }
   .year { grid-template-columns: minmax(250px, 1fr) minmax(0, 420px); }
   .y-left { grid-column: 1; grid-row: 1; }
   .y-dial { grid-column: 2; grid-row: 1 / 3; }
@@ -332,6 +344,7 @@ body.guiding .wall { filter: blur(10px) saturate(0.85); opacity: 0.7; }
   .tile-more { max-height: 40px; opacity: 1; }
   .tile-name { font-size: var(--fs-body); }
   .locator { grid-area: auto; order: 99; grid-column: 1 / -1; }
+  .wall > .locator { justify-self: stretch; align-self: stretch; width: auto; margin: 0; }
   .locator svg { max-height: 150px; }
   .limits { top: auto; bottom: 0; left: 0; right: 0; transform: none; width: auto; max-height: 82vh; border-radius: var(--radius-4) var(--radius-4) 0 0; animation: sheet var(--dur-slow) var(--ease); }
   @keyframes sheet { from { transform: translateY(40px); opacity: 0; } }
