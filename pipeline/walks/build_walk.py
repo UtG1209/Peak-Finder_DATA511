@@ -162,8 +162,13 @@ def missing_walk_navigation(html: str) -> list[str]:
         "clouds off": 'id="walkNoClouds"',
         "credits hidden": 'id="walkNoCredits"',
         "end centred": 'id="walkEndCentred"',
+        "favicon": 'id="walkFavicon"',
     }
-    return [name for name, needle in required.items() if needle not in html]
+    miss = [name for name, needle in required.items() if needle not in html]
+    # the kit's metric-only distance format; patch_walk_units.py swaps it for the app's units
+    if "const fmt1 = n => (n / 1000).toFixed(1);" in html:
+        miss.append("US units")
+    return miss
 
 
 def dir_stats(d: Path) -> dict:
