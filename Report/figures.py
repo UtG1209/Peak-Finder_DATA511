@@ -77,14 +77,23 @@ def score(h, q, k, band=(55, 80), smoke=3):
 ks = [0.5, 1.0, 1.5]
 fits = {k: [sum(not score(h, q, k)[1] for h in hikes) for q in range(1, 5)] for k in ks}
 best = {k: [max(range(1, 5), key=lambda q: score(h, q, k)[0]) for h in hikes] for k in ks}
-fig, ax = plt.subplots(figsize=(9, 3.2))
-for j, (k, c, lab) in enumerate(zip(ks, ["#a9c8ef", BLUE, "#16467d"], ["half tolerance", "chosen tolerance", "1.5 × tolerance"])):
+same = {k: sum(a == b for a, b in zip(best[k], best[1.0])) for k in ks}
+TOL_COLOURS = ["#a9c8ef", BLUE, "#16467d"]
+TOL_LABELS = ["half tolerance", "chosen tolerance", "1.5 × tolerance"]
+fig, (ax, ax2) = plt.subplots(1, 2, figsize=(9, 3.4), gridspec_kw={"width_ratios": [3, 1.15]})
+for j, (k, c, lab) in enumerate(zip(ks, TOL_COLOURS, TOL_LABELS)):
     x = [i + (j - 1) * 0.26 for i in range(4)]
     ax.bar(x, fits[k], width=0.24, color=c, label=lab)
     for xi, v in zip(x, fits[k]): ax.text(xi, v + 0.2, v, ha="center", fontsize=8)
-ax.set_xticks(range(4), ["Q1 Jan–Mar", "Q2 Apr–Jun", "Q3 Jul–Sep", "Q4 Oct–Dec"]); ax.set_ylabel("hikes still shown (of 23)")
-ax.legend(frameon=False, ncol=3); ax.set_ylim(0, 27)
-finish(fig, "fig-robustness.png", "Does the result depend on the tolerance?", "Limits: typical high 55–80°F and at most 3 smoky days.", "Source: application data, match formula of the application.")
+ax.set_xticks(range(4), ["Q1 Jan–Mar", "Q2 Apr–Jun", "Q3 Jul–Sep", "Q4 Oct–Dec"]); ax.set_ylabel(f"hikes that fit (of {len(hikes)})")
+ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=8); ax.set_ylim(0, 31)
+ax.set_title("(a) Hikes that fit, by quarter", loc="left", fontsize=9)
+changed = [ks[0], ks[2]]
+ax2.barh([TOL_LABELS[0], TOL_LABELS[2]], [same[k] for k in changed], color=[TOL_COLOURS[0], TOL_COLOURS[2]], height=0.5)
+for i, k in enumerate(changed): ax2.text(same[k] - 0.4, i, f"{same[k]} of {len(hikes)}", ha="right", va="center", fontsize=8, color="white" if k == ks[2] else "black")
+ax2.invert_yaxis(); ax2.set_xlim(0, len(hikes)); ax2.set_xticks(range(0, len(hikes) + 1, 6)); ax2.set_xlabel("hikes")
+ax2.set_title("(b) Best quarter same as\nat the chosen tolerance", loc="left", fontsize=9)
+finish(fig, "fig3.png", "Does the result depend on the tolerance?", "Limits: typical high 55–80°F and at most 3 smoky days.", "Source: application data, match formula of the application.")
 print("fits", fits)
 print("best-quarter same as chosen: half", sum(a == b for a, b in zip(best[0.5], best[1.0])), "x1.5", sum(a == b for a, b in zip(best[1.5], best[1.0])))
 print("smoky max", max(r["smoky_days"] for r in rows))
