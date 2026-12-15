@@ -9,6 +9,8 @@ export interface HeadlineInput {
   costs: (number | null)[]
   /** The best quarter (1..4), already tie-broken by cost in `bestQuarter`. */
   best: number
+  /** Quarters (Q1..Q4) with a closed month: they never count as tied with the best one. */
+  closed?: boolean[]
   /** At least one limit is set (a slider is not on "Any"). */
   anyLimit: boolean
   /** Typical high of the best quarter, already formatted with units, or null when missing. */
@@ -35,7 +37,7 @@ export function headline(h: HeadlineInput): string {
       : 'No limits set. Set your limits to see which quarter fits you.'
   }
   const score = Math.round(h.matches[h.best - 1])
-  const tied = [1, 2, 3, 4].filter((n) => Math.round(h.matches[n - 1]) === score)
+  const tied = [1, 2, 3, 4].filter((n) => Math.round(h.matches[n - 1]) === score && (n === h.best || !h.closed?.[n - 1] || h.closed?.[h.best - 1]))
   if (tied.length > 1) {
     const fit = score >= 100 ? 'fit your limits' : `fit equally well (${score}%)`
     const cheapestOfTied = cost != null && tied.every((n) => h.costs[n - 1] == null || (h.costs[n - 1] as number) >= cost)

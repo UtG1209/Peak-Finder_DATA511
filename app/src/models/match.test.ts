@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { angelsQ3, month, travelSeaAngels } from '../test/fixtures'
-import { bestQuarter, computeMatch, crowdLevel, NO_LIMITS, quarterValues, TOLERANCE } from './match'
+import { bestQuarter, computeMatch, openQuarters, crowdLevel, NO_LIMITS, quarterValues, TOLERANCE } from './match'
 
 const q = (over: Partial<Parameters<typeof month>[0]>[]) => over.map((o, i) => month({ month: i + 1, ...o }))
 
@@ -131,6 +131,23 @@ describe('bestQuarter', () => {
   it('picks the highest match', () => expect(bestQuarter([40, 90, 70, 60])).toBe(1))
   it('breaks a tie with the cheaper quarter', () => expect(bestQuarter([80, 80, 60, 50], [900, 700, 500, 500])).toBe(1))
   it('keeps the earlier quarter on a full tie without costs', () => expect(bestQuarter([80, 80, 80, 80])).toBe(0))
+  it('never picks a quarter with a closed month, even at the highest match', () => {
+    expect(bestQuarter([100, 100, 90, 60], undefined, [3, 3, 0, 0])).toBe(2)
+  })
+  it('a partly closed quarter loses to an open one', () => expect(bestQuarter([95, 70, 60, 50], undefined, [1, 0, 0, 0])).toBe(1))
+  it('when every quarter has a closed month, the one with the fewest wins', () => {
+    expect(bestQuarter([95, 70, 60, 50], undefined, [3, 1, 2, 3])).toBe(1)
+  })
+  it('a tie among open quarters still goes to the cheaper one', () => {
+    expect(bestQuarter([80, 80, 80, 80], [900, 700, 500, 600], [3, 0, 0, 0])).toBe(2)
+  })
+})
+
+describe('openQuarters', () => {
+  it('lists the quarters with the fewest closed months', () => {
+    expect(openQuarters([3, 0, 0, 2])).toEqual([1, 2])
+    expect(openQuarters([3, 1, 2, 1])).toEqual([1, 3])
+  })
 })
 
 describe('budget limit', () => {

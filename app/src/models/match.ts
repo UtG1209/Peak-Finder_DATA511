@@ -198,10 +198,20 @@ export function computeMatch(months: HikeMonth[], travel: Travel | null, limits:
   }
 }
 
-/** Best quarter = highest match; a tie goes to the cheaper quarter. */
-export function bestQuarter(matches: number[], costs?: (number | null)[]): number {
-  let best = 0
-  for (let i = 1; i < matches.length; i++) {
+/**
+ * Quarters that may be picked as best: those with no closed month. When every quarter has one,
+ * the quarters with the fewest closed months. `closedCounts` is the number of closed months in Q1..Q4.
+ */
+export function openQuarters(closedCounts: number[]): number[] {
+  const fewest = Math.min(...closedCounts)
+  return closedCounts.flatMap((n, i) => (n === fewest ? [i] : []))
+}
+
+/** Best quarter = highest match among quarters that are open; a tie goes to the cheaper quarter. A closed month is never "best". */
+export function bestQuarter(matches: number[], costs?: (number | null)[], closedCounts?: number[]): number {
+  const pool = closedCounts ? openQuarters(closedCounts) : matches.map((_, i) => i)
+  let best = pool[0]
+  for (const i of pool.slice(1)) {
     const diff = matches[i] - matches[best]
     if (diff > 1e-9) best = i
     else if (Math.abs(diff) <= 1e-9) {

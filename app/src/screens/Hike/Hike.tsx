@@ -88,7 +88,8 @@ function HikePage() {
     )
   }
 
-  const best = (bestQuarter(matches.map((m) => m.match), costs.map((c) => c?.total ?? null)) + 1) as Quarter
+  const closedQuarters = matches.map((m) => m.closedMonths.length > 0)
+  const best = (bestQuarter(matches.map((m) => m.match), costs.map((c) => c?.total ?? null), matches.map((m) => m.closedMonths.length)) + 1) as Quarter
   const sel = QUARTERS[filters.q - 1]
   const bestValues = quarterValues(byQuarter[best - 1])
   const tempUnits = filters.tempUnits ?? filters.units
@@ -96,6 +97,7 @@ function HikePage() {
     matches: matches.map((m) => m.match),
     costs: costs.map((c) => c?.total ?? null),
     best,
+    closed: closedQuarters,
     anyLimit: Object.values(limits).some((v) => v !== null),
     high: bestValues.temp == null ? null : fmtTemp(bestValues.temp, tempUnits),
     smoky: bestValues.smoky,
@@ -103,7 +105,7 @@ function HikePage() {
   })
   const walkHref = walkUrl(hike, sel.season, { back: window.location.hash, backname: hike.name, units: filters.units })
 
-  const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, anyLimit: Object.values(limits).some((v) => v !== null) })
+  const stats = heroStats({ matches: matches.map((m) => m.match), costs: costs.map((c) => c?.total ?? null), best, closed: closedQuarters, anyLimit: Object.values(limits).some((v) => v !== null) })
   const startWalk = () => saveWalkReturn(window.sessionStorage, hike.id, document.querySelector('.hikepage')?.scrollTop ?? window.scrollY)
 
   return (
