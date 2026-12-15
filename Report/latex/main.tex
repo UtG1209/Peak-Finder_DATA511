@@ -61,7 +61,7 @@ Some hikers want a suggestion and others know their limits, so Peak Finder offer
   \captionof{figure}{The landing page, the first thing a visitor sees.}\label{fig:landing}
 \end{minipage}\par\smallskip
 
-A central finding of this project is that no single season is optimal for every hiker. Heat, crowds and wildfire smoke peak in different months, so the best choice depends on when you travel: with highs of 55--80\degF\ and at most 3 smoky days, 22 of 24 hikes qualify in April--June but only 12 in January--March.
+A central finding of this project is that no single season is optimal for every hiker. Heat, crowds and wildfire smoke peak in different months, so the best choice depends on when you travel: with highs of 55--80\degF\ and at most 3 smoky days, 22 of 24 hikes are within tolerance of those limits in April--June but only 12 in January--March. Only 3 hikes meet both limits outright in April--June, and none do in January--March.
 
 \section{Concept Background}
 \subsection{Who it is for}
@@ -105,7 +105,7 @@ Users set a quarter and limits such as temperature, smoke, crowds and budget, th
 % >>> ADDED 14 Dec (merged competing tools and earlier work)
 % <<< ADDED
 \subsection{Competing products}
-We reviewed four tools commonly used for trip planning (Table~\ref{tab:tools}). Each covers part of the decision, but to our knowledge none finds the hikes that best fit a travel period and a set of limits. Peak Finder is designed to fill this gap.
+We reviewed seven tools commonly used for trip planning, and three research systems that rank or compare options (Table~\ref{tab:tools}). Each covers part of the decision, but to our knowledge none finds the hikes that best fit a travel period and a set of limits. Peak Finder is designed to fill this gap.
 
 \begin{table*}[!tbp]
   \small
@@ -347,13 +347,13 @@ Figure~\ref{fig:concepts} marks the course ideas on four screens of the finished
     \hline
     Good use of colour, size, position, animation & Position on shared axes for everything compared closely (temperature, crowds, cost)~\cite{cleveland,mackinlay}; hue for one category (difficulty), checked for colour blindness; size for fit; motion only to show change & Size is difficult to compare precisely when two hikes have similar scores\\
     Overview & The map and the photo wall display all 24 hikes simultaneously, with a count of those that qualify~\cite{shneiderman} & The map shows location rather than season; the annual view appears only on the Hike page\\
-    Zoom and filter & Map zoom; seven filters, each with a histogram of the hikes; hikes that do not qualify remain visible & Users cannot adjust the tolerance of each filter\\
+    Zoom and filter & Map zoom; seven filters, five of them sliders with a histogram of the hikes; hikes that do not qualify remain visible & Users cannot adjust the tolerance of each filter\\
     Details on demand & Hover card, full Hike page, cost receipt, ``Show as table'' and the About page & Some weather values, such as snow days, are blank for several hikes without saying why\\
     Relationships, brushing and linking & Map and list highlight together~\cite{becker}; one selection drives every chart on the Hike page; ``Similar hikes'' connects hikes~\cite{heershneiderman} & No side-by-side comparison of two hikes\\
     Usability & Keyboard support, contrast checks, phone layout, plain labels~\cite{wcag}; automated accessibility, keyboard-only, reduced-motion and phone-layout browser tests & These checks are automated and do not replace testing with users\\
     Insight not possible without it & Shows that heat, crowds and smoke peak in different months for each hike, and that September at Glacier is no longer quiet (Section~2.3) & Crowd data are per park rather than per trail\\
     Tested with 3+ intended users & 3 testers over 2 rounds (Section~3) & Testers were classmates, and no timed task test was run\\
-    Focused, high-quality scope & 24 complete hikes rather than 50 partial ones; every figure sourced & Only 10 home cities\\
+    Focused, high-quality scope & 24 complete hikes rather than 50 partial ones; figures from named public sources, with the weaker ones flagged in About & Only 10 home cities\\
     \hline
   \end{tabularx}
 \end{table*}
@@ -362,7 +362,7 @@ Figure~\ref{fig:concepts} marks the course ideas on four screens of the finished
   \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4a}}\caption{Landing}\end{subfigure}\hfill
   \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4b}}\caption{Choice}\end{subfigure}\hfill
   \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4c}}\caption{Random hike selector}\end{subfigure}
-  \caption{Entry flow. The wheel contains the closest matches, with each slice sized by the hike's match score.}\label{fig:entry}
+  \caption{Entry flow. The wheel holds up to 12 hikes that fit the limits, best match first, and each slice's width follows the hike's match score.}\label{fig:entry}
 \end{figure*}
 \begin{figure*}[!tp]
   \centering
@@ -475,7 +475,7 @@ We showed the final version of the site to classmates and collected their commen
 We began by testing common hiking advice against official records, and we would like the app itself to show that comparison one day. One tester wanted to compare hikes side by side, and that comment made us wonder whether the hike page should be the only way to look closely at a hike. Some questions were outside what our data could answer, like whether a trail suits a stroller or a wheelchair, and they made us think about how much of a good hike is in the public records at all. And since the prices and conditions are a snapshot of past years, keeping them current would matter if anyone used Peak Finder to plan a real trip.
 
 \subsection{Conclusion}
-Peak Finder answers where, when and how much for 24 hikes, using only public data from past years, and it shows the source of each number. With the limits we tested, spring is the best quarter for most hikes. The app matters most for the hikes where it is not, and for readers whose limits differ from ours. The next step is to show the advice check inside the app.
+Peak Finder answers where, when and how much for 24 hikes, using only public data from past years, and it names the source of its figures. With the limits we tested, spring is the best quarter for 11 of the 24 hikes, more than any other quarter but not most of them (summer is best for 8, autumn for 3, winter for 2). The app matters most for the other 13 hikes, and for readers whose limits differ from ours. The next step is to show the advice check inside the app.
 
 % >>> ADDED 14 Dec
 \subsection*{Acknowledgements}
