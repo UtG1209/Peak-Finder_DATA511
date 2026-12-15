@@ -694,8 +694,11 @@
     if (c) bits.push('about ' + usd(c.total) + ' from ' + cityName(S.city))
     var head = !anyAct ? 'No limits set for Q' + q : pct >= 100 ? 'Q' + q + ' fits every limit' : 'Q' + q + ' fits ' + pct + '%'
     $('yVerdict').innerHTML = '<strong>' + head + '</strong>: ' + bits.join(', ') + '.'
-    var best = 0
+    // best quarter: a closed month is never "best" (quarters with the fewest closed months only, as in models/match.ts)
+    var closedN = scores.map(function (s, k) { return h.m.slice(k * 3, k * 3 + 3).filter(function (m) { return m[11] }).length })
+    var fewest = Math.min.apply(null, closedN), best = closedN.indexOf(fewest)
     scores.forEach(function (s, k) {
+      if (closedN[k] !== fewest) return
       var bs = Math.round(scores[best].match), ss = Math.round(s.match)
       if (ss > bs || (ss === bs && costs[k] && costs[best] && costs[k].total < costs[best].total)) best = k
     })

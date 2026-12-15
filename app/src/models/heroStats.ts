@@ -8,6 +8,8 @@ export interface HeroStatsInput {
   costs: (number | null)[]
   /** The best quarter (1..4), already tie-broken by cost. */
   best: number
+  /** Quarters (Q1..Q4) with a closed month: never a tie or runner-up unless the best one is closed too. */
+  closed?: boolean[]
   anyLimit: boolean
 }
 
@@ -25,12 +27,14 @@ const names = (qs: number[]) => {
   return n.length <= 2 ? n.join(' and ') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`
 }
 
-export function heroStats({ matches, costs, best, anyLimit }: HeroStatsInput): HeroStats {
+export function heroStats({ matches, costs, best, anyLimit, closed }: HeroStatsInput): HeroStats {
   const score = Math.round(matches[best - 1])
-  const others = [1, 2, 3, 4].filter((q) => q !== best)
-  const tied = anyLimit ? others.filter((q) => Math.round(matches[q - 1]) === score) : []
+  const allOthers = [1, 2, 3, 4].filter((q) => q !== best)
+  const openOthers = allOthers.filter((q) => !closed?.[q - 1] || closed?.[best - 1])
+  const pool = openOthers.length ? openOthers : allOthers
+  const tied = anyLimit ? openOthers.filter((q) => Math.round(matches[q - 1]) === score) : []
 
-  const runnerUp = others.reduce((a, b) => (matches[b - 1] > matches[a - 1] ? b : a))
+  const runnerUp = pool.reduce((a, b) => (matches[b - 1] > matches[a - 1] ? b : a))
   const tieNote = !anyLimit
     ? 'Set limits on the map to score quarters'
     : tied.length
@@ -41,7 +45,7 @@ export function heroStats({ matches, costs, best, anyLimit }: HeroStatsInput): H
   let trip: HeroStats['trip'] = null
   if (total != null) {
     // among the quarters that tie (all four when no limit is set), the gap to the next cheapest one is the tie-break
-    const rivals = (anyLimit ? tied : others).filter((q) => costs[q - 1] != null)
+    const rivals = (anyLimit ? tied : pool).filter((q) => costs[q - 1] != null)
     const next = rivals.reduce<number | null>((a, q) => (a == null || costs[q - 1]! < costs[a - 1]! ? q : a), null)
     const gap = next == null ? null : costs[next - 1]! - total
     let note = 'Typical, from past data'

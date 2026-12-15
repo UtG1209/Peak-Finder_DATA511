@@ -16,6 +16,10 @@ describe('headline', () => {
     const t = headline({ ...base, matches: [0, 100, 100, 0], costs: [900, 1500, 1600, 800], best: 2 })
     expect(t).toBe('Q2 and Q3 fit your limits. Q2 is the cheapest of them, at about $1,500 from Seattle.')
   })
+  it('a closed quarter never counts as tied with the best one', () => {
+    const t = headline({ ...base, matches: [100, 100, 0, 100], best: 4, closed: [true, true, false, false] })
+    expect(t).toBe('Q4 fits your limits: typical high 67°F, no smoky days, about $1,437 from Seattle.')
+  })
   it('a tie below 100 shows the score', () => {
     expect(headline({ ...base, matches: [80, 80, 10, 80], best: 1 })).toMatch(/^Q1, Q2 and Q4 fit equally well \(80%\)\./)
   })
