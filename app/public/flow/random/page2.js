@@ -658,7 +658,7 @@
       ['crowd', 'Crowds', m.crowd * 100, function (v) { return crowdBand(v / 100) }, Math.round(m.crowd * 100) + '% of the park’s busiest month', true],
       ['daylight', 'Daylight', m.day, function (v) { return r1(v).toFixed(1) + ' h' }, 'sunrise ' + m.rise + ', sunset ' + m.set],
       ['smoke', 'Smoky days', m.smoky, function (v) { return days(v) }, 'AQI over 100 from PM2.5; average, rounded up'],
-      ['drop', 'Wet days', m.wet, function (v) { return days(v) }, '0.1 in of rain or more; average, rounded up'],
+      ['drop', 'Rain', m.wet, function (v) { return days(v) }, '0.1 in of rain or more; average, rounded up'],
       ['wallet', 'Typical Q' + q + ' trip', c ? c.total : null, function (v) { return usd(v) },
         c ? '1 traveller, 2 nights, ' + (c.mode === 'fly' ? 'flying' : 'driving') + ' from ' + cityName(S.city) + ', 15% buffer. Not a price quote.' :
           !S.city ? 'Pick a home city to see a typical trip cost' : 'Typical cost for this hike is not in yet']

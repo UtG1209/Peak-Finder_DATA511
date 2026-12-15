@@ -137,7 +137,7 @@ export function MonthChart({ year, q, limit, units, heatMonths, month, onMonth, 
 
             {/* day counts and daylight */}
             <text x={X0 - 8} y={294} textAnchor="end" className="wc-t wc-tm">Smoky days</text>
-            <text x={X0 - 8} y={318} textAnchor="end" className="wc-t wc-tm">Wet days</text>
+            <text x={X0 - 8} y={318} textAnchor="end" className="wc-t wc-tm">Rain</text>
             <text x={X0 - 8} y={342} textAnchor="end" className="wc-t wc-tm">Daylight h</text>
             {ys.map((m) => {
               const on = m.month === focus ? ' wc-tx' : ''

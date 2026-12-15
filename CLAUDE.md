@@ -66,7 +66,7 @@ Three steps before the hike page: **Landing** (`flow/landing/`: photo-first hero
   - Home city: a **dropdown of 10 cities** (not free text; we only have travel/cost data for these):
     Seattle (SEA), San Francisco (SFO), Los Angeles (LAX), Phoenix (PHX), Denver (DEN), Dallas/Fort Worth (DFW),
     Chicago (ORD), Atlanta (ATL), New York (NYC), Washington DC (DCA). Plus "Skip".
-  - Quarter chips Q1–Q4 with months under them (Q1 Jan–Mar …). Default = next quarter.
+  - Quarter chips Q1–Q4 with the season and months under them (Q1 Winter, Jan–Mar …). Default = next quarter.
   - Filters, all starting wide open so the map is never empty on arrival, labelled in real units:
     - Every slider has two handles, a lowest and a highest end (decided 2026-12-07); both handles at the ends is "Any". Trip budget comes first (see below), then temperature: typical daytime high, °F.
     - Crowds: max level (Quiet / Moderate / Busy / Any).

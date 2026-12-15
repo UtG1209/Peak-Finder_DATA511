@@ -15,7 +15,7 @@ const ROWS: RowDef[] = [
   { key: 'temp', label: 'Typical high', hint: 'Median daytime high of the month, 2015 to 2024 without 2020' },
   { key: 'crowd', label: 'Crowds', hint: 'Park visits that month as a share of the park\'s busiest month (the park, not this trail)' },
   { key: 'smoky', label: 'Smoky days', hint: 'Days a year with air quality above 100 where fine smoke particles were the cause (county level)' },
-  { key: 'wet', label: 'Wet days', hint: 'Days with at least 0.1 inch (2.5 mm) of rain or melted snow' },
+  { key: 'wet', label: 'Rain', hint: 'Days with at least 0.1 inch (2.5 mm) of rain or melted snow' },
   { key: 'daylight', label: 'Daylight', hint: 'Hours between sunrise and sunset, computed from the trailhead position and the date' },
 ]
 

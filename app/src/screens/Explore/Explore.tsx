@@ -288,9 +288,9 @@ export default function Explore() {
           <h2>Quarter</h2>
           {cue(1)}
           <div className="qrow">
-            {QUARTERS.map(({ q, label, months }) => (
+            {QUARTERS.map(({ q, label, months, season }) => (
               <button key={q} type="button" className="q" aria-pressed={filters.q === q} onClick={() => change('quarter', { q })}>
-                <b>{label}</b><span>{months}</span>
+                <b>{label}</b><span>{season[0].toUpperCase() + season.slice(1)}</span><span>{months}</span>
               </button>
             ))}
           </div>
@@ -334,7 +334,7 @@ export default function Explore() {
             onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { smoke: bandOrAny(lo, hi, smokeRange) }) }}
           />
           <RangeSlider
-            label="Wet days in the quarter" unitLabel="wet days" valueText={bandText(filters.rain, wetRange)} anyActive={filters.rain === null}
+            label="Rain" unitLabel="wet days" valueText={bandText(filters.rain, wetRange)} anyActive={filters.rain === null}
             min={wetRange[0]} max={wetRange[1]} value={filters.rain ?? wetRange} histogram={dist.wet} spoken={(v) => `${v} wet days`}
             onChange={(v) => { const [lo, hi] = v as [number, number]; change('limits', { rain: bandOrAny(lo, hi, wetRange) }) }}
           />
