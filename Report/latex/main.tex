@@ -69,9 +69,9 @@ Every value on the site is typical rather than forecast. Conditions come from pa
 Peak Finder is for anyone planning a hike in a U.S. national park, from beginners to experienced hikers. Users set a quarter and limits such as temperature, smoke, crowds and budget, then see which hikes fit and what to expect on each trail and in cost.
 
 \begin{table*}[!tbp]
-  \small
+  \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.0}
   \caption{Existing planning tools. Features are taken from each product's own pages, checked on 9 December 2026.}\label{tab:tools}
-  \begin{tabular}{|p{27mm}J{82mm}J{56mm}|}
+  \begin{tabular}{|P{23mm}P{90mm}P{57mm}|}
     \hline
     \textbf{Product} & \multicolumn{1}{l}{\textbf{What it offers}} & \multicolumn{1}{l|}{\textbf{What it does not cover for our question}}\\
     \hline
@@ -172,11 +172,11 @@ Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the
 \captionof{figure}{The workflow from sources to the app. Each stage shows its question (blue), its steps (white), what was set aside or corrected (red) and the outcome passed on (orange).}\label{fig:flow}
 \end{minipage}
 \newpage % page 4
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\par\vspace{11pt}\noindent\begin{minipage}{\linewidth}\centering
 \fbox{\includegraphics[width=1\linewidth]{curves}}
 \captionof{figure}{How difficulty is decided. Each dashed curve joins the length and climb that give the same score: below 50 is Easy, 100 and over is Hard.}\label{fig:difficulty}
 \end{minipage}\par
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\par\vspace{11pt}\noindent\begin{minipage}{\linewidth}\centering
 \small\renewcommand{\arraystretch}{1.05}
 \captionof{table}{Project timeline. Test rounds are in bold.}\label{tab:timeline}
 \begin{tabularx}{\linewidth}{|P{20mm}L|}
@@ -206,7 +206,7 @@ Figure~\ref{fig:tolerance} tests whether the results are overly sensitive to the
       \hline
     \end{tabularx}
 \end{minipage}\par
-\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\par\vspace{11pt}\noindent\begin{minipage}{\linewidth}\centering
 \fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig3}}
 \captionof{figure}{Number of qualifying hikes per quarter at three tolerance levels (limits 55--80\degF\ and at most 3 smoky days). The best quarter is unchanged for 22 to 24 of the 24 hikes.}\label{fig:tolerance}
 \end{minipage}\par
@@ -222,18 +222,18 @@ All data processing is performed in advance. Figure~\ref{fig:flow} shows the pat
 \subsection{Timeline and usability testing}
 Table~\ref{tab:timeline} summarises the project timeline, compiled from our implementation plan and the repository history.
 
-\par\smallskip\noindent\textbf{What was run.}  The paper prototype was shown to our classmates in class on 18 November, and the main idea was explained to them. The design sketches are in Appendix~A. The first live version of the website was shown later, and all the feedback from both sessions is collected in Table~\ref{tab:tests}.
+\par\smallskip\noindent\textbf{Method.} Two informal rounds with classmates as testers (peers, not a sample of hikers). Round~1 (18 November, in class): we explained the main idea and showed the paper prototype (Appendix~A). Round~2 (6 December): testers used the live site. Both were open exploration, with no set tasks or timings. Small groups find most major problems~\cite{nielsen}, so we kept rounds short and changed the design between them, but we claim no completion rates or scores. Table~\ref{tab:tests} lists the comments that led to changes; the instructor's review of the live site follows.
 
 \begin{table*}[!tbp]\small
-    \caption{Usability test results from the prototype.}\label{tab:tests}
-    \setlength{\tabcolsep}{3pt}
-    \begin{tabularx}{\textwidth}{|P{14mm}XX|}
+    \caption{Peer usability comments that led to a change, by test round (R1: paper prototype, 18 Nov; R2: live site, 6 Dec).}\label{tab:tests}
+    \setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+    \begin{tabularx}{\textwidth}{|P{9mm}P{10mm}XX|}
       \hline
-      \textbf{Tester} & \textbf{What happened} & \textbf{What we changed}\\
+      \textbf{Tester} & \textbf{Round} & \textbf{What happened} & \textbf{What we changed}\\
       \hline
-      P1 & Cost and the 3D view were on separate screens, so they had to remember one while looking at the other: ``Put both cost and 3D map in the same screen.'' & Trip cost was moved to the Hike page, beside the route and elevation profile. The 3D walk is now opened from the photo at the top of that page.\\
-      P2 & The 3D walk didn't quickly show how hard the trail is, so they asked for an ``elevation vs distance graph.'' & An elevation profile was added to every Hike page. It shows when each checkpoint is reached on the way up and back, can be dragged along the trail by time, and warns if the hike would end after dark.\\
-      P3 & They wanted to ``compare different hikes'' and see ``easy vs hard'' labels, because length and gain alone meant little to a beginner. & Each hike was given an Easy, Moderate or Hard label based on its length and elevation gain, and a ``Similar hikes'' section with three comparable hikes was added. The side-by-side comparison was not built.\\
+      P1 & R1 & Cost and the 3D view were on separate screens, so they had to remember one while looking at the other: ``Put both cost and 3D map in the same screen.'' & Trip cost was moved to the Hike page, beside the route and elevation profile. The 3D walk is now opened from the photo at the top of that page.\\
+      P2 & R2 & The 3D walk didn't quickly show how hard the trail is, so they asked for an ``elevation vs distance graph.'' & An elevation profile was added to every Hike page. It shows when each checkpoint is reached on the way up and back, can be dragged along the trail by time, and warns if the hike would end after dark.\\
+      P3 & R1 & They wanted to ``compare different hikes'' and see ``easy vs hard'' labels, because length and gain alone meant little to a beginner. & Each hike was given an Easy, Moderate or Hard label based on its length and elevation gain, and a ``Similar hikes'' section with three comparable hikes was added. The side-by-side comparison was not built.\\
       \hline
     \end{tabularx}
   \end{table*}
@@ -249,7 +249,7 @@ Several parts of the design changed while the project was being built. The main 
   \item \textbf{Cloud transition removed:} The cloud animation shown when entering and leaving a 3D walk was removed on 3 December, because it made users wait 2.2\,s when leaving a walk. Animation helps when it shows a change in the data~\cite{heerrobertson}, and this one did not.
   \item \textbf{Unmatched hikes kept on the map:} A hike that fails a filter is shown as a hollow grey marker instead of disappearing. The user can then see what would come back if a limit were relaxed, without having to remember it (``eyes beat memory''~\cite{munzner}).
   \item \textbf{Fewer hikes:} The plan listed about 50 hikes. The dataset was cut to 23 on 24 November, and by 2 December each of them had a 3D walk. On 9 December, two hikes with incomplete data were replaced by three others, giving 24 hikes, each with a walk.
-  \item \textbf{Prices from public sources:} Between 30 November and 2 December, every cost input was given a public source. For example, rental-car rates come from Avis Budget and Hertz releases, and fuel economy from the EPA Trends Report.
+  \item \textbf{Prices from public sources:} Between 30 November and 2 December, every cost input was given a public source.
 \end{itemize}
 
 \subsection{Insights and breakthroughs}
@@ -261,12 +261,12 @@ Several parts of the design changed while the project was being built. The main 
 \end{itemize}
 
 \subsection{Design sketches}
-The team used the Five Design-Sheet method~\cite{roberts}: four individual brainstorms and five design sheets, with Sheet~5 as the final design. The implementation plan traces each feature to the sheet or brainstorm it came from; for example, the filter sliders come from Sheet~5 and the random picker from Sheets~3 and~5. The paper prototype in Appendix~A followed; its map, random picker, two-hump elevation chart and cost by quarter are all in the final application.
+The team used the Five Design-Sheet method~\cite{roberts}: four individual brainstorms and five design sheets, with Sheet~5 as the final design. The implementation plan traces each feature to the sheet or brainstorm it came from; for example, the filter sliders come from Sheet~5 and the random picker from Sheets~3 and~5. The final design sheet (Sheet~5) and the paper prototype are in Appendix~A. The paper prototype followed; its map, random picker, two-hump elevation chart and cost by quarter are all in the final application.
 
 \subsection{Exploratory charts}
 We also drew exploratory charts of the data for ourselves; Figure~\ref{fig:eda} shows two of them, redrawn on the final 24 hikes. The first shows what easy, moderate and hard mean, with every route on one scale in order of difficulty score. The second shows that transport is the largest part of a typical trip (55--74\% before the buffer). A third chart showed that parks do not share one busy season (Figure~\ref{fig:heatmap}): Big Bend and Joshua Tree peak in March and Shenandoah in October, while most peak in summer.
 \par\smallskip\noindent\begin{minipage}{\linewidth}\centering
-  \includegraphics[width=\linewidth]{eda}
+  \includegraphics[width=0.88\linewidth]{eda}
   \captionof{figure}{Two exploratory charts. (a) The shape of every route, coloured by the map's difficulty colours; The Narrows is set to Hard by hand. (b) The parts of a typical trip's cost for each hike.}\label{fig:eda}
 \end{minipage}
 \newpage % Section 4 starts on the next page
@@ -275,11 +275,10 @@ We evaluate Peak Finder against each expectation in the assignment brief (Table~
 
 \subsection{Did We Meet Our Goals?}
 We asked four questions on behalf of one hiker: where to hike, when to go, what it will cost, and whether common advice still holds. The app answers the first three; the fourth is covered in Section~\ref{sec:better}. The map and the ranked list answer where. On each hike page, the quarter cards and the month chart answer when, and the cost section answers how much for the reader's own city, group size and nights.
-% USER TESTS: put the results here (who took part, the tasks, times, what went wrong, what we changed).
 
 \renewcommand{\dblfloatpagefraction}{.5}
 \subsection{Course Concepts in the Design}
-Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas on four screens. Here we look at how each one held up in the finished app.
+Figure~\ref{fig:concepts} marks the course ideas on four screens of the finished app.
 
 \noindent\textbf{Size and hue on the map.} In Figure~\ref{fig:concepts}a, marker area carries the match score and hue carries difficulty~\cite{bertin}. Area is one of the channels people read least accurately~\cite{cleveland}, and on a map, position is already taken by geography. We kept area for a first glance and printed the score as a number on the card and in the list. The area grows in proportion to the score, so a 100\% marker is twice the size of a 50\% one.
 
@@ -301,7 +300,7 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
 % page 7: screenshots left, text right
 \par\noindent\begin{minipage}{\linewidth}\centering\captionsetup{type=figure}\ContinuedFloat
   \begin{subfigure}[t]{\linewidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{concept4}}\caption{3D walk.}\end{subfigure}
-  \caption{Where the course concepts appear in Peak Finder: (a) to (c) on page 6, (d) here.}\label{fig:concepts}
+  \caption{Where the course concepts appear in Peak Finder: (a) Explore, (b) When to go, (c) Trip cost, (d) the 3D walk.}\label{fig:concepts}
 \end{minipage}\par\medskip
 \begin{table*}[!t]
   \small
@@ -324,15 +323,15 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
 \end{table*}
 \begin{figure*}[!t]
   \centering
-  \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4a}}\caption{Landing}\end{subfigure}\hfill
-  \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4b}}\caption{Choice}\end{subfigure}\hfill
-  \begin{subfigure}{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4c}}\caption{Random hike selector}\end{subfigure}
+  \begin{subfigure}{0.29\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4a}}\caption{Landing}\end{subfigure}\hfill
+  \begin{subfigure}{0.29\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4b}}\caption{Choice}\end{subfigure}\hfill
+  \begin{subfigure}{0.29\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig4c}}\caption{Random hike selector}\end{subfigure}
   \caption{Entry flow. The wheel contains the closest matches, with each slice sized by the hike's match score.}\label{fig:entry}
 \end{figure*}
 \begin{figure*}[!t]
   \centering
-  \begin{subfigure}[t]{0.48\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5a}}\caption{Seattle, July--September, 55--80\degF, few smoky days: 15 of 24 fit.}\end{subfigure}\hfill
-  \begin{subfigure}[t]{0.48\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5b}}\caption{Adding a \$1,500 budget and easy or moderate only: 6 of 24 fit.}\end{subfigure}
+  \begin{subfigure}[t]{0.38\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5a}}\caption{Seattle, July--September, 55--80\degF, few smoky days: 15 of 24 fit.}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.38\textwidth}\fbox{\includegraphics[width=\dimexpr\linewidth-0.8pt\relax]{fig5b}}\caption{Adding a \$1,500 budget and easy or moderate only: 6 of 24 fit.}\end{subfigure}
   \caption{Explore. Colour encodes difficulty, size encodes match score, and grey rings are hikes past a limit.}\label{fig:explore}
 \end{figure*}
 \begin{figure*}[!t]
@@ -351,6 +350,8 @@ Figure~\ref{fig:concepts} on page~\pageref{fig:concepts} marks the course ideas 
 \par\smallskip\noindent\textbf{Words with numbers.} The receipt beside the bars (Figure~\ref{fig:concepts}c) lists each line with its amount, then the subtotal, the 15\% buffer and the total. Tufte recommends putting words and numbers together~\cite{tufte}. The receipt lets a reader check the chart's arithmetic line by line, and hovering a line shows the sum behind it and its source.
 
 \par\smallskip\noindent\textbf{3D only where the data is 3D.} The walk (Figure~\ref{fig:concepts}d) is the one place we used 3D, because terrain has a third dimension that matters to a hiker. The drop beside the Angels Landing chains is hard to judge from a flat profile. We took the 3D overview map out of Explore for the opposite reason: in perspective, far markers shrink, and that clashes with using marker size for the match score.
+
+\par\smallskip\noindent\textbf{Uncertainty and the opening sentence.} The When to go chart shows the middle half of daily highs, not one number, because everyday predictions should show their uncertainty~\cite{kay}; the cost is that the rarer extremes are not shown. Each Hike page opens with one sentence giving the result before any chart, an author-driven opening~\cite{segel}; the cost is that it puts one reading first.
 
 \subsection{What Might Have Worked Better}\label{sec:better}
 We showed the final version of the site to classmates and collected their comments. Small fixes are left out here; one example is renaming ``Wet days in quarter'' to ``Rain''. The points below would need a change in the design or in the data.
@@ -374,11 +375,10 @@ We showed the final version of the site to classmates and collected their commen
 Peak Finder answers where, when and how much for 24 hikes, using only public data from past years, and it shows the source of each number. With the limits we tested, spring is the best quarter for most hikes. The app matters most for the hikes where it is not, and for readers whose limits differ from ours. The next step is to show the advice check inside the app.
 
 \let\subsection\oldsubsection\let\section\oldsection
-\begin{thebibliography}{18}\footnotesize\setlength{\itemsep}{0pt}
+\begin{thebibliography}{17}\footnotesize\setlength{\itemsep}{0pt}
 \bibitem{becker} R.~A. Becker and W.~S. Cleveland. Brushing scatterplots. \emph{Technometrics}, 29(2):127--142, 1987.
 \bibitem{bertin} J.~Bertin. \emph{Semiology of Graphics: Diagrams, Networks, Maps}. University of Wisconsin Press, Madison, WI, 1983.
 \bibitem{bostock} M.~Bostock, V.~Ogievetsky, and J.~Heer. D3: Data-driven documents. \emph{IEEE Transactions on Visualization and Computer Graphics}, 17(12):2301--2309, 2011.
-\bibitem{brooke} J.~Brooke. SUS: A ``quick and dirty'' usability scale. In P.~W. Jordan, B.~Thomas, I.~L. McClelland, and B.~Weerdmeester, editors, \emph{Usability Evaluation in Industry}, pages 189--194. Taylor \& Francis, 1996.
 \bibitem{cleveland} W.~S. Cleveland and R.~McGill. Graphical perception: Theory, experimentation, and application to the development of graphical methods. \emph{Journal of the American Statistical Association}, 79(387):531--554, 1984.
 \bibitem{healey} C.~G. Healey and J.~T. Enns. Attention and visual memory in visualization and computer graphics. \emph{IEEE Transactions on Visualization and Computer Graphics}, 18(7):1170--1188, 2012.
 \bibitem{heerrobertson} J.~Heer and G.~G. Robertson. Animated transitions in statistical data graphics. \emph{IEEE Transactions on Visualization and Computer Graphics}, 13(6):1240--1247, 2007.
@@ -399,12 +399,18 @@ Peak Finder answers where, when and how much for 24 hikes, using only public dat
 \begin{strip}
 \vspace{-8mm}\section*{Appendix A. Design Sketches}
 \centering\captionsetup{type=figure}
-\begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.85\linewidth-0.8pt\relax]{fig7a}}\caption{Explore: city, quarter, filters, map, spin the wheel.}\end{subfigure}\hfill
-  \begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.85\linewidth-0.8pt\relax]{fig7b}}\caption{Hike page with stacked cost bars by quarter (kept).}\end{subfigure}\hfill
-  \begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.85\linewidth-0.8pt\relax]{fig7c}}\caption{Cost as a pie chart (rejected).}\end{subfigure}
+\begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.66\linewidth-0.8pt\relax]{fig7a}}\caption{Explore: city, quarter, filters, map, spin the wheel.}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.66\linewidth-0.8pt\relax]{fig7b}}\caption{Hike page with stacked cost bars by quarter (kept).}\end{subfigure}\hfill
+  \begin{subfigure}[t]{0.32\textwidth}\fbox{\includegraphics[width=\dimexpr0.66\linewidth-0.8pt\relax]{fig7c}}\caption{Cost as a pie chart (rejected).}\end{subfigure}
   \caption{Paper prototype, late October 2026.}\label{fig:paper}
-\vspace{5mm}
+\par\medskip\fbox{\includegraphics[width=0.56\textwidth]{ds_s5}}
+  \captionof{figure}{Design Sheet 5, the final design (landing map, filters, random picker, 3D hike and trip cost by quarter).}\label{fig:sheet5}
+\vspace{2mm}
 \end{strip}
+
+\paragraph{Final design sheet.} Sheet~5 of our Five Design-Sheet process (Figure~\ref{fig:sheet5}) is the final design that the paper prototype above followed. It combines the three questions: \emph{Where?} a map whose markers resize with filters for temperature, crowds, air quality, rain and travel time, plus a random peak picker; \emph{When?} a quarter slider that re-ranks the map, and a hike view with an elevation profile and timed checkpoints beside a 3D trail; \emph{How much?} trip cost stacked by quarter, with a buffer for unexpected spending.
+
+
 
 \section*{Appendix B. Technical Implementation}
 \paragraph{Technology.} The site is built with React and TypeScript, using D3~\cite{bostock} for charts, MapLibre for the maps and the 3D walks, and is hosted on GitHub Pages. The data pipeline is implemented in Python. Automated tests, run on every change, cover the scoring models, the data files, accessibility, keyboard operation and the mobile layout.
@@ -435,14 +441,14 @@ Peak Finder answers where, when and how much for 24 hikes, using only public dat
 
 \paragraph{Trip cost.} The estimate comprises lodging, food, transport (flying or driving) and park fees, plus a 15\% contingency. Flying is offered only when it is faster than driving door to door. Unit prices are stored so that the cost can be recalculated for any number of travellers and nights.
 
-\onecolumn
+\begin{strip}\vspace{-4mm}
 \section*{Appendix C. Hike Inventory}\label{app:inventory}
 The current public data snapshot contains the 24 trails below. Bright Angel and Highline lengths are stored as round-trip distances; all other lengths follow their listed loop or round-trip route. Difficulty is computed from round-trip distance. Difficulty labels follow the project formula and Zion Narrows override described in Section~2; they are not safety ratings.
 
 \begingroup
-\small
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.0}
 \begin{tabularx}{\textwidth}{@{}P{61mm}L P{10mm}r r P{21mm}@{}}
 \toprule
 Hike & National park & State & Length (mi) & Gain (ft) & Difficulty \\
@@ -475,9 +481,9 @@ Garfield Peak & Crater Lake & OR & 3.6 & 1,010 & Moderate \\
 \end{tabularx}
 \par\smallskip
 \footnotesize\textsuperscript{*}Hard by the documented override for river wading; the formula alone classifies it as Moderate.
-\endgroup
+\endgroup\end{strip}
 
-\clearpage
+\clearpage\begin{strip}\vspace{-8mm}
 \section*{Appendix D. Cheat Sheet and Glossary}\label{app:glossary}
 The formulas below summarize the definitions and calculations used by the current data pipeline and app.
 
@@ -517,6 +523,6 @@ Spread & Population variance $\sigma^2$ across available quarters; standard devi
 Similar hikes & Weighted Euclidean distance on z-scored length (1), gain (1), high point (0.5), route type (0.5) and one 12-month temperature-pattern feature (0.5); difficulty is excluded because it derives from length and gain. \\
 \bottomrule
 \end{tabularx}
-\endgroup
+\endgroup\end{strip}
 
 \end{document}
